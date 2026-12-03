@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="iconTournament.ico" type="image/x-icon">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>YGO AI DECK BUILDER</title>
+    
+    <style>
+        :root {
+            --ios-bg: #F2F2F7;
+            --ios-card: #FFFFFF;
+            --ios-blue: #007AFF;
+            --ios-green: #34C759;
+            --ios-red: #FF3B30;
+            --ios-gray: #D1D1D6;
+            --ios-white: #FFFFFF;
+            --ios-text: #1C1C1E;
+            --ios-secondary: #8E8E93;
+            --shadow: 0 4px 16px rgba(0,0,0,0.06);
+            --aqua-strong: #00CED1; 
+            --purple-strong: #9370DB; 
+        }
+
+        /* ANIMACIÓN DE PULSACIÓN PARA EL NOMBRE DEL DECK */
+        .cloud-item-name {
+            cursor: pointer;
+            flex-grow: 1;
+            font-weight: 600;
+            font-size: 14px;
+            transition: transform 0.1s ease-in-out, opacity 0.2s;
+            display: inline-block;
+        }
+        .cloud-item-name:active {
+            transform: scale(0.95);
+            opacity: 0.7;
+        }
+
+        html, body { overflow-x: hidden; touch-action: pan-y; -webkit-text-size-adjust: none; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--ios-bg);
+            color: var(--ios-text);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+        }
+
+        .container { width: 100%; max-width: 480px; }
+
+        header { text-align: center; margin: 20px 0 25px; }
+        header h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; margin: 0; }
+        header p { font-size: 13px; color: var(--ios-secondary); margin-top: 5px; }
+
+        .deck-header-info {
+            background: var(--ios-card);
+            border-radius: 16px;
+            padding: 12px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+            display: grid;
+            grid-template-columns: 1fr 1fr 44px;
+            gap: 8px;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        .deck-header-info input { width: 100%; box-sizing: border-box; padding: 10px; font-size: 14px; }
+
+        .btn-gear {
+            background: #E5E5EA;
+            border: none;
+            border-radius: 10px;
+            width: 40px;
+            height: 40px;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            color: var(--ios-secondary);
+        }
+        
+        .btn-gear.confirm-config { background: var(--ios-green); color: white; }
+
+        .card {
+            background: var(--ios-card);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 0.5px solid #E5E5EA;
+        }
+
+        .category-title { font-weight: 700; font-size: 17px; color: var(--ios-blue); }
+        
+        .category-footer {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 0.5px dashed #E5E5EA;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ios-secondary);
+            text-align: right;
+        }
+
+        .add-btn {
+            background: #F2F2F7; border: none; border-radius: 50%; width: 28px; height: 28px;
+            font-size: 18px; color: var(--ios-blue); cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+
+        .input-row {
+            display: grid; grid-template-columns: 1fr 60px 50px; gap: 10px; margin-bottom: 10px; align-items: center;
+        }
+
+        input, select {
+            background: #F2F2F7; border: none; border-radius: 10px; padding: 12px; font-size: 15px; outline: none; user-select: text;
+        }
+
+        .hopt-checkbox { width: 20px; height: 20px; accent-color: var(--ios-blue); }
+
+        .btn-ios {
+            border: none; border-radius: 14px; padding: 16px; font-size: 16px; font-weight: 700;
+            width: 100%; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .btn-blue { background: var(--ios-blue); color: white; box-shadow: 0 4px 12px rgba(0, 122, 255, 0.2); }
+        .btn-purple { background: var(--purple-strong); color: white; box-shadow: 0 4px 12px rgba(147, 112, 219, 0.2); }
+        
+        .btn-ios.confirm-analyze, .btn-ios.confirm-sync { background: var(--ios-green); transform: scale(1.02); color: white;}
+        .btn-ios.confirm-clear { background: var(--ios-red) !important; transform: scale(1.02); color: white; }
+        
+
+        .total-section { 
+            text-align: center; 
+            margin: 20px 0; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            width: 100%;
+        }
+
+        .total-badge { 
+            display: block; 
+            font-size: 14px; 
+            font-weight: 600; 
+            margin-bottom: 30px; 
+            color: var(--ios-secondary);
+            text-align: center;
+            width: 100%;
+        }
+
+        .results-area { display: none; margin-top: 10px; width: 100%; box-sizing: border-box; }
+        #capture-container { 
+            background-color: #F2F2F7; 
+            padding: 15px; 
+            width: 100%; 
+            max-width: 480px; 
+            border-radius: 20px; 
+            box-sizing: border-box;
+            margin: 0 auto;
+        }
+
+        .result-card { background: white; border-radius: 16px; padding: 16px; margin-bottom: 15px; box-shadow: var(--shadow); }
+
+        .tier-card {
+            background: linear-gradient(135deg, #1C1C1E 0%, #3A3A3C 100%);
+            color: white; text-align: center; padding: 25px; border-radius: 18px; margin-bottom: 15px;
+        }
+        .tier-label { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; opacity: 0.8; margin-bottom: 5px; }
+        .tier-value { font-size: 30px; font-weight: 900; letter-spacing: -1px; }
+        .tier-S { color: #FFD700; text-shadow: 0 0 15px rgba(255,215,0,0.6); }
+        .tier-A { color: var(--ios-green); }
+        .tier-B { color: var(--ios-blue); }
+        .tier-C { color: #FF9500; }
+        .tier-ERROR { color: var(--ios-red); opacity: 0.8; }
+
+        .hand-bar-container {
+            height: 60px; width: 100%; background: #E5E5EA; border-radius: 12px;
+            display: flex; overflow: hidden; margin: 15px 0; border: 0.5px solid #D1D1D6;
+        }
+        .bar-segment {
+            height: 100%; display: flex; align-items: center; justify-content: center;
+            font-size: 10px; font-weight: 800; color: white; text-shadow: 0px 1px 1px rgba(0,0,0,0.2);
+            overflow: hidden; text-align: center; white-space: nowrap; padding: 0 4px;
+        }
+
+        .cons-bar-wrapper {
+            height: 32px; width: 100%; background: #E5E5EA; border-radius: 8px;
+            margin-bottom: 10px; overflow: hidden; position: relative;
+            display: flex; align-items: center;
+        }
+        .cons-bar-fill { height: 100%; transition: width 0.6s ease-out; }
+        .cons-bar-text {
+            position: absolute; width: 100%; text-align: center; left: 0;
+            font-size: 12px; font-weight: 800; text-transform: uppercase;
+            z-index: 2; pointer-events: none;
+        }
+
+        .segment-Starters, .fill-Starters { background-color: var(--ios-green); }
+        .segment-Extenders, .fill-Extenders { background-color: var(--aqua-strong); } 
+        .segment-HandTraps, .fill-HandTraps { background-color: var(--ios-blue); }
+        .segment-BoardBreakers, .fill-BoardBreakers { background-color: var(--purple-strong); } 
+        .segment-Bricks, .fill-Bricks { background-color: var(--ios-red); }
+
+        .text-light { color: white; text-shadow: 0px 1px 2px rgba(0,0,0,0.3); }
+
+        .cloud-list {
+            background: var(--ios-card); border-radius: 16px; padding: 10px; margin-top: 15px;
+            box-shadow: var(--shadow); display: none; width: 100%; box-sizing: border-box;
+        }
+        .cloud-item {
+            display: flex; justify-content: space-between; align-items: center; padding: 12px;
+            border-bottom: 0.5px solid var(--ios-gray);
+        }
+        
+        #tier-config-panel { display: none; margin-bottom: 20px; width: 100%; }
+        .rule-card { background: white; border-radius: 16px; padding: 15px; margin-bottom: 10px; box-shadow: var(--shadow); }
+        .rule-row { display: grid; grid-template-columns: 45px 55px 1fr 60px 45px; gap: 5px; align-items: center; margin-bottom: 8px; font-size: 10px; }
+        .rule-row span { font-weight: 800; color: var(--ios-blue); text-align: center; line-height: 1.1; }
+        .rule-row input, .rule-row select { padding: 5px; font-size: 12px; border-radius: 6px; text-align: center; }
+
+        /* NUEVO: ingreso manual / importación YDK y clasificación visual */
+        .intake-card { background: var(--ios-card); border-radius: 16px; padding: 16px; margin: 0 0 15px; box-shadow: var(--shadow); }
+        .intake-title { font-size: 17px; font-weight: 800; margin-bottom: 10px; }
+        .intake-help { color: var(--ios-secondary); font-size: 12px; line-height: 1.4; margin: 0 0 12px; }
+        #manual-card-list { width: 100%; min-height: 86px; box-sizing: border-box; resize: vertical; font: inherit; background: #F2F2F7; border: 0; border-radius: 10px; padding: 12px; user-select: text; }
+        .intake-actions { display: flex; gap: 8px; margin-top: 9px; }
+        .intake-actions button { flex: 1; border: 0; border-radius: 10px; padding: 11px 8px; font-size: 12px; font-weight: 800; cursor: pointer; }
+        .intake-primary { background: var(--ios-blue); color: white; }
+        .intake-secondary { background: #E5E5EA; color: var(--ios-text); }
+        #ydk-file { display: none; }
+        #intake-queue { margin-top: 14px; }
+        .queue-card { display: grid; grid-template-columns: 42px minmax(0,1fr); gap: 9px; padding: 10px 0; border-top: 1px solid #E5E5EA; }
+        .queue-thumb, .card-thumb { width: 42px; height: 61px; object-fit: cover; border-radius: 4px; background: #E5E5EA; cursor: zoom-in; }
+        .queue-main { min-width: 0; }
+        .queue-name { font-size: 13px; font-weight: 700; overflow-wrap: anywhere; margin: 2px 0 7px; }
+        .queue-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+        .queue-controls button { border: 0; border-radius: 7px; padding: 6px 7px; color: white; font-size: 9px; font-weight: 800; cursor: pointer; }
+        .queue-controls input { width: 42px; padding: 6px 3px; text-align: center; font-size: 12px; }
+        .cat-pick-Starters { background: var(--ios-green); } .cat-pick-Extenders { background: var(--aqua-strong); }
+        .cat-pick-HandTraps { background: var(--ios-blue); } .cat-pick-BoardBreakers { background: var(--purple-strong); }
+        .cat-pick-Bricks { background: var(--ios-red); }
+        .input-row { grid-template-columns: 42px minmax(0,1fr) 54px 44px; }
+        .input-row .i-name { min-width: 0; padding: 10px 8px; font-size: 13px; }
+        .input-row .i-qty { width: 54px; box-sizing: border-box; padding: 10px 5px; text-align: center; }
+       .card-properties { grid-column: 1 / -1; display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:5px 2px 2px; }
+       .property-toggle { display:flex; align-items:center; gap:4px; font-size:10px; color:var(--ios-secondary); font-weight:700; white-space:nowrap; }
+       .property-toggle input { width:17px; height:17px; margin:0; accent-color:var(--ios-blue); }
+       .search-target-select { flex:1 1 145px; min-width:130px; max-width:100%; padding:7px 8px; font-size:11px; border-radius:7px; }
+       .search-target-select:disabled { opacity:.45; }
+        .card-image-modal { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.82); align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; }
+        .card-image-modal.open { display: flex; }
+        .card-image-modal img { max-width: min(90vw, 420px); max-height: 85vh; object-fit: contain; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+        .card-image-modal button { position: absolute; top: 18px; right: 20px; border: 0; border-radius: 50%; width: 40px; height: 40px; background: white; font-size: 24px; cursor: pointer; }
+        .intake-status { font-size: 11px; color: var(--ios-secondary); margin-top: 8px; min-height: 14px; }
+
+        .settings-appearance { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px; margin-bottom:10px; background:var(--ios-card); border:1px solid var(--ios-gray); border-radius:12px; }
+        .settings-appearance strong { display:block; font-size:12px; letter-spacing:.4px; }
+        .settings-appearance p { margin:3px 0 0; color:var(--ios-secondary); font-size:11px; }
+        .dark-mode-control { display:flex; align-items:center; gap:7px; white-space:nowrap; font-size:12px; font-weight:800; cursor:pointer; }
+        .dark-mode-control input { width:18px; height:18px; margin:0; accent-color:var(--ios-blue); }
+
+        @media (max-width:700px) {
+            .deck-panel .input-row {
+                grid-template-columns:minmax(0,1fr) 36px;
+                grid-template-areas:"thumb qty" "name name";
+                gap:4px;
+            }
+            .deck-panel .input-row .card-thumb { grid-area:thumb; }
+            .deck-panel .input-row .i-name { grid-area:name; width:100%; min-width:0; }
+            .deck-panel .input-row .i-qty { grid-area:qty; width:36px; }
+            .deck-panel .card-properties { gap:4px; }
+            .deck-panel .property-toggle { font-size:8px; }
+        }
+
+        /* Paleta oscura: azul grafito, superficies profundas y acentos suaves. */
+        body.dark-mode {
+            --ios-bg:#101722;
+            --ios-card:#1B2635;
+            --ios-blue:#69A7FF;
+            --ios-green:#42C995;
+            --ios-red:#FF7185;
+            --ios-gray:#39485D;
+            --ios-white:#EAF0F8;
+            --ios-text:#E8EEF7;
+            --ios-secondary:#A1AEC0;
+            --aqua-strong:#43C7C8;
+            --purple-strong:#A78BFA;
+            --shadow:0 5px 18px rgba(0,0,0,.22);
+            background-color:var(--ios-bg);
+            color:var(--ios-text);
+        }
+        body.dark-mode .card,
+        body.dark-mode .deck-header-info,
+        body.dark-mode .intake-card,
+        body.dark-mode .actions-panel,
+        body.dark-mode .cloud-list,
+        body.dark-mode .rule-card,
+        body.dark-mode .powerup-area,
+        body.dark-mode #prob-table-container,
+        body.dark-mode .guide-intro,
+        body.dark-mode .guide-steps li,
+        body.dark-mode .settings-appearance { background:var(--ios-card); color:var(--ios-text); }
+        body.dark-mode .deck-panel { background:#151F2D; border-color:#334257; }
+        body.dark-mode .results-area { background:#172231; }
+        body.dark-mode input,
+        body.dark-mode select,
+        body.dark-mode textarea,
+        body.dark-mode #manual-card-list { background:#263548; color:var(--ios-text); }
+        body.dark-mode input::placeholder,
+        body.dark-mode textarea::placeholder { color:#91A0B4; }
+        body.dark-mode .btn-gear,
+        body.dark-mode .add-btn,
+        body.dark-mode .intake-secondary,
+        body.dark-mode .results-tab { background:#334257; color:#E8EEF7; }
+        body.dark-mode .results-tab.active { background:var(--ios-blue); color:#101722; }
+        body.dark-mode .category-header,
+        body.dark-mode .category-footer,
+        body.dark-mode .queue-card { border-color:#39485D; }
+        body.dark-mode .guide-note { background:#203A59; color:#D5E8FF; }
+        body.dark-mode .guide-reminder { background:#493B20; color:#FFE6A8; }
+        body.dark-mode .prob-table-heading h3 { color:var(--ios-text); }
+        body.dark-mode #prob-table td { color:var(--ios-text); }
+        body.dark-mode .cloud-item { border-color:#39485D; }
+        body.dark-mode .intake-help,
+        body.dark-mode .settings-appearance p { color:var(--ios-secondary); }
+
+        @media (max-width: 380px) { .queue-controls button { font-size: 8px; padding: 6px 5px; } .input-row { grid-template-columns: 36px minmax(0,1fr) 48px; gap: 6px; } .card-thumb { width: 36px; height: 53px; } .card-properties { gap:7px; } }
+
+
+        /* Estructura base: en vertical conserva un flujo de una sola columna. */
+        .workspace-grid { width:100%; max-width:480px; display:flex; flex-direction:column; gap:0; }
+        .left-top-panel, .actions-panel, .deck-panel { width:100%; box-sizing:border-box; }\n        .left-top-panel { order:1; } .deck-panel { order:2; } .actions-panel { order:3; } .results-area { order:4; }
+        .actions-panel { display:flex; flex-direction:column; }
+        .actions-heading, .deck-panel-heading, .results-heading { font-weight:900; letter-spacing:.5px; font-size:13px; margin:0 0 10px; }
+        .deck-panel-heading { display:flex; justify-content:space-between; align-items:center; padding:0 2px 8px; }
+        .deck-panel-hint { color:var(--ios-secondary); font-size:10px; font-weight:600; }
+        .action-total { margin:4px 0 12px; }
+        .results-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin:0 0 10px; }
+        .results-tab { border:0; border-radius:9px; padding:10px 5px; background:#E5E5EA; color:#48484A; font-size:10px; font-weight:900; cursor:pointer; }
+        .results-tab.active { background:var(--ios-blue); color:white; }
+        .results-tab-panel { display:none; min-width:0; }
+        .results-tab-panel.active { display:block; }
+        #capture-container { max-width:none; }
+        .powerup-area { margin-top:0; padding:14px; border-radius:14px; background:white; box-shadow:var(--shadow); font-size:13px; line-height:1.5; }
+        #prob-table-container { margin-top:0; overflow-x:auto; scrollbar-width:none; background:white; border-radius:14px; padding:12px; box-shadow:var(--shadow); }
+        .prob-table-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+        .prob-table-heading h3 { font-size:15px; color:var(--ios-text); margin:0; }
+        .prob-table-heading label { font-size:11px; white-space:nowrap; }
+        .prob-table-heading input { width:48px; padding:5px; text-align:center; }
+        #prob-table { width:100%; border-collapse:collapse; font-size:11px; text-align:center; }
+        #prob-table th { background:var(--ios-blue); color:white; padding:8px 4px; }
+        #prob-table td { padding:7px 3px; }
+        .total-badge { margin-bottom:0; }
+        .deck-panel { background:rgba(255,255,255,.42); border:1px solid rgba(209,209,214,.7); border-radius:16px; padding:12px; }
+        .deck-panel #categories-main { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; align-content:start; }
+        .deck-panel .rows-container { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; align-items:start; }
+        .deck-panel .rows-container .input-row { min-width:0; margin:0; }
+        .deck-panel .card { min-width:0; margin:0; padding:11px; }
+        .deck-panel .category-title { font-size:14px; }
+        .deck-panel .input-row { grid-template-columns:28px minmax(0,1fr) 36px; gap:4px; }
+        .deck-panel .card-thumb { width:28px; height:41px; }
+        .deck-panel .input-row .i-name { font-size:10px; padding:7px 4px; }
+        .deck-panel .input-row .i-qty { width:36px; font-size:10px; padding:7px 2px; }
+        .deck-panel .card-properties { gap:5px; }
+        .deck-panel .property-toggle { font-size:9px; }
+        .deck-panel .search-target-select { flex-basis:100%; min-width:0; font-size:10px; }
+        .deck-panel .category-footer { font-size:10px; }
+        .deck-panel .add-btn { flex:0 0 28px; }
+        .deck-panel .category-header { margin-bottom:8px; }
+        .deck-panel .input-row { margin-bottom:7px; }
+        .deck-panel .card-properties { padding-top:2px; }
+        .intake-card { min-width:0; }
+        #manual-card-list { resize:none; }
+        .results-area { min-width:0; }
+        .result-card { padding:12px; }
+        .tier-card { padding:14px; }
+        .tier-value { font-size:26px; }
+        .cons-bar-wrapper { height:25px; }
+        .hand-bar-container { height:48px; }
+        .consistency-list { min-width:0; }
+
+        .welcome-guide { display:none; min-width:0; color:var(--ios-text); }
+        .guide-intro { background:white; border-radius:12px; padding:12px; margin-bottom:9px; box-shadow:var(--shadow); }
+        .guide-kicker { color:var(--ios-blue); font-size:9px; font-weight:900; letter-spacing:1px; margin-bottom:4px; }
+        .guide-intro h2 { margin:0 0 5px; font-size:17px; line-height:1.2; }
+        .guide-intro p { margin:0; color:var(--ios-secondary); font-size:11px; line-height:1.4; }
+        .guide-steps { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:7px; }
+        .guide-steps li { display:grid; grid-template-columns:25px minmax(0,1fr); gap:8px; padding:9px; background:white; border-radius:10px; box-shadow:var(--shadow); }
+        .guide-number { width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--ios-blue); color:white; font-size:11px; font-weight:900; }
+        .guide-steps strong { display:block; font-size:11px; margin:1px 0 3px; }
+        .guide-steps p { margin:0; color:var(--ios-secondary); font-size:10px; line-height:1.38; }
+        .guide-note, .guide-reminder { margin-top:8px; padding:10px; border-radius:10px; background:#EAF2FF; color:#24436D; font-size:10px; line-height:1.4; }
+        .guide-reminder { background:#FFF4D6; color:#6D4B00; }
+        .recommendations-section-title { font-size:11px; font-weight:900; letter-spacing:.5px; margin:0 0 6px; }
+        .matrix-section-title { margin-top:12px; }
+
+        /* Dashboard horizontal: 3 columnas x 3 filas, sin scrollbars visibles. */
+        @media (orientation:landscape) and (min-width:560px) {
+            html, body { width:100%; height:100%; overflow:hidden; }
+            body { display:block; padding:6px; box-sizing:border-box; }
+            .container { width:100%; max-width:none; height:100%; display:flex; flex-direction:column; }
+            header { flex:0 0 34px; margin:0 0 5px; display:flex; align-items:center; justify-content:space-between; text-align:left; padding:0 8px; }
+            header h1 { font-size:17px; }
+            header p { margin:0; font-size:10px; }
+            .workspace-grid {
+                flex:1 1 auto; min-height:0; max-width:none; width:100%;
+                display:grid; gap:7px;
+                grid-template-columns:minmax(0, 1.18fr) minmax(0, .72fr) minmax(0, 1fr);
+                grid-template-rows:minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+                grid-template-areas:"intake actions results" "deck deck results" "deck deck results";
+                overflow:hidden;
+            }
+            .left-top-panel { grid-area:intake; min-height:0; display:flex; flex-direction:column; gap:6px; overflow:auto; scrollbar-width:none; }
+            .left-top-panel::-webkit-scrollbar, .deck-panel::-webkit-scrollbar, .results-area::-webkit-scrollbar, .actions-panel::-webkit-scrollbar { display:none; }
+            .deck-header-info { flex:0 0 auto; margin:0; padding:7px; grid-template-columns:minmax(0,1fr) minmax(0,.8fr) 34px; gap:5px; border-radius:11px; }
+            .deck-header-info input { min-width:0; padding:8px 6px; font-size:11px; }
+            .btn-gear { width:32px; height:32px; font-size:16px; }
+            #tier-config-panel { flex:0 0 auto; margin:0; }
+            #tier-config-panel .rule-card { padding:7px; margin-bottom:5px; }
+            .settings-appearance { padding:7px; margin-bottom:5px; }
+            .settings-appearance strong { font-size:9px; }
+            .settings-appearance p, .dark-mode-control { font-size:8px; }
+            #tier-config-panel .rule-row { grid-template-columns:30px 40px minmax(0,1fr) 40px 30px; gap:3px; }
+            .intake-card { flex:1 1 auto; min-height:0; overflow:auto; scrollbar-width:none; margin:0; padding:9px; border-radius:11px; }
+            .intake-card::-webkit-scrollbar, #intake-queue::-webkit-scrollbar { display:none; }
+            .intake-title { font-size:13px; margin-bottom:5px; }
+            .intake-help { font-size:9px; line-height:1.25; margin-bottom:6px; }
+            #manual-card-list { min-height:42px; height:42px; padding:7px; font-size:10px; }
+            .intake-actions { gap:4px; margin-top:5px; }
+            .intake-actions button { padding:7px 4px; font-size:9px; }
+            .intake-status { font-size:9px; margin-top:4px; }
+            .queue-card { grid-template-columns:30px minmax(0,1fr); gap:5px; padding:6px 0; }
+            .queue-thumb { width:30px; height:44px; }
+            .queue-name { font-size:10px; margin:0 0 4px; }
+            .queue-controls { gap:3px; }
+            .queue-controls button { font-size:7px; padding:5px 4px; }
+            .queue-controls input { width:30px; font-size:9px; padding:4px 2px; }
+            .actions-panel { grid-area:actions; min-height:0; overflow:auto; scrollbar-width:none; background:white; border-radius:13px; padding:10px; box-shadow:var(--shadow); gap:5px; }
+            .actions-heading { margin:0 0 2px; font-size:12px; }
+            .action-total { font-size:10px; padding:0; }
+            .actions-panel .btn-ios { margin:0; padding:10px 5px; font-size:11px; border-radius:9px; }
+            #cloud-explorer { margin:0; padding:6px; max-height:100px; overflow:auto; scrollbar-width:none; }
+            .cloud-item { padding:6px; font-size:10px; }
+            .deck-panel { grid-area:deck; min-height:0; overflow:auto; scrollbar-width:none; padding:9px; }
+            .deck-panel-heading { margin-bottom:6px; padding-bottom:5px; }
+            .deck-panel #categories-main { grid-template-columns:minmax(0,1fr); gap:7px; }
+            .deck-panel .rows-container { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+            .deck-panel .card { padding:8px; border-radius:11px; }
+            .deck-panel .category-title { font-size:12px; }
+            .deck-panel .category-footer { margin-top:5px; padding-top:4px; font-size:9px; }
+            .deck-panel .input-row { grid-template-columns:24px minmax(0,1fr) 30px; gap:3px; margin-bottom:0; }
+            .deck-panel .card-thumb { width:24px; height:35px; }
+            .deck-panel .input-row .i-name { font-size:8px; padding:5px 3px; border-radius:6px; }
+            .deck-panel .input-row .i-qty { width:30px; font-size:8px; padding:5px 1px; border-radius:6px; }
+            .deck-panel .card-properties { gap:3px; padding:2px 0 0; }
+            .deck-panel .property-toggle { font-size:6.5px; gap:2px; }
+            .deck-panel .property-toggle input { width:12px; height:12px; }
+            .deck-panel .search-target-select { font-size:8px; padding:5px; }
+            .deck-panel .add-btn { width:23px; height:23px; flex-basis:23px; }
+            .results-area { grid-area:results; display:block; min-height:0; height:100%; overflow:auto; scrollbar-width:none; margin:0; padding:10px; border-radius:13px; background:#E8E8ED; }
+            #results:not(.has-analysis) .welcome-guide { display:block; }
+            #results:not(.has-analysis) .results-tabs, #results:not(.has-analysis) .results-tab-panel { display:none; }
+            #results.has-analysis .welcome-guide { display:none; }
+            #results.has-analysis .results-tabs { display:grid; }
+            .results-heading { font-size:12px; margin-bottom:7px; }
+            .results-tabs { gap:4px; margin-bottom:7px; }
+            .results-tab { font-size:8px; padding:8px 3px; }
+            .guide-intro { padding:9px; margin-bottom:7px; }
+            .guide-intro h2 { font-size:14px; }
+            .guide-intro p { font-size:9px; }
+            .guide-steps { gap:5px; }
+            .guide-steps li { grid-template-columns:21px minmax(0,1fr); gap:6px; padding:7px; }
+            .guide-number { width:20px; height:20px; font-size:9px; }
+            .guide-steps strong { font-size:9px; }
+            .guide-steps p, .guide-note, .guide-reminder { font-size:8px; line-height:1.3; }
+            .guide-note, .guide-reminder { padding:7px; margin-top:6px; }
+            .recommendations-section-title { font-size:10px; }
+            #capture-container { padding:0; background:transparent; border-radius:0; }
+            .tier-card { margin-bottom:7px; padding:9px; border-radius:11px; }
+            .tier-label { font-size:9px; margin-bottom:2px; }
+            .tier-value { font-size:22px; }
+            .result-card { margin-bottom:7px; padding:9px; border-radius:11px; }
+            .result-card .category-title { font-size:11px; }
+            .hand-bar-container { height:36px; margin:7px 0; }
+            .bar-segment { font-size:8px; padding:0 2px; }
+            .cons-bar-wrapper { height:20px; margin-bottom:5px; }
+            .cons-bar-text { font-size:9px; }
+            #cons-t1, #cons-t2 { font-size:9px; }
+            #cons-t1 > div, #cons-t2 > div { font-size:9px !important; }
+            .powerup-area { padding:10px; font-size:10px; line-height:1.4; }
+            #prob-table-container { padding:8px; }
+            .prob-table-heading h3 { font-size:12px; }
+            .prob-table-heading label { font-size:9px; }
+            #prob-table { font-size:8px; }
+            #prob-table th, #prob-table td { padding:5px 2px; }
+            .total-section { margin:0; }
+        }
+        @media (orientation:landscape) and (min-width:560px) and (max-height:430px) {
+            header { flex-basis:27px; }
+            header h1 { font-size:14px; }
+            header p { font-size:8px; }
+            .workspace-grid { gap:5px; }
+            .intake-card { padding:7px; }
+            .deck-panel { padding:7px; }
+            .results-area { padding:7px; }
+            .result-card { padding:7px; }
+            .tier-card { padding:7px; }
+            .hand-bar-container { height:29px; }
+            .cons-bar-wrapper { height:17px; }
+            .deck-panel .card { padding:6px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>YGO AI DECK BUILDER</h1>
+        <p>Designed by Ismael Villamagua</p>
+    </header>
+
+    <div class="workspace-grid">
+        <section class="left-top-panel">
+            <div class="deck-header-info">
+                <input type="text" id="deck-name" placeholder="Nombre del Deck" oninput="saveAll()">
+                <input type="text" id="deck-format" placeholder="Formato" oninput="saveAll()">
+                <button id="configBtn" class="btn-gear" onclick="handleConfigClick()">⚙️</button>
+            </div>
+
+            <div id="tier-config-panel">
+                <div class="settings-appearance">
+                    <div>
+                        <strong>APARIENCIA</strong>
+                        <p>Personaliza el tema visual del programa.</p>
+                    </div>
+                    <label class="dark-mode-control" for="dark-mode-toggle">
+                        <input type="checkbox" id="dark-mode-toggle" onchange="setDarkMode(this.checked)">
+                        <span>Dark Mode</span>
+                    </label>
+                </div>
+                <div id="rules-container"></div>
+                <div style="display:flex; gap: 10px;">
+                    <button class="btn-ios btn-blue" onclick="addTierDefinition()" style="flex:1; font-size:13px; padding:10px; background:var(--ios-gray); color:var(--ios-text)">+ TIER</button>
+                    <button id="defaultBtn" class="btn-ios btn-green" onclick="handleDefaultClick()" style="flex:1; font-size:13px; padding:10px; background:var(--ios-green); color:white">TIER DEFAULT</button>
+                </div>
+            </div>
+
+            <section class="intake-card">
+                <div class="intake-title">INGRESO DE CARTAS</div>
+                <p class="intake-help">Escribe nombres (uno por línea) o importa un archivo .YDK. Después clasifica cada carta con uno de los cinco botones. En el texto manual puedes indicar cantidades como <b>Ash Blossom x3</b>.</p>
+                <textarea id="manual-card-list" placeholder="Ejemplo:
+Ash Blossom & Joyous Spring x3
+Effect Veiler x2
+Called by the Grave"></textarea>
+                <div class="intake-actions">
+                    <button class="intake-primary" onclick="addManualCards()">AGREGAR TEXTO</button>
+                    <button class="intake-secondary" onclick="document.getElementById('ydk-file').click()">IMPORTAR .YDK</button>
+                </div>
+                <input id="ydk-file" type="file" accept=".ydk,text/plain" onchange="importYDK(event)">
+                <div id="intake-status" class="intake-status"></div>
+                <div id="intake-queue"></div>
+            </section>
+        </section>
+
+        <section class="actions-panel">
+            <div class="actions-heading">GESTIÓN DEL DECK</div>
+            <div class="total-badge action-total">Total: <b id="deck-total">0</b> / 60 cartas</div>
+            <button id="syncBtn" class="btn-ios btn-purple" onclick="handleSyncClick()">GUARDAR DECK</button>
+            <button id="viewCloudBtn" class="btn-ios btn-purple" onclick="toggleCloudList()">ABRIR DECK</button>
+            <div id="cloud-explorer" class="cloud-list">
+                <div style="font-weight: bold; margin-bottom: 10px; color: var(--ios-secondary); text-align: left; padding-left: 10px;">TUS DECKBOX</div>
+                <div id="cloud-items-container"></div>
+            </div>
+            <button id="mainBtn" class="btn-ios btn-blue" onclick="handleAnalyzeClick()">ANALIZAR DECK</button>
+            <button id="deleteBtn" class="btn-ios btn-blue" onclick="handleDeleteClick()">CLEAR DECK</button>
+        </section>
+
+        <section class="deck-panel">
+            <div class="deck-panel-heading">
+                <strong>DECKLIST</strong>
+                <span class="deck-panel-hint">Cartas, cantidades y propiedades</span>
+            </div>
+            <div id="categories-main"></div>
+        </section>
+
+        <div id="results" class="results-area">
+            <div class="results-heading">ANÁLISIS DEL DECK</div>
+
+            <section id="welcome-guide" class="welcome-guide">
+                <div class="guide-intro">
+                    <div class="guide-kicker">GUÍA DE INICIO</div>
+                    <h2>¿Cómo optimizar tu deck?</h2>
+                    <p>Utiliza este panel como guía. Prepara tu lista de cartas, define sus funciones y configura sus propiedades antes de ejecutar el análisis.</p>
+                </div>
+                <ol class="guide-steps">
+                    <li>
+                        <span class="guide-number">1</span>
+                        <div><strong>Ingresa las cartas del Main Deck</strong><p>En la columna izquierda, escribe los nombres de las cartas, una por línea, e indica cantidades cuando corresponda (por ejemplo: <b>Ash Blossom &amp; Joyous Spring x3</b>). También puedes importar directamente un archivo <b>.YDK</b>. El programa trabaja con las cartas del Main Deck.</p></div>
+                    </li>
+                    <li>
+                        <span class="guide-number">2</span>
+                        <div><strong>Clasifica cada carta</strong><p>Cuando agregues cartas, asígnalas a una de las cinco categorías de la Decklist: <b>Starters</b> (inician jugadas), <b>Extenders</b> (continúan o amplían jugadas), <b>Hand Traps</b> (interactúan con el rival), <b>Board Breakers</b> (ayudan a superar el campo rival) o <b>Bricks</b> (cartas que normalmente no quieres ver en la mano inicial).</p></div>
+                    </li>
+                    <li>
+                        <span class="guide-number">3</span>
+                        <div><strong>Configura las propiedades de las cartas</strong><p>En cada carta, marca las propiedades que correspondan: <b>HOPT</b> si su efecto tiene una restricción de una vez por turno con ese nombre; <b>Normal Summon</b> si requiere la Invocación Normal para funcionar; y <b>Searcher</b> si busca otra carta. Si marcas Searcher, selecciona también su objetivo de búsqueda.</p></div>
+                    </li>
+                    <li>
+                        <span class="guide-number">4</span>
+                        <div><strong>Revisa la Decklist y las cantidades</strong><p>Comprueba que no falten cartas, que las cantidades sean correctas y que cada carta esté en la categoría adecuada. Puedes editar nombres, cantidades, categorías y propiedades antes de analizar.</p></div>
+                    </li>
+                    <li>
+                        <span class="guide-number">5</span>
+                        <div><strong>Configura los TIER y guarda tu deck</strong><p>Si lo necesitas, ajusta las reglas de TIER en el panel de configuración. Puedes guardar tu deck para recuperarlo después. La configuración de TIER influye en la clasificación y en las recomendaciones del análisis.</p></div>
+                    </li>
+                    <li>
+                        <span class="guide-number">6</span>
+                        <div><strong>Pulsa ANALIZAR DECK</strong><p>El simulador genera manos aleatorias y evalúa la composición del deck. Revisa las pestañas <b>MANO 5 CARTAS</b>, <b>MANO 6 CARTAS</b> y <b>RECOMENDACIONES</b> para interpretar los resultados y detectar posibles mejoras.</p></div>
+                    </li>
+                </ol>
+                <div class="guide-note"><strong>Objetivo del programa:</strong> estimar la consistencia de tu deck, identificar manos frecuentes y cartas que pueden convertirse en bricks por redundancia, y ofrecer información para decidir qué cantidades o cartas conviene revisar. El resultado es una simulación estadística basada en las categorías y propiedades que configures; no reproduce todas las decisiones ni interacciones de un duelo real.</div>
+                <div class="guide-reminder">Consejo: la calidad del análisis depende de que la clasificación y las propiedades estén configuradas correctamente.</div>
+            </section>
+
+            <div class="results-tabs" role="tablist" aria-label="Resultados del análisis">
+                <button class="results-tab active" type="button" data-tab="hand5" onclick="showResultsTab('hand5')">MANO 5 CARTAS</button>
+                <button class="results-tab" type="button" data-tab="hand6" onclick="showResultsTab('hand6')">MANO 6 CARTAS</button>
+                <button class="results-tab" type="button" data-tab="recommendations" onclick="showResultsTab('recommendations')">RECOMENDACIONES</button>
+            </div>
+
+            <section id="tab-hand5" class="results-tab-panel active">
+                <div id="capture-container">
+                    <div id="tier-result" class="tier-card">
+                        <div class="tier-label">CLASIFICACIÓN</div>
+                        <div id="tier-text" class="tier-value">TIER ERROR</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="category-title" style="color:var(--ios-text)">Mano Probable: Turno 1 (5 cartas)</div>
+                        <div id="bar-t1" class="hand-bar-container"></div>
+                        <div id="cons-t1" class="consistency-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-hand6" class="results-tab-panel">
+                <div class="result-card">
+                    <div class="category-title" style="color:var(--ios-text)">Mano Probable: Turno 2 (6 cartas)</div>
+                    <div id="bar-t2" class="hand-bar-container"></div>
+                    <div id="cons-t2" class="consistency-list"></div>
+                </div>
+            </section>
+
+            <section id="tab-recommendations" class="results-tab-panel">
+                <div class="recommendations-section-title">PLAN DE ACCIÓN</div>
+                <div id="powerup-results" class="powerup-area"></div>
+                <div class="recommendations-section-title matrix-section-title">MATRIZ DE PROBABILIDADES</div>
+                <div id="prob-table-container">
+                    <div class="prob-table-heading">
+                        <h3>Matriz de Probabilidad</h3>
+                        <label>Umbral <input type="number" id="prob-threshold" value="60" min="1" max="99" oninput="actualizarTodo()">%</label>
+                    </div>
+                    <table id="prob-table">
+                        <thead><tr>
+                            <th>DECK</th><th>STARTERS</th><th>EXTENDERS</th><th>INTERRUPCIÓN</th><th>OTHERS</th>
+                        </tr></thead>
+                        <tbody id="prob-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div id="card-image-modal" class="card-image-modal" onclick="closeCardImage(event)">
+        <button type="button" aria-label="Cerrar" onclick="closeCardImage(event)">×</button>
+        <img id="card-image-large" alt="Carta Yu-Gi-Oh" onclick="event.stopPropagation()">
+    </div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, doc, setDoc, getDoc, getDocs, collection, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyC58tN_1MeVoc32t1C3liGrQIFqpjryqW8",
+        authDomain: "ygoismaelvillamagua.firebaseapp.com",
+        projectId: "ygoismaelvillamagua",
+        storageBucket: "ygoismaelvillamagua.firebasestorage.app",
+        messagingSenderId: "624990862859",
+        appId: "1:624990862859:web:170630e1e94d29fb3d910e",
+        measurementId: "G-TXKEZS7MRT"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let syncConfirm = { active: false, timeout: null };
+    let delCloudConfirm = { id: null, timeout: null };
+
+    window.handleSyncClick = async () => {
+        const btn = document.getElementById('syncBtn');
+        const deckNameInput = document.getElementById('deck-name').value.trim().toUpperCase();
+        if (!deckNameInput) { alert("Por favor, ingresa un NOMBRE DEL DECK."); return; }
+        if (!syncConfirm.active) {
+            syncConfirm.active = true;
+            btn.innerText = "CONFIRMAR GUARDADO";
+            btn.classList.add('confirm-sync');
+            syncConfirm.timeout = setTimeout(() => {
+                syncConfirm.active = false; btn.innerText = "GUARDAR DECK"; btn.classList.remove('confirm-sync');
+            }, 2500);
+        } else {
+            clearTimeout(syncConfirm.timeout);
+            btn.innerText = "CONECTANDO...";
+            try {
+                const docRef = doc(db, "decks", deckNameInput);
+                const currentData = JSON.parse(localStorage.getItem('ygo_deck_save'));
+                if (currentData) { await setDoc(docRef, currentData); alert(`¡Deck "${deckNameInput}" guardado!`); }
+            } catch (error) { alert("Error de conexión con Firebase."); }
+            syncConfirm.active = false; btn.innerText = "GUARDAR DECK"; btn.classList.remove('confirm-sync');
+        }
+    };
+
+    window.toggleCloudList = async () => {
+        const container = document.getElementById('cloud-explorer');
+        const list = document.getElementById('cloud-items-container');
+        if (container.style.display === 'block') { container.style.display = 'none'; return; }
+        list.innerHTML = "<p style='padding:10px; font-size:12px;'>Cargando biblioteca...</p>";
+        container.style.display = 'block';
+        try {
+            const querySnapshot = await getDocs(collection(db, "decks"));
+            list.innerHTML = "";
+            if(querySnapshot.empty) { list.innerHTML = "<p style='padding:10px; font-size:12px;'>La biblioteca está vacía.</p>"; return; }
+            querySnapshot.forEach((docSnap) => {
+                const name = docSnap.id;
+                const row = document.createElement('div');
+                row.className = 'cloud-item';
+                // AQUI SE APLICA LA CLASE .cloud-item-name PARA LA ANIMACIÓN
+                row.innerHTML = `<span class="cloud-item-name" onclick="loadFromCloud('${name}')">${name}</span><button class="btn-delete-cloud" id="del-${name}" style="background:var(--ios-blue); color:white; border:none; border-radius:8px; padding:8px 12px; font-size:11px; font-weight:bold;" onclick="handleCloudDelete('${name}')">BORRAR</button>`;
+                list.appendChild(row);
+            });
+        } catch (e) { alert("Error al acceder a la nube."); }
+    };
+
+    window.loadFromCloud = async (name) => {
+        try {
+            const docRef = doc(db, "decks", name);
+            const docSnap = await getDoc(docRef);
+            if (docSnap.exists()) { localStorage.setItem('ygo_deck_save', JSON.stringify(docSnap.data())); location.reload(); }
+        } catch (e) { alert("Error al cargar."); }
+    };
+
+    window.handleCloudDelete = async (name) => {
+        const btn = document.getElementById(`del-${name}`);
+        if (delCloudConfirm.id !== name) {
+            delCloudConfirm.id = name;
+            btn.innerText = "CONFIRMAR"; btn.style.background = "var(--ios-red)";
+            delCloudConfirm.timeout = setTimeout(() => { delCloudConfirm.id = null; btn.innerText = "BORRAR"; btn.style.background = "var(--ios-blue)"; }, 2000);
+        } else {
+            clearTimeout(delCloudConfirm.timeout);
+            try { await deleteDoc(doc(db, "decks", name)); window.toggleCloudList(); } catch (e) { alert("Error al eliminar."); }
+            delCloudConfirm.id = null;
+        }
+    };
+</script>
+
+<script>
+    const categories = ["Starters", "Extenders", "Hand Traps", "Board Breakers", "Bricks"];
+    let analyzeConfirm = { active: false, timeout: null };
+    let deleteConfirm = { active: false, timeout: null };
+    let configConfirm = { active: false, timeout: null };
+    let delTierConfirm = { idx: null, timeout: null };
+    let defaultConfirm = { active: false, timeout: null };
+    
+    let customTierRules = [];
+    let intakeQueue = [];
+    let intakeSequence = 0;
+
+    window.onload = () => {
+        const mainContainer = document.getElementById('categories-main');
+        const savedData = JSON.parse(localStorage.getItem('ygo_deck_save')) || {};
+        if (savedData.probThreshold && document.getElementById('prob-threshold')) document.getElementById('prob-threshold').value = savedData.probThreshold;
+        document.getElementById('deck-name').value = savedData.deckName || "";
+        document.getElementById('deck-format').value = savedData.deckFormat || "";
+        const darkModeEnabled = !!savedData.darkMode;
+        document.getElementById('dark-mode-toggle').checked = darkModeEnabled;
+        document.body.classList.toggle('dark-mode', darkModeEnabled);
+        
+        customTierRules = savedData.tierRules || [
+            { name: "S", rules: { "Starters": [1, "<=", "<=", 2], "Starters + Extenders": [1, "<=", "<=", 3], "Hand Traps + Board Breakers": [2, "<=", "<=", 5], "Bricks": [0, "==", "==", 0] } },
+            { name: "A", rules: { "Starters": [1, "<=", "<=", 2], "Starters + Extenders": [1, "<=", "<=", 3], "Hand Traps + Board Breakers": [1, "<=", "<=", 5], "Bricks": [0, "<=", "<=", 5] } }
+        ];
+
+        categories.forEach(cat => {
+            const catId = `cat-${cat.replace(/\s/g, '')}`;
+            const cardDiv = document.createElement('div');
+            cardDiv.className = 'card';
+            cardDiv.id = catId;
+            const singleCat = cat.endsWith('s') ? cat.slice(0, -1) : cat;
+            cardDiv.innerHTML = `<div class="category-header"><span class="category-title">${cat}</span><button class="add-btn" onclick="addRow('${catId}', '', '', true, 'Nombre ${singleCat}')">+</button></div><div class="rows-container"></div><div class="category-footer">Total ${cat}: <span id="total-val-${catId}">0</span></div>`;
+            mainContainer.appendChild(cardDiv);
+            if (savedData[cat] && savedData[cat].length > 0) { savedData[cat].forEach(card => addRow(catId, card.name, card.qty, card.hopt, `Nombre ${singleCat}`, card.image || '', card.cardId || '', card.normalSummon || false, card.searcher || false, card.searchTarget || '')); }
+            else { addRow(catId, '', '', true, `Nombre ${singleCat}`); }
+        });
+
+        refreshSearcherTargetOptions();
+        renderTierRules();
+        saveAll();
+        updateTotal();
+    };
+
+    function handleDefaultClick() {
+        const btn = document.getElementById('defaultBtn');
+        if (!defaultConfirm.active) {
+            defaultConfirm.active = true;
+            btn.innerText = "CONFIRMAR DEFAULT";
+            btn.style.background = "var(--ios-blue)";
+            defaultConfirm.timeout = setTimeout(() => {
+                defaultConfirm.active = false;
+                btn.innerText = "TIER DEFAULT";
+                btn.style.background = "var(--ios-green)";
+            }, 2500);
+        } else {
+            clearTimeout(defaultConfirm.timeout);
+            setDefaults();
+            defaultConfirm.active = false;
+            btn.innerText = "TIER DEFAULT";
+            btn.style.background = "var(--ios-green)";
+        }
+    }
+
+    function setDefaults() {
+        customTierRules = [
+            { name: "S", rules: { "Starters": [1, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [2, "<=", "<=", 6], "Bricks": [0, "==", "==", 0] } },
+            { name: "A", rules: { "Starters": [1, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [2, "==", "==", 2], "Bricks": [1, "<=", "<=", 6] } },
+            { name: "B", rules: { "Starters": [1, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [1, "==", "==", 1], "Bricks": [0, "<=", "<=", 6] } },
+            { name: "C", rules: { "Starters": [1, "==", "==", 1], "Starters + Extenders": [1, "==", "==", 1], "Hand Traps + Board Breakers": [0, "<=", "<=", 6], "Bricks": [0, "<=", "<=", 6] } }
+        ];
+        renderTierRules();
+        saveAll();
+    }
+
+    function setDarkMode(enabled) {
+        document.body.classList.toggle('dark-mode', !!enabled);
+        saveAll();
+    }
+
+    function handleConfigClick() {
+        const btn = document.getElementById('configBtn');
+        const panel = document.getElementById('tier-config-panel');
+        if (!configConfirm.active) {
+            configConfirm.active = true; btn.classList.add('confirm-config');
+            configConfirm.timeout = setTimeout(() => { configConfirm.active = false; btn.classList.remove('confirm-config'); }, 2500);
+        } else {
+            clearTimeout(configConfirm.timeout);
+            panel.style.display = (panel.style.display === 'block') ? 'none' : 'block';
+            configConfirm.active = false; btn.classList.remove('confirm-config');
+            saveAll();
+        }
+    }
+
+    function addTierDefinition() {
+        customTierRules.push({ 
+            name: "NEW", 
+            rules: { "Starters": [0, "<=", "<=", 5], "Starters + Extenders": [0, "<=", "<=", 10], "Hand Traps + Board Breakers": [0, "<=", "<=", 10], "Bricks": [0, "<=", "<=", 5] } 
+        });
+        renderTierRules();
+    }
+
+    function renderTierRules() {
+        const container = document.getElementById('rules-container');
+        container.innerHTML = "";
+        const visibleRuleKeys = ["Starters", "Starters + Extenders", "Hand Traps + Board Breakers", "Bricks"];
+
+        customTierRules.forEach((tr, idx) => {
+            const div = document.createElement('div');
+            div.className = "rule-card";
+            let html = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <div style="display:flex; align-items:center; gap:5px;">
+                    <span style="font-weight:900; font-size:14px; color:var(--ios-text)">TIER:</span>
+                    <input type="text" value="${tr.name}" oninput="updateTierRuleName(${idx}, this.value)" style="width:60px; font-weight:900; background:var(--ios-gray); padding:5px;">
+                </div>
+                <button class="btn-delete-tier" id="del-tier-${idx}" style="background:var(--ios-blue); color:white; border:none; border-radius:8px; padding:6px 12px; font-size:11px; font-weight:bold;" onclick="handleTierDelete(${idx})">BORRAR</button>
+            </div>`;
+            
+            visibleRuleKeys.forEach(key => {
+                const r = tr.rules[key] || [0, "<=", "<=", 5];
+                html += `<div class="rule-row">
+                    <input type="number" value="${r[0]}" oninput="updateTierValue(${idx},'${key}',0,this.value)">
+                    <select onchange="updateTierValue(${idx},'${key}',1,this.value)">
+                        <option value="<" ${r[1]=='<'?'selected':''}> < </option>
+                        <option value="<=" ${r[1]=='<='?'selected':''}> <= </option>
+                        <option value="==" ${r[1]=='=='?'selected':''}> == </option>
+                    </select>
+                    <span>${key.toUpperCase()}</span>
+                    <select onchange="updateTierValue(${idx},'${key}',2,this.value)">
+                        <option value="<" ${r[2]=='<'?'selected':''}> < </option>
+                        <option value="<=" ${r[2]=='<='?'selected':''}> <= </option>
+                        <option value="==" ${r[2]=='=='?'selected':''}> == </option>
+                    </select>
+                    <input type="number" value="${r[3]}" oninput="updateTierValue(${idx},'${key}',3,this.value)">
+                </div>`;
+            });
+            div.innerHTML = html;
+            container.appendChild(div);
+        });
+    }
+
+    function updateTierRuleName(idx, val) { customTierRules[idx].name = val.toUpperCase(); saveAll(); }
+    function updateTierValue(idx, key, pos, val) { 
+        if(!customTierRules[idx].rules[key]) customTierRules[idx].rules[key] = [0, "<=", "<=", 5];
+        customTierRules[idx].rules[key][pos] = isNaN(parseInt(val)) ? val : parseInt(val); 
+        saveAll(); 
+    }
+
+    function handleTierDelete(idx) {
+        const btn = document.getElementById(`del-tier-${idx}`);
+        if (delTierConfirm.idx !== idx) {
+            delTierConfirm.idx = idx;
+            btn.innerText = "CONFIRMAR"; btn.style.background = "var(--ios-red)";
+            delTierConfirm.timeout = setTimeout(() => { delTierConfirm.idx = null; btn.innerText = "BORRAR"; btn.style.background = "var(--ios-blue)"; }, 2000);
+        } else {
+            clearTimeout(delTierConfirm.timeout);
+            customTierRules.splice(idx, 1);
+            renderTierRules();
+            saveAll();
+            delTierConfirm.idx = null;
+        }
+    }
+
+    function normalizeCardName(value) {
+        return String(value || '').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+    }
+
+    function getDeckRows() {
+        return categories.flatMap(cat => {
+            const catId = `cat-${cat.replace(/\s/g, '')}`;
+            return Array.from(document.querySelectorAll(`#${catId} .input-row`)).map(row => ({ row, cat }));
+        });
+    }
+
+    function refreshSearcherTargetOptions() {
+        const entries = getDeckRows().map(({ row, cat }) => ({
+            name: row.querySelector('.i-name')?.value.trim() || '',
+            cat
+        })).filter(item => item.name);
+        const unique = new Map();
+        entries.forEach(item => {
+            const key = normalizeCardName(item.name);
+            if (key && !unique.has(key)) unique.set(key, item);
+        });
+        document.querySelectorAll('.search-target-select').forEach(select => {
+            const selected = select.value || select.dataset.savedTarget || '';
+            select.innerHTML = '<option value="">Selecciona objetivo...</option>';
+            unique.forEach((item, key) => {
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = `${item.name} (${item.cat})`;
+                select.appendChild(option);
+            });
+            if (selected && unique.has(selected)) select.value = selected;
+            else if (selected) select.value = '';
+            select.disabled = !select.closest('.input-row')?.querySelector('.searcher-checkbox')?.checked;
+        });
+    }
+
+    function addRow(catId, name = '', qty = '', hopt = true, placeholder = 'Nombre', image = '', cardId = '', normalSummon = false, searcher = false, searchTarget = '') {
+        const target = document.querySelector(`#${catId} .rows-container`);
+        const row = document.createElement('div');
+        row.className = 'input-row';
+        row.dataset.image = image || '';
+        row.dataset.cardId = cardId || '';
+        const thumb = document.createElement('img');
+        thumb.className = 'card-thumb';
+        thumb.alt = name || 'Carta';
+        thumb.src = image || CARD_BACK_IMAGE;
+        thumb.onerror = () => { thumb.src = CARD_BACK_IMAGE; };
+        thumb.onclick = () => image ? openCardImage(image) : resolveRowImage(row);
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text'; nameInput.placeholder = placeholder; nameInput.className = 'i-name'; nameInput.value = name;
+        nameInput.oninput = () => { thumb.alt = nameInput.value || 'Carta'; refreshSearcherTargetOptions(); saveAll(); };
+        const qtyInput = document.createElement('input');
+        qtyInput.type = 'number'; qtyInput.placeholder = '0'; qtyInput.className = 'i-qty'; qtyInput.min = '0'; qtyInput.max = '3'; qtyInput.value = qty;
+        qtyInput.oninput = saveAll;
+        row.appendChild(thumb); row.appendChild(nameInput); row.appendChild(qtyInput);
+
+        if (catId !== 'cat-Bricks') {
+            const properties = document.createElement('div');
+            properties.className = 'card-properties';
+            const makeToggle = (className, text, checked) => {
+                const label = document.createElement('label');
+                label.className = 'property-toggle';
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox'; checkbox.className = className; checkbox.checked = !!checked;
+                const span = document.createElement('span'); span.textContent = text;
+                label.appendChild(checkbox); label.appendChild(span);
+                return { label, checkbox };
+            };
+            const hoptToggle = makeToggle('hopt-checkbox', 'HOPT', hopt);
+            const nsToggle = makeToggle('normal-summon-checkbox', 'NORMAL SUMMON', normalSummon);
+            const searchToggle = makeToggle('searcher-checkbox', 'SEARCHER', searcher);
+            const targetSelect = document.createElement('select');
+            targetSelect.className = 'search-target-select';
+            targetSelect.dataset.savedTarget = searchTarget || '';
+            targetSelect.innerHTML = '<option value="">Selecciona objetivo...</option>';
+            targetSelect.disabled = !searcher;
+            targetSelect.title = 'Carta específica que busca este Searcher';
+            targetSelect.onchange = () => { targetSelect.dataset.savedTarget = targetSelect.value; saveAll(); };
+            searchToggle.checkbox.onchange = () => {
+                targetSelect.disabled = !searchToggle.checkbox.checked;
+                if (searchToggle.checkbox.checked && !targetSelect.value) {
+                    refreshSearcherTargetOptions();
+                }
+                saveAll();
+            };
+            hoptToggle.checkbox.onchange = saveAll;
+            nsToggle.checkbox.onchange = saveAll;
+            properties.appendChild(hoptToggle.label);
+            properties.appendChild(nsToggle.label);
+            properties.appendChild(searchToggle.label);
+            properties.appendChild(targetSelect);
+            row.appendChild(properties);
+        }
+        target.appendChild(row);
+        refreshSearcherTargetOptions();
+        if (!image && name) resolveRowImage(row);
+        updateTotal();
+    }
+
+    function saveAll() {
+        const dataToSave = {
+            deckName: document.getElementById('deck-name').value,
+            deckFormat: document.getElementById('deck-format').value,
+            tierRules: customTierRules,
+            probThreshold: document.getElementById('prob-threshold')?.value || 60,
+            darkMode: document.getElementById('dark-mode-toggle')?.checked || false
+        };
+        categories.forEach(cat => {
+            const catId = `cat-${cat.replace(/\s/g, '')}`;
+            let catSum = 0;
+            dataToSave[cat] = Array.from(document.querySelectorAll(`#${catId} .input-row`)).map(row => {
+                const qtyVal = parseInt(row.querySelector('.i-qty').value || 0);
+                catSum += qtyVal;
+                return {
+                    name: row.querySelector('.i-name').value,
+                    qty: qtyVal,
+                    hopt: row.querySelector('.hopt-checkbox')?.checked || false,
+                    normalSummon: row.querySelector('.normal-summon-checkbox')?.checked || false,
+                    searcher: row.querySelector('.searcher-checkbox')?.checked || false,
+                    searchTarget: row.querySelector('.search-target-select')?.value || '',
+                    image: row.dataset.image || '',
+                    cardId: row.dataset.cardId || ''
+                };
+            }).filter(card => card.name !== '' || card.qty !== 0);
+            document.getElementById(`total-val-${catId}`).innerText = catSum;
+        });
+        localStorage.setItem('ygo_deck_save', JSON.stringify(dataToSave));
+        updateTotal();
+    }
+
+    // La imagen de reverso se usa cuando la API no encuentra una carta.
+    const CARD_BACK_IMAGE = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="168" height="240" viewBox="0 0 168 240"><rect width="168" height="240" rx="8" fill="#252525"/><rect x="7" y="7" width="154" height="226" rx="5" fill="#8b542d" stroke="#d6a45c" stroke-width="4"/><circle cx="84" cy="120" r="48" fill="#3b2419" stroke="#d6a45c" stroke-width="5"/><text x="84" y="127" font-size="19" text-anchor="middle" fill="#f2d39b" font-family="Arial" font-weight="bold">YGO</text></svg>');
+
+    async function fetchCardById(id) {
+        const response = await fetch(`https://db.ygoprodeck.com/api/v7/cardinfo.php?id=${encodeURIComponent(id)}`);
+        if (!response.ok) throw new Error(`No se pudo consultar el ID ${id}`);
+        const data = await response.json();
+        const card = data.data && data.data[0];
+        if (!card) throw new Error(`ID ${id} no encontrado`);
+        return { id: String(card.id), name: card.name, image: card.card_images?.[0]?.image_url_small || card.card_images?.[0]?.image_url || '' };
+    }
+
+    async function fetchCardByName(name) {
+        const response = await fetch(`https://db.ygoprodeck.com/api/v7/cardinfo.php?fname=${encodeURIComponent(name)}`);
+        if (!response.ok) throw new Error('No se encontró la carta');
+        const data = await response.json();
+        const list = data.data || [];
+        const normalized = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const match = list.find(card => normalized(card.name) === normalized(name)) || list[0];
+        if (!match) throw new Error('No se encontró la carta');
+        return { id: String(match.id), name: match.name, image: match.card_images?.[0]?.image_url_small || match.card_images?.[0]?.image_url || '' };
+    }
+
+    async function resolveRowImage(row) {
+        const name = row.querySelector('.i-name')?.value?.trim();
+        if (!name || row.dataset.image || row.dataset.imageLoading) return;
+        row.dataset.imageLoading = '1';
+        try {
+            const card = await fetchCardByName(name);
+            row.dataset.image = card.image || '';
+            row.dataset.cardId = card.id || '';
+            const img = row.querySelector('.card-thumb');
+            if (img && card.image) { img.src = card.image; img.onclick = () => openCardImage(card.image); }
+            saveAll();
+        } catch (error) {
+            // La clasificación manual no depende de que la API encuentre la imagen.
+        } finally { delete row.dataset.imageLoading; }
+    }
+
+    function openCardImage(src) {
+        if (!src) return;
+        document.getElementById('card-image-large').src = src;
+        document.getElementById('card-image-modal').classList.add('open');
+    }
+
+    function closeCardImage(event) {
+        if (event) event.stopPropagation();
+        document.getElementById('card-image-modal').classList.remove('open');
+    }
+
+    function setIntakeStatus(message) {
+        document.getElementById('intake-status').textContent = message || '';
+    }
+
+    function addToIntakeQueue(card) {
+        const existing = intakeQueue.find(item => item.id && card.id && item.id === card.id);
+        if (existing) { existing.qty += card.qty || 1; renderIntakeQueue(); return; }
+        intakeQueue.push({ ...card, key: ++intakeSequence, qty: Math.max(1, Number(card.qty) || 1) });
+        renderIntakeQueue();
+    }
+
+    function addManualCards() {
+        const text = document.getElementById('manual-card-list').value;
+        const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+        if (!lines.length) { setIntakeStatus('Escribe al menos un nombre de carta.'); return; }
+        let added = 0;
+        lines.forEach(line => {
+            // Formato de cantidad opcional: Nombre x3, Nombre * 2 o Nombre  x3.
+            const match = line.match(/^(.*?)\s*(?:x|\*)\s*(\d+)$/i);
+            const name = (match ? match[1] : line).trim();
+            const qty = match ? Math.max(1, Math.min(3, Number(match[2]))) : 1;
+            if (name) { addToIntakeQueue({ name, qty, image: '', id: '' }); added++; }
+        });
+        document.getElementById('manual-card-list').value = '';
+        setIntakeStatus(`${added} línea(s) agregada(s). Clasifica cada carta con un botón.`);
+    }
+
+    async function importYDK(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        setIntakeStatus('Leyendo archivo YDK...');
+        try {
+            const content = await file.text();
+            const mainSection = content.split(/^#main\s*$/im)[1]?.split(/^#(?:extra|side)\s*$/im)[0];
+            if (mainSection === undefined) throw new Error('El archivo no contiene la sección #main.');
+            const ids = mainSection.split(/\r?\n/).map(line => line.trim()).filter(line => /^\d+$/.test(line));
+            if (!ids.length) throw new Error('No se encontraron cartas en el Main Deck.');
+            const counts = new Map();
+            ids.forEach(id => counts.set(id, (counts.get(id) || 0) + 1));
+            const unique = Array.from(counts.entries());
+            let loaded = 0, failed = 0;
+            setIntakeStatus(`Consultando ${unique.length} carta(s) en la base de datos...`);
+            // Limita concurrencia para evitar saturar la API.
+            for (let i = 0; i < unique.length; i += 6) {
+                const batch = unique.slice(i, i + 6);
+                const results = await Promise.all(batch.map(async ([id, qty]) => {
+                    try { return { card: await fetchCardById(id), qty }; }
+                    catch (error) { return { error: `ID ${id}`, qty }; }
+                }));
+                results.forEach(result => {
+                    if (result.card) { addToIntakeQueue({ ...result.card, qty: result.qty }); loaded++; }
+                    else failed++;
+                });
+                setIntakeStatus(`Cargando... ${loaded} carta(s) reconocida(s), ${failed} ID(s) sin resultado.`);
+            }
+            setIntakeStatus(`Importación terminada: ${loaded} carta(s) reconocida(s), ${failed} ID(s) no encontrados. Se importó únicamente el Main Deck.`);
+        } catch (error) {
+            setIntakeStatus(error.message || 'No se pudo leer el archivo YDK.');
+        } finally { event.target.value = ''; }
+    }
+
+    function renderIntakeQueue() {
+        const container = document.getElementById('intake-queue');
+        container.innerHTML = '';
+        if (!intakeQueue.length) return;
+        intakeQueue.forEach(card => {
+            const row = document.createElement('div'); row.className = 'queue-card';
+            const img = document.createElement('img'); img.className = 'queue-thumb'; img.alt = card.name; img.src = card.image || CARD_BACK_IMAGE;
+            img.onerror = () => { img.src = CARD_BACK_IMAGE; };
+            img.onclick = () => card.image && openCardImage(card.image);
+            const main = document.createElement('div'); main.className = 'queue-main';
+            const name = document.createElement('div'); name.className = 'queue-name'; name.textContent = card.name;
+            const controls = document.createElement('div'); controls.className = 'queue-controls';
+            const qty = document.createElement('input'); qty.type = 'number'; qty.min = '1'; qty.max = '3'; qty.value = card.qty; qty.title = 'Cantidad';
+            qty.onchange = () => { card.qty = Math.max(1, Math.min(3, Number(qty.value) || 1)); qty.value = card.qty; };
+            controls.appendChild(qty);
+            categories.forEach(cat => {
+                const button = document.createElement('button');
+                button.className = `cat-pick-${cat.replace(/\s/g, '')}`;
+                button.textContent = cat === 'Hand Traps' ? 'HAND TRAP' : cat === 'Board Breakers' ? 'BOARD BREAKER' : cat.toUpperCase();
+                button.onclick = () => classifyIntakeCard(card.key, cat);
+                controls.appendChild(button);
+            });
+            const remove = document.createElement('button'); remove.textContent = '×'; remove.style.background = '#8E8E93'; remove.title = 'Quitar';
+            remove.onclick = () => { intakeQueue = intakeQueue.filter(item => item.key !== card.key); renderIntakeQueue(); };
+            controls.appendChild(remove);
+            main.appendChild(name); main.appendChild(controls); row.appendChild(img); row.appendChild(main); container.appendChild(row);
+        });
+    }
+
+    function classifyIntakeCard(key, category) {
+        const index = intakeQueue.findIndex(card => card.key === key);
+        if (index < 0) return;
+        const card = intakeQueue[index];
+        const catId = `cat-${category.replace(/\s/g, '')}`;
+        const target = document.querySelector(`#${catId} .rows-container`);
+        // Reutiliza una fila vacía inicial si existe; así no deja filas vacías extra.
+        const emptyRow = Array.from(target.querySelectorAll('.input-row')).find(row => !row.querySelector('.i-name').value.trim() && !(Number(row.querySelector('.i-qty').value) > 0));
+        if (emptyRow) emptyRow.remove();
+        addRow(catId, card.name, card.qty, true, 'Nombre', card.image || '', card.id || '');
+        intakeQueue.splice(index, 1);
+        renderIntakeQueue();
+        saveAll();
+        setIntakeStatus(`${card.name} agregada a ${category}.`);
+    }
+
+    window.addEventListener('keydown', event => {
+        if (event.key === 'Escape') document.getElementById('card-image-modal')?.classList.remove('open');
+    });
+
+    function showResultsTab(tabName) {
+        const allowed = ['hand5', 'hand6', 'recommendations'];
+        if (!allowed.includes(tabName)) return;
+        document.querySelectorAll('.results-tab').forEach(button => {
+            button.classList.toggle('active', button.dataset.tab === tabName);
+        });
+        document.querySelectorAll('.results-tab-panel').forEach(panel => {
+            panel.classList.toggle('active', panel.id === `tab-${tabName}`);
+        });
+    }
+
+    function updateTotal() {
+        let t = 0;
+        categories.forEach(cat => {
+            const catId = `cat-${cat.replace(/\s/g, '')}`;
+            let catSum = 0;
+            document.querySelectorAll(`#${catId} .i-qty`).forEach(i => catSum += parseInt(i.value || 0));
+            t += catSum;
+        });
+        const badge = document.getElementById('deck-total');
+        badge.innerText = t;
+        badge.style.color = (t < 40 || t > 60) ? 'var(--ios-red)' : 'var(--ios-green)';
+    }
+
+    function handleAnalyzeClick() {
+        const btn = document.getElementById('mainBtn');
+        const t = parseInt(document.getElementById('deck-total').innerText);
+        if (t < 40 || t > 60) { alert(`Ajusta el deck entre 40 y 60 cartas.`); return; }
+        if (!analyzeConfirm.active) {
+            analyzeConfirm.active = true; btn.innerText = "CONFIRMAR ANÁLISIS"; btn.classList.add('confirm-analyze');
+            analyzeConfirm.timeout = setTimeout(() => { analyzeConfirm.active = false; btn.innerText = "ANALIZAR DECK"; btn.classList.remove('confirm-analyze'); }, 2000);
+        } else {
+            clearTimeout(analyzeConfirm.timeout); executeAnalysis(); analyzeConfirm.active = false;
+            btn.innerText = "ANALIZAR DECK"; btn.classList.remove('confirm-analyze');
+        }
+    }
+
+
+    function handleDeleteClick() {
+        const btn = document.getElementById('deleteBtn');
+        if (!deleteConfirm.active) {
+            deleteConfirm.active = true;
+            btn.innerText = "CONFIRMAR VACIAR";
+            btn.classList.add('confirm-clear');
+            deleteConfirm.timeout = setTimeout(() => {
+                deleteConfirm.active = false;
+                btn.innerText = "CLEAR DECK";
+                btn.classList.remove('confirm-clear');
+            }, 3000);
+        } else {
+            clearTimeout(deleteConfirm.timeout);
+            const currentSave = JSON.parse(localStorage.getItem('ygo_deck_save')) || {};
+            const preservedTierRules = currentSave.tierRules;
+            const preservedDarkMode = !!currentSave.darkMode;
+            const preservedProbThreshold = currentSave.probThreshold || 60;
+            localStorage.setItem('ygo_deck_save', JSON.stringify({ deckName: "", deckFormat: "", tierRules: preservedTierRules, darkMode: preservedDarkMode, probThreshold: preservedProbThreshold }));
+            location.reload();
+        }
+    }
+
+    function fisherYates(array) {
+        for (let i = array.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [array[i], array[j]] = [array[j], array[i]]; }
+        return array;
+    }
+
+    function executeAnalysis() {
+        const fullDeck = [];
+        categories.forEach(cat => {
+            const catId = `cat-${cat.replace(/\s/g, '')}`;
+            document.querySelectorAll(`#${catId} .input-row`).forEach(row => {
+                const qty = parseInt(row.querySelector('.i-qty').value) || 0;
+                for(let i=0; i<qty; i++) fullDeck.push({ name: row.querySelector('.i-name').value || "Card", cat, h: row.querySelector('.hopt-checkbox')?.checked || false, ns: row.querySelector('.normal-summon-checkbox')?.checked || false, searcher: row.querySelector('.searcher-checkbox')?.checked || false, searchTarget: row.querySelector('.search-target-select')?.value || '' });
+            });
+        });
+        document.getElementById('results').style.display = 'block';
+        document.getElementById('results').classList.add('has-analysis');
+        const t1Moda = runSimulationModa(fullDeck, 5, 'bar-t1', 'cons-t1');
+        runSimulationModa(fullDeck, 6, 'bar-t2', 'cons-t2');
+        calculateCustomTier(t1Moda);
+        localStorage.setItem('last_simulation_moda', JSON.stringify(t1Moda));
+        calculateProbabilityTable();
+        executePowerUp();
+        if (!window.matchMedia('(orientation:landscape) and (min-width:560px)').matches) {
+            window.scrollTo({ top: document.getElementById('results').offsetTop - 20, behavior: 'smooth' });
+        }
+        showResultsTab('hand5');
+        return t1Moda;
+    }
+
+    // Probabilidad hipergeométrica: P(X >= k), equivalente a la lógica del original.
+    function combinations(n, k) {
+        if (k < 0 || k > n) return 0;
+        if (k === 0 || k === n) return 1;
+        if (k > n / 2) k = n - k;
+        let result = 1;
+        for (let i = 1; i <= k; i++) result = result * (n - i + 1) / i;
+        return result;
+    }
+
+    function calculateHypergeometricProb(N, K, n, k) {
+        if (k > n || k > K) return 0;
+        let probability = 0;
+        for (let i = k; i <= Math.min(n, K); i++) {
+            probability += (combinations(K, i) * combinations(N - K, n - i)) / combinations(N, n);
+        }
+        return probability;
+    }
+
+    function calculateProbabilityTable() {
+        const thresholdInput = document.getElementById('prob-threshold');
+        let threshold = (parseFloat(thresholdInput?.value) || 60) / 100;
+        threshold = Math.max(0.01, Math.min(0.99, threshold));
+
+        const tierS = customTierRules.find(rule => String(rule.name).toUpperCase() === 'S');
+        if (!tierS || !tierS.rules) {
+            document.getElementById('prob-table-container').style.display = 'none';
+            document.getElementById('powerup-results').innerHTML = '⚠️ Configura un TIER S para generar la matriz y el plan de acción.';
+            return;
+        }
+
+        const startersRule = tierS.rules['Starters'] || [0, '<=', '<=', 5];
+        const motorRule = tierS.rules['Starters + Extenders'] || [0, '<=', '<=', 5];
+        const interruptionRule = tierS.rules['Hand Traps + Board Breakers'] || [0, '<=', '<=', 5];
+        const minStarters = Math.max(0, parseInt(startersRule[0]) || 0);
+        const minMotor = Math.max(0, parseInt(motorRule[0]) || 0);
+        const minInterruption = Math.max(0, parseInt(interruptionRule[0]) || 0);
+        const minExtenders = Math.max(0, minMotor - minStarters);
+
+        const matrix = [];
+        const handSize = 5;
+        for (let N = 40; N <= 60; N++) {
+            let startersNeeded = 0;
+            for (let K = 0; K <= N; K++) {
+                if (calculateHypergeometricProb(N, K, handSize, minStarters) >= threshold) { startersNeeded = K; break; }
+            }
+
+            let extendersNeeded = 0;
+            if (minExtenders === 0) {
+                for (let K = 0; K <= N; K++) {
+                    const probabilityZero = combinations(N - K, handSize) / combinations(N, handSize);
+                    if (probabilityZero >= threshold) extendersNeeded = K;
+                    else break;
+                }
+            } else {
+                for (let K = 0; K <= N; K++) {
+                    if (calculateHypergeometricProb(N, K, handSize, minExtenders) >= threshold) { extendersNeeded = K; break; }
+                }
+            }
+
+            let interruptionNeeded = 0;
+            for (let K = 0; K <= N; K++) {
+                if (calculateHypergeometricProb(N, K, handSize, minInterruption) >= threshold) { interruptionNeeded = K; break; }
+            }
+
+            matrix.push({
+                totalDeck: N,
+                starters: startersNeeded,
+                extenders: extendersNeeded,
+                inter: interruptionNeeded,
+                others: N - startersNeeded - extendersNeeded - interruptionNeeded
+            });
+        }
+
+        localStorage.setItem('probability_matrix', JSON.stringify(matrix));
+        renderProbabilityTable(matrix);
+    }
+
+    function renderProbabilityTable(matrixArg) {
+        const matrix = matrixArg || JSON.parse(localStorage.getItem('probability_matrix') || 'null');
+        const tbody = document.getElementById('prob-table-body');
+        if (!matrix || !tbody) return;
+        document.getElementById('prob-table-container').style.display = 'block';
+        tbody.innerHTML = '';
+        matrix.forEach(row => {
+            const tr = document.createElement('tr');
+            tr.style.borderBottom = '0.5px solid var(--ios-gray)';
+            tr.innerHTML = `<td style="padding:10px;font-weight:bold;">${row.totalDeck}</td><td>${row.starters}</td><td>${row.extenders}</td><td>${row.inter}</td><td>${row.others}</td>`;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function executePowerUp() {
+        const display = document.getElementById('powerup-results');
+        if (!display) return;
+        display.style.display = 'block';
+        const matrix = JSON.parse(localStorage.getItem('probability_matrix') || 'null');
+        const savedData = JSON.parse(localStorage.getItem('ygo_deck_save') || 'null');
+        if (!matrix || !savedData) { display.innerHTML = '⚠️ Falta información para calcular el plan.'; return; }
+
+        const currentTotal = parseInt(document.getElementById('deck-total').innerText, 10) || 0;
+        const sum = category => (savedData[category] || []).reduce((total, card) => total + (parseInt(card.qty, 10) || 0), 0);
+        const totalStarters = sum('Starters');
+        const totalExtenders = sum('Extenders');
+        const totalInterruption = sum('Hand Traps') + sum('Board Breakers');
+        const totalBricks = sum('Bricks');
+
+        let suggestedSize = currentTotal;
+        let foundSize = false;
+        for (let size = currentTotal; size <= 60; size++) {
+            const row = matrix.find(item => item.totalDeck === size);
+            if (row && row.others >= totalBricks) { suggestedSize = size; foundSize = true; break; }
+        }
+
+        const plan = [];
+        if (foundSize && suggestedSize > currentTotal) {
+            plan.push(`📈 <b>Diluir Bricks:</b> aumentar el tamaño del deck a <b>${suggestedSize}</b> cartas para disponer de espacio suficiente para los ${totalBricks} Bricks.`);
+        } else if (!foundSize) {
+            plan.push('⚠️ <b>Atención:</b> la matriz no permite acomodar la cantidad actual de Bricks hasta llegar a 60 cartas. Considera reducirlos.');
+        }
+
+        const target = matrix.find(row => row.totalDeck === suggestedSize);
+        if (!target) { display.innerHTML = '⚠️ El tamaño actual del mazo está fuera del rango de la matriz (40–60).'; return; }
+        const compare = (actual, desired, label) => {
+            const difference = desired - actual;
+            if (difference > 0) return `➕ <b>Añadir:</b> ${difference} ${label}.`;
+            if (difference < 0) return `➖ <b>Retirar:</b> ${Math.abs(difference)} ${label}.`;
+            return null;
+        };
+
+        const starterAdvice = compare(totalStarters, target.starters, 'Starters');
+        const extenderAdvice = compare(totalExtenders, target.extenders, 'Extenders');
+        const interruptionAdvice = compare(totalInterruption, target.inter, 'cartas de Interrupción (Hand Traps + Board Breakers)');
+        [starterAdvice, extenderAdvice, interruptionAdvice].filter(Boolean).forEach(item => plan.push(item));
+
+        display.innerHTML = plan.length
+            ? `<div style="border-left:4px solid var(--ios-blue);padding-left:10px;"><b>Plan de Acción (para ${suggestedSize} cartas):</b><br>${plan.join('<br>')}</div>`
+            : '<div style="color:var(--ios-green);font-weight:bold;text-align:center;">✅ ¡Deck óptimo!</div>';
+    }
+
+    function actualizarTodo() {
+        const threshold = document.getElementById('prob-threshold');
+        let value = parseFloat(threshold.value);
+        if (!Number.isFinite(value)) value = 60;
+        value = Math.max(1, Math.min(99, value));
+        threshold.value = value;
+        saveAll();
+        if (document.getElementById('results').style.display !== 'block') return;
+        calculateProbabilityTable();
+        executePowerUp();
+    }
+
+    function calculateCustomTier(moda) {
+        let finalTier = "ERROR";
+        const sumHTBB = (moda["Hand Traps"] || 0) + (moda["Board Breakers"] || 0);
+        const sumStarExt = (moda["Starters"] || 0) + (moda["Extenders"] || 0);
+
+        for (let tr of customTierRules) {
+            let match = true;
+            if(tr.rules["Starters"] && !validateCondition(moda["Starters"] || 0, ...tr.rules["Starters"])) match = false;
+            if(match && tr.rules["Starters + Extenders"] && !validateCondition(sumStarExt, ...tr.rules["Starters + Extenders"])) match = false;
+            if(match && tr.rules["Hand Traps + Board Breakers"] && !validateCondition(sumHTBB, ...tr.rules["Hand Traps + Board Breakers"])) match = false;
+            if(match && tr.rules["Bricks"] && !validateCondition(moda["Bricks"] || 0, ...tr.rules["Bricks"])) match = false;
+            if (match) { finalTier = tr.name; break; }
+        }
+
+        const tierDiv = document.getElementById('tier-text');
+        tierDiv.className = 'tier-value';
+        tierDiv.innerText = finalTier === "ERROR" ? "TIER ERROR" : `TIER ${finalTier}`;
+        tierDiv.classList.add(`tier-${finalTier}`);
+    }
+
+    function validateCondition(val, min, op1, op2, max) {
+        let leftOk = false;
+        if (op1 === "<") leftOk = (min < val);
+        else if (op1 === "<=") leftOk = (min <= val);
+        else if (op1 === "==") leftOk = (min == val);
+        let rightOk = false;
+        if (op2 === "<") rightOk = (val < max);
+        else if (op2 === "<=") rightOk = (val <= max);
+        else if (op2 === "==") rightOk = (val == max);
+        return leftOk && rightOk;
+    }
+
+    function runSimulationModa(deck, handSize, barId, consId) {
+        const iterations = 10000;
+        const stats = { Starters: [], Extenders: [], "Hand Traps": [], "Board Breakers": [], Bricks: [] };
+        const successCount = { Starters: 0, Extenders: 0, "Hand Traps": 0, "Board Breakers": 0, Bricks: 0 };
+        const jointCounts = {};
+        const jointCombinations = {};
+
+        // Subclasificación de Bricks observados en cada mano.
+        const brickStats = {
+            natural: [],
+            redundancy: [],
+            causes: { HOPT: [], "Normal Summon": [], Searcher: [] }
+        };
+        const brickPresence = { natural: 0, redundancy: 0 };
+        const brickTotals = { natural: 0, redundancy: 0 };
+
+        for (let i = 0; i < iterations; i++) {
+            const hand = fisherYates([...deck]).slice(0, handSize);
+            const isBrick = new Array(hand.length).fill(false);
+            const brickReason = new Array(hand.length).fill('');
+
+            // 1) HOPT: las copias adicionales se convierten en Bricks por redundancia.
+            const seenHOPT = new Set();
+            hand.forEach((card, index) => {
+                if (card.cat === 'Bricks' || !card.h) return;
+                const key = normalizeCardName(card.name);
+                if (seenHOPT.has(key)) {
+                    isBrick[index] = true;
+                    brickReason[index] = 'HOPT';
+                } else {
+                    seenHOPT.add(key);
+                }
+            });
+
+            // 2) Normal Summon: solo una carta que requiera NS puede permanecer activa.
+            // Prioridad: Starter > Extender > cualquier otra categoría.
+            const nsCandidates = hand.map((card, index) => ({ card, index }))
+                .filter(item => !isBrick[item.index] && item.card.cat !== 'Bricks' && item.card.ns);
+            if (nsCandidates.length > 1) {
+                const priority = card => card.cat === 'Starters' ? 0 : card.cat === 'Extenders' ? 1 : 2;
+                nsCandidates.sort((a, b) => priority(a.card) - priority(b.card));
+                nsCandidates.slice(1).forEach(item => {
+                    isBrick[item.index] = true;
+                    brickReason[item.index] = 'Normal Summon';
+                });
+            }
+
+            // 3) SEARCHER: se convierte en Brick si su objetivo restringido ya está en mano.
+            const cardsInHand = new Set(hand.map(card => normalizeCardName(card.name)));
+            const targetHasRestriction = targetName => deck.some(card =>
+                normalizeCardName(card.name) === targetName && (card.h || card.ns)
+            );
+            hand.forEach((card, index) => {
+                if (isBrick[index] || card.cat === 'Bricks' || !card.searcher || !card.searchTarget) return;
+                const target = card.searchTarget;
+                if (cardsInHand.has(target) && targetHasRestriction(target)) {
+                    isBrick[index] = true;
+                    brickReason[index] = 'Searcher';
+                }
+            });
+
+            const handCount = { Starters: 0, Extenders: 0, "Hand Traps": 0, "Board Breakers": 0, Bricks: 0 };
+            let naturalCount = 0;
+            let redundancyCount = 0;
+            const causeCount = { HOPT: 0, "Normal Summon": 0, Searcher: 0 };
+
+            hand.forEach((card, index) => {
+                if (card.cat === 'Bricks') {
+                    handCount.Bricks++;
+                    naturalCount++;
+                } else if (isBrick[index]) {
+                    handCount.Bricks++;
+                    redundancyCount++;
+                    if (causeCount[brickReason[index]] !== undefined) causeCount[brickReason[index]]++;
+                } else if (handCount[card.cat] !== undefined) {
+                    handCount[card.cat]++;
+                }
+            });
+
+            brickStats.natural.push(naturalCount);
+            brickStats.redundancy.push(redundancyCount);
+            Object.keys(causeCount).forEach(cause => brickStats.causes[cause].push(causeCount[cause]));
+            if (naturalCount > 0) brickPresence.natural++;
+            if (redundancyCount > 0) brickPresence.redundancy++;
+            brickTotals.natural += naturalCount;
+            brickTotals.redundancy += redundancyCount;
+
+            for (const cat of categories) {
+                stats[cat].push(handCount[cat]);
+                if (handCount[cat] >= 1) successCount[cat]++;
+            }
+
+            const jointKey = categories.map(cat => handCount[cat]).join('|');
+            jointCounts[jointKey] = (jointCounts[jointKey] || 0) + 1;
+            if (!jointCombinations[jointKey]) jointCombinations[jointKey] = { ...handCount };
+        }
+
+        // Moda individual: se conserva para el cálculo del TIER.
+        const modaResult = {};
+        const individualModeInfo = {};
+        categories.forEach(cat => {
+            const counts = {};
+            stats[cat].forEach(value => counts[value] = (counts[value] || 0) + 1);
+
+            let maxF = 0;
+            let rawModeValue = 0;
+            for (const value in counts) {
+                if (counts[value] > maxF) {
+                    maxF = counts[value];
+                    rawModeValue = parseInt(value, 10);
+                }
+            }
+
+            const rawModeFrequency = (maxF / iterations) * 100;
+            let tierModeValue = rawModeValue;
+            const threshold = cat === 'Bricks' ? 0.45 : 0.6;
+            if (tierModeValue === 0 && (successCount[cat] / iterations) >= threshold) tierModeValue = 1;
+
+            modaResult[cat] = tierModeValue;
+            individualModeInfo[cat] = { value: rawModeValue, frequency: rawModeFrequency, tierValue: tierModeValue };
+        });
+
+        // Moda conjunta: combinación completa más frecuente en una mano.
+        const maxJointFrequency = Math.max(...Object.values(jointCounts));
+        const tiedJointKeys = Object.keys(jointCounts).filter(key => jointCounts[key] === maxJointFrequency);
+        const selectedJointKey = tiedJointKeys[Math.floor(Math.random() * tiedJointKeys.length)];
+        const jointMode = jointCombinations[selectedJointKey];
+        const jointFrequency = (maxJointFrequency / iterations) * 100;
+        const jointTotal = categories.reduce((sum, cat) => sum + jointMode[cat], 0);
+        if (jointTotal !== handSize) {
+            throw new Error(`Error en moda conjunta: la suma (${jointTotal}) no coincide con el tamaño de mano (${handSize}).`);
+        }
+
+        // Calcula moda y frecuencia de una subclase de Brick.
+        const getModeInfo = values => {
+            const counts = {};
+            values.forEach(value => counts[value] = (counts[value] || 0) + 1);
+            let mode = 0, frequency = 0;
+            Object.entries(counts).forEach(([value, count]) => {
+                if (count > frequency) { mode = Number(value); frequency = count; }
+            });
+            return { mode, frequency: frequency / iterations * 100 };
+        };
+        const naturalInfo = getModeInfo(brickStats.natural);
+        const redundancyInfo = getModeInfo(brickStats.redundancy);
+        const causeInfo = {};
+        Object.keys(brickStats.causes).forEach(cause => causeInfo[cause] = getModeInfo(brickStats.causes[cause]));
+
+        // Barra: exclusivamente la moda conjunta; los Bricks mantienen un solo segmento.
+        const bar = document.getElementById(barId);
+        bar.innerHTML = '';
+        categories.forEach(cat => {
+            const value = jointMode[cat];
+            if (value <= 0) return;
+            const segment = document.createElement('div');
+            segment.className = `bar-segment segment-${cat.replace(/\s/g, '')}`;
+            const widthPercent = (value / handSize) * 100;
+            segment.style.width = `${widthPercent}%`;
+            segment.innerHTML = widthPercent > 12 ? `<span>${value} ${cat.toUpperCase()}</span>` : `<span>${value}</span>`;
+            segment.style.fontSize = widthPercent < 25 ? '7.5px' : '10px';
+            bar.appendChild(segment);
+        });
+
+        const consList = document.getElementById(consId);
+        consList.innerHTML = '';
+
+        const jointSummary = document.createElement('div');
+        jointSummary.style.cssText = 'font-size:12px; line-height:1.5; margin:0 0 12px; color:var(--ios-text);';
+        jointSummary.innerHTML =
+            `<div style="font-weight:800; margin-bottom:4px;">Moda conjunta: ${maxJointFrequency.toLocaleString('es-ES')} de ${iterations.toLocaleString('es-ES')} simulaciones (${jointFrequency.toFixed(1)}%)</div>` +
+            `<div style="color:var(--ios-secondary);">Composición de la mano: ${categories.map(cat => `${cat}: ${jointMode[cat]}`).join(' · ')}</div>`;
+        consList.appendChild(jointSummary);
+
+        // Panel para diferenciar Bricks naturales de los generados por redundancia.
+        const brickSummary = document.createElement('div');
+        brickSummary.style.cssText = 'font-size:11px; line-height:1.6; margin:0 0 12px; padding:10px; background:#FFF4F4; border:1px solid #F2D0D0; border-radius:9px;';
+        brickSummary.innerHTML =
+            `<div style="font-weight:800; margin-bottom:5px; color:var(--ios-text);">Desglose de Bricks en la mano</div>` +
+            `<div>Bricks naturales: <b>${naturalInfo.mode}</b> por mano como moda (${naturalInfo.frequency.toFixed(1)}% de las simulaciones). Presencia: ${(brickPresence.natural / iterations * 100).toFixed(1)}%.</div>` +
+            `<div>Bricks por redundancia: <b>${redundancyInfo.mode}</b> por mano como moda (${redundancyInfo.frequency.toFixed(1)}% de las simulaciones). Presencia: ${(brickPresence.redundancy / iterations * 100).toFixed(1)}%.</div>` +
+            `<div style="margin-top:6px; color:var(--ios-secondary);">Redundancia por causa (moda y frecuencia): ` +
+            `HOPT ${causeInfo.HOPT.mode} (${causeInfo.HOPT.frequency.toFixed(1)}%) · ` +
+            `Normal Summon ${causeInfo["Normal Summon"].mode} (${causeInfo["Normal Summon"].frequency.toFixed(1)}%) · ` +
+            `Searcher ${causeInfo.Searcher.mode} (${causeInfo.Searcher.frequency.toFixed(1)}%)</div>` +
+            `<div style="margin-top:5px; color:var(--ios-secondary);">Promedio por mano: naturales ${(brickTotals.natural / iterations).toFixed(2)} · redundancia ${(brickTotals.redundancy / iterations).toFixed(2)}.</div>`;
+        consList.appendChild(brickSummary);
+
+        const individualSummary = document.createElement('div');
+        individualSummary.style.cssText = 'font-size:11px; line-height:1.6; margin:0 0 12px; padding:9px 10px; background:#F2F2F7; border-radius:9px;';
+        individualSummary.innerHTML = '<div style="font-weight:800; margin-bottom:4px;">Moda individual por categoría</div>' +
+            categories.map(cat => {
+                const info = individualModeInfo[cat];
+                const adjustment = info.value !== info.tierValue
+                    ? ` <span style="color:var(--ios-secondary);">(valor para TIER: ${info.tierValue})</span>`
+                    : '';
+                return `<div>${cat}: <b>${info.value}</b> (${info.frequency.toFixed(1)}%)${adjustment}</div>`;
+            }).join('');
+        consList.appendChild(individualSummary);
+
+        // Se conservan las probabilidades de obtener al menos una carta de cada categoría.
+        categories.forEach(cat => {
+            const percent = ((successCount[cat] / iterations) * 100).toFixed(1);
+            const wrapper = document.createElement('div');
+            wrapper.className = 'cons-bar-wrapper';
+            const fill = document.createElement('div');
+            fill.className = `cons-bar-fill fill-${cat.replace(/\s/g, '')}`;
+            fill.style.width = `${percent}%`;
+            const label = document.createElement('div');
+            label.className = 'cons-bar-text text-light';
+            label.textContent = `${cat}: ${percent}%`;
+            wrapper.appendChild(fill);
+            wrapper.appendChild(label);
+            consList.appendChild(wrapper);
+        });
+
+        return modaResult;
+    }
+
+</script>
+</body>
+</html>
