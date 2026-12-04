@@ -265,7 +265,7 @@
        .search-target-select:disabled { opacity:.45; }
         .card-image-modal { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.82); align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; }
         .card-image-modal.open { display: flex; }
-        .card-image-modal img { max-width: min(90vw, 420px); max-height: 85vh; object-fit: contain; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+        .card-image-modal img { max-width: min(92vw, 520px); max-height: 88vh; object-fit: contain; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
         .card-image-modal button { position: absolute; top: 18px; right: 20px; border: 0; border-radius: 50%; width: 40px; height: 40px; background: white; font-size: 24px; cursor: pointer; }
         .intake-status { font-size: 11px; color: var(--ios-secondary); margin-top: 8px; min-height: 14px; }
 
@@ -318,6 +318,13 @@
         body.dark-mode .settings-appearance { background:var(--ios-card); color:var(--ios-text); }
         body.dark-mode .deck-panel { background:#151F2D; border-color:#334257; }
         body.dark-mode .results-area { background:#172231; }
+        body.dark-mode #capture-container { background:transparent !important; }
+        body.dark-mode .result-card { background:var(--ios-card); color:var(--ios-text); }
+        body.dark-mode .hand-bar-container,
+        body.dark-mode .cons-bar-wrapper { background:#263548; border-color:#39485D; }
+        body.dark-mode .brick-summary { background:#3A252D !important; border-color:#70404B !important; color:var(--ios-text); }
+        body.dark-mode .individual-summary { background:#263548 !important; color:var(--ios-text); }
+        body.dark-mode .result-card .category-title { color:var(--ios-text) !important; }
         body.dark-mode input,
         body.dark-mode select,
         body.dark-mode textarea,
@@ -347,6 +354,12 @@
         .workspace-grid { width:100%; max-width:480px; display:flex; flex-direction:column; gap:0; }
         .left-top-panel, .actions-panel, .deck-panel { width:100%; box-sizing:border-box; }\n        .left-top-panel { order:1; } .deck-panel { order:2; } .actions-panel { order:3; } .results-area { order:4; }
         .actions-panel { display:flex; flex-direction:column; }
+        .actions-panel.browsing .action-total,
+        .actions-panel.browsing #syncBtn,
+        .actions-panel.browsing #mainBtn,
+        .actions-panel.browsing #deleteBtn { display:none !important; }
+        .actions-panel.browsing #cloud-explorer { display:block !important; }
+        .actions-panel.browsing #viewCloudBtn { order:0; }
         .actions-heading, .deck-panel-heading, .results-heading { font-weight:900; letter-spacing:.5px; font-size:13px; margin:0 0 10px; }
         .deck-panel-heading { display:flex; justify-content:space-between; align-items:center; padding:0 2px 8px; }
         .deck-panel-hint { color:var(--ios-secondary); font-size:10px; font-weight:600; }
@@ -659,6 +672,10 @@ Called by the Grave"></textarea>
             </section>
 
             <section id="tab-hand6" class="results-tab-panel">
+                <div id="tier-result-6" class="tier-card">
+                    <div class="tier-label">CLASIFICACIÓN</div>
+                    <div id="tier-text-6" class="tier-value">TIER ERROR</div>
+                </div>
                 <div class="result-card">
                     <div class="category-title" style="color:var(--ios-text)">Mano Probable: Turno 2 (6 cartas)</div>
                     <div id="bar-t2" class="hand-bar-container"></div>
@@ -737,7 +754,13 @@ Called by the Grave"></textarea>
     window.toggleCloudList = async () => {
         const container = document.getElementById('cloud-explorer');
         const list = document.getElementById('cloud-items-container');
-        if (container.style.display === 'block') { container.style.display = 'none'; return; }
+        const actionsPanel = document.querySelector('.actions-panel');
+        if (container.style.display === 'block') {
+            container.style.display = 'none';
+            actionsPanel?.classList.remove('browsing');
+            return;
+        }
+        actionsPanel?.classList.add('browsing');
         list.innerHTML = "<p style='padding:10px; font-size:12px;'>Cargando biblioteca...</p>";
         container.style.display = 'block';
         try {
@@ -812,7 +835,7 @@ Called by the Grave"></textarea>
             const singleCat = cat.endsWith('s') ? cat.slice(0, -1) : cat;
             cardDiv.innerHTML = `<div class="category-header"><span class="category-title">${cat}</span><button class="add-btn" onclick="addRow('${catId}', '', '', true, 'Nombre ${singleCat}')">+</button></div><div class="rows-container"></div><div class="category-footer">Total ${cat}: <span id="total-val-${catId}">0</span></div>`;
             mainContainer.appendChild(cardDiv);
-            if (savedData[cat] && savedData[cat].length > 0) { savedData[cat].forEach(card => addRow(catId, card.name, card.qty, card.hopt, `Nombre ${singleCat}`, card.image || '', card.cardId || '', card.normalSummon || false, card.searcher || false, card.searchTarget || '')); }
+            if (savedData[cat] && savedData[cat].length > 0) { savedData[cat].forEach(card => addRow(catId, card.name, card.qty, card.hopt, `Nombre ${singleCat}`, card.image || '', card.cardId || '', card.normalSummon || false, card.searcher || false, card.searchTarget || '', card.imageLarge || '')); }
             else { addRow(catId, '', '', true, `Nombre ${singleCat}`); }
         });
 
@@ -977,24 +1000,29 @@ Called by the Grave"></textarea>
         });
     }
 
-    function addRow(catId, name = '', qty = '', hopt = true, placeholder = 'Nombre', image = '', cardId = '', normalSummon = false, searcher = false, searchTarget = '') {
+    function addRow(catId, name = '', qty = '', hopt = true, placeholder = 'Nombre', image = '', cardId = '', normalSummon = false, searcher = false, searchTarget = '', imageLarge = '') {
         const target = document.querySelector(`#${catId} .rows-container`);
         const row = document.createElement('div');
         row.className = 'input-row';
         row.dataset.image = image || '';
+        row.dataset.imageLarge = imageLarge || '';
         row.dataset.cardId = cardId || '';
         const thumb = document.createElement('img');
         thumb.className = 'card-thumb';
         thumb.alt = name || 'Carta';
         thumb.src = image || CARD_BACK_IMAGE;
         thumb.onerror = () => { thumb.src = CARD_BACK_IMAGE; };
-        thumb.onclick = () => image ? openCardImage(image) : resolveRowImage(row);
+        thumb.onclick = async () => {
+            if (!row.dataset.image && !row.dataset.imageLoading && row.querySelector('.i-name')?.value.trim()) await resolveRowImage(row);
+            await openBestCardImage({ id: row.dataset.cardId, image: row.dataset.image, imageLarge: row.dataset.imageLarge, row });
+        };
         const nameInput = document.createElement('input');
         nameInput.type = 'text'; nameInput.placeholder = placeholder; nameInput.className = 'i-name'; nameInput.value = name;
         nameInput.oninput = () => { thumb.alt = nameInput.value || 'Carta'; refreshSearcherTargetOptions(); saveAll(); };
         const qtyInput = document.createElement('input');
-        qtyInput.type = 'number'; qtyInput.placeholder = '0'; qtyInput.className = 'i-qty'; qtyInput.min = '0'; qtyInput.max = '3'; qtyInput.value = qty;
-        qtyInput.oninput = saveAll;
+        qtyInput.type = 'text'; qtyInput.inputMode = 'numeric'; qtyInput.pattern = '[0-3]*'; qtyInput.placeholder = '0'; qtyInput.className = 'i-qty'; qtyInput.maxLength = 1; qtyInput.value = qty;
+        qtyInput.oninput = () => { qtyInput.value = qtyInput.value.replace(/[^0-9]/g, '').slice(0, 1); if (Number(qtyInput.value) > 3) qtyInput.value = '3'; saveAll(); };
+        qtyInput.onblur = () => { if (qtyInput.value === '') qtyInput.value = '0'; saveAll(); };
         row.appendChild(thumb); row.appendChild(nameInput); row.appendChild(qtyInput);
 
         if (catId !== 'cat-Bricks') {
@@ -1062,6 +1090,7 @@ Called by the Grave"></textarea>
                     searcher: row.querySelector('.searcher-checkbox')?.checked || false,
                     searchTarget: row.querySelector('.search-target-select')?.value || '',
                     image: row.dataset.image || '',
+                    imageLarge: row.dataset.imageLarge || '',
                     cardId: row.dataset.cardId || ''
                 };
             }).filter(card => card.name !== '' || card.qty !== 0);
@@ -1080,7 +1109,8 @@ Called by the Grave"></textarea>
         const data = await response.json();
         const card = data.data && data.data[0];
         if (!card) throw new Error(`ID ${id} no encontrado`);
-        return { id: String(card.id), name: card.name, image: card.card_images?.[0]?.image_url_small || card.card_images?.[0]?.image_url || '' };
+        const images = card.card_images?.[0] || {};
+        return { id: String(card.id), name: card.name, image: images.image_url_small || images.image_url || '', imageLarge: images.image_url || images.image_url_small || '' };
     }
 
     async function fetchCardByName(name) {
@@ -1091,7 +1121,8 @@ Called by the Grave"></textarea>
         const normalized = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
         const match = list.find(card => normalized(card.name) === normalized(name)) || list[0];
         if (!match) throw new Error('No se encontró la carta');
-        return { id: String(match.id), name: match.name, image: match.card_images?.[0]?.image_url_small || match.card_images?.[0]?.image_url || '' };
+        const images = match.card_images?.[0] || {};
+        return { id: String(match.id), name: match.name, image: images.image_url_small || images.image_url || '', imageLarge: images.image_url || images.image_url_small || '' };
     }
 
     async function resolveRowImage(row) {
@@ -1101,19 +1132,50 @@ Called by the Grave"></textarea>
         try {
             const card = await fetchCardByName(name);
             row.dataset.image = card.image || '';
+            row.dataset.imageLarge = card.imageLarge || card.image || '';
             row.dataset.cardId = card.id || '';
             const img = row.querySelector('.card-thumb');
-            if (img && card.image) { img.src = card.image; img.onclick = () => openCardImage(card.image); }
+            if (img && card.image) { img.src = card.image; img.onclick = () => openBestCardImage({ id: row.dataset.cardId, image: row.dataset.image, imageLarge: row.dataset.imageLarge, row }); }
             saveAll();
         } catch (error) {
             // La clasificación manual no depende de que la API encuentre la imagen.
         } finally { delete row.dataset.imageLoading; }
     }
 
-    function openCardImage(src) {
+    function openCardImage(src, fallback = '') {
         if (!src) return;
-        document.getElementById('card-image-large').src = src;
+        const img = document.getElementById('card-image-large');
+        img.onerror = () => {
+            img.onerror = null;
+            if (fallback && fallback !== src) img.src = fallback;
+        };
+        img.src = src;
         document.getElementById('card-image-modal').classList.add('open');
+    }
+
+    async function openBestCardImage(cardInfo) {
+        if (!cardInfo) return;
+        let fullImage = cardInfo.imageLarge || '';
+        let thumbnail = cardInfo.image || '';
+        if (!fullImage && cardInfo.id) {
+            try {
+                const resolved = await fetchCardById(cardInfo.id);
+                fullImage = resolved.imageLarge || resolved.image || '';
+                thumbnail = thumbnail || resolved.image || '';
+                if (cardInfo.row) {
+                    cardInfo.row.dataset.image = thumbnail;
+                    cardInfo.row.dataset.imageLarge = fullImage;
+                    saveAll();
+                }
+                if (cardInfo.queueCard) {
+                    cardInfo.queueCard.image = thumbnail;
+                    cardInfo.queueCard.imageLarge = fullImage;
+                }
+            } catch (error) {
+                // Si no se puede recuperar la imagen grande, se utiliza la miniatura guardada.
+            }
+        }
+        openCardImage(fullImage || thumbnail, thumbnail);
     }
 
     function closeCardImage(event) {
@@ -1190,12 +1252,13 @@ Called by the Grave"></textarea>
             const row = document.createElement('div'); row.className = 'queue-card';
             const img = document.createElement('img'); img.className = 'queue-thumb'; img.alt = card.name; img.src = card.image || CARD_BACK_IMAGE;
             img.onerror = () => { img.src = CARD_BACK_IMAGE; };
-            img.onclick = () => card.image && openCardImage(card.image);
+            img.onclick = () => openBestCardImage({ id: card.id, image: card.image, imageLarge: card.imageLarge, queueCard: card });
             const main = document.createElement('div'); main.className = 'queue-main';
             const name = document.createElement('div'); name.className = 'queue-name'; name.textContent = card.name;
             const controls = document.createElement('div'); controls.className = 'queue-controls';
-            const qty = document.createElement('input'); qty.type = 'number'; qty.min = '1'; qty.max = '3'; qty.value = card.qty; qty.title = 'Cantidad';
-            qty.onchange = () => { card.qty = Math.max(1, Math.min(3, Number(qty.value) || 1)); qty.value = card.qty; };
+            const qty = document.createElement('input'); qty.type = 'text'; qty.inputMode = 'numeric'; qty.pattern = '[1-3]*'; qty.maxLength = 1; qty.value = card.qty; qty.title = 'Cantidad';
+            qty.oninput = () => { qty.value = qty.value.replace(/[^0-9]/g, '').slice(0, 1); if (Number(qty.value) > 3) qty.value = '3'; };
+            qty.onblur = () => { card.qty = Math.max(1, Math.min(3, Number(qty.value) || 1)); qty.value = card.qty; };
             controls.appendChild(qty);
             categories.forEach(cat => {
                 const button = document.createElement('button');
@@ -1220,7 +1283,7 @@ Called by the Grave"></textarea>
         // Reutiliza una fila vacía inicial si existe; así no deja filas vacías extra.
         const emptyRow = Array.from(target.querySelectorAll('.input-row')).find(row => !row.querySelector('.i-name').value.trim() && !(Number(row.querySelector('.i-qty').value) > 0));
         if (emptyRow) emptyRow.remove();
-        addRow(catId, card.name, card.qty, true, 'Nombre', card.image || '', card.id || '');
+        addRow(catId, card.name, card.qty, true, 'Nombre', card.image || '', card.id || '', false, false, '', card.imageLarge || '');
         intakeQueue.splice(index, 1);
         renderIntakeQueue();
         saveAll();
@@ -1308,8 +1371,9 @@ Called by the Grave"></textarea>
         document.getElementById('results').style.display = 'block';
         document.getElementById('results').classList.add('has-analysis');
         const t1Moda = runSimulationModa(fullDeck, 5, 'bar-t1', 'cons-t1');
-        runSimulationModa(fullDeck, 6, 'bar-t2', 'cons-t2');
-        calculateCustomTier(t1Moda);
+        const t2Moda = runSimulationModa(fullDeck, 6, 'bar-t2', 'cons-t2');
+        calculateCustomTier(t1Moda, 'tier-text');
+        calculateCustomTier(t2Moda, 'tier-text-6');
         localStorage.setItem('last_simulation_moda', JSON.stringify(t1Moda));
         calculateProbabilityTable();
         executePowerUp();
@@ -1472,7 +1536,7 @@ Called by the Grave"></textarea>
         executePowerUp();
     }
 
-    function calculateCustomTier(moda) {
+    function calculateCustomTier(moda, targetId = 'tier-text') {
         let finalTier = "ERROR";
         const sumHTBB = (moda["Hand Traps"] || 0) + (moda["Board Breakers"] || 0);
         const sumStarExt = (moda["Starters"] || 0) + (moda["Extenders"] || 0);
@@ -1486,10 +1550,13 @@ Called by the Grave"></textarea>
             if (match) { finalTier = tr.name; break; }
         }
 
-        const tierDiv = document.getElementById('tier-text');
-        tierDiv.className = 'tier-value';
-        tierDiv.innerText = finalTier === "ERROR" ? "TIER ERROR" : `TIER ${finalTier}`;
-        tierDiv.classList.add(`tier-${finalTier}`);
+        const tierDiv = document.getElementById(targetId);
+        if (tierDiv) {
+            tierDiv.className = 'tier-value';
+            tierDiv.innerText = finalTier === "ERROR" ? "TIER ERROR" : `TIER ${finalTier}`;
+            tierDiv.classList.add(`tier-${finalTier}`);
+        }
+        return finalTier;
     }
 
     function validateCondition(val, min, op1, op2, max) {
@@ -1679,7 +1746,8 @@ Called by the Grave"></textarea>
 
         // Panel para diferenciar Bricks naturales de los generados por redundancia.
         const brickSummary = document.createElement('div');
-        brickSummary.style.cssText = 'font-size:11px; line-height:1.6; margin:0 0 12px; padding:10px; background:#FFF4F4; border:1px solid #F2D0D0; border-radius:9px;';
+        brickSummary.className = 'brick-summary';
+        brickSummary.style.cssText = 'font-size:11px; line-height:1.6; margin:0 0 12px; padding:10px; background:#FFF4F4; border:1px solid #F2D0D0; border-radius:9px; color:var(--ios-text);';
         brickSummary.innerHTML =
             `<div style="font-weight:800; margin-bottom:5px; color:var(--ios-text);">Desglose de Bricks en la mano</div>` +
             `<div>Bricks naturales: <b>${naturalInfo.mode}</b> por mano como moda (${naturalInfo.frequency.toFixed(1)}% de las simulaciones). Presencia: ${(brickPresence.natural / iterations * 100).toFixed(1)}%.</div>` +
@@ -1692,7 +1760,8 @@ Called by the Grave"></textarea>
         consList.appendChild(brickSummary);
 
         const individualSummary = document.createElement('div');
-        individualSummary.style.cssText = 'font-size:11px; line-height:1.6; margin:0 0 12px; padding:9px 10px; background:#F2F2F7; border-radius:9px;';
+        individualSummary.className = 'individual-summary';
+        individualSummary.style.cssText = 'font-size:11px; line-height:1.6; margin:0 0 12px; padding:9px 10px; background:#F2F2F7; border-radius:9px; color:var(--ios-text);';
         individualSummary.innerHTML = '<div style="font-weight:800; margin-bottom:4px;">Moda individual por categoría</div>' +
             categories.map(cat => {
                 const info = individualModeInfo[cat];
