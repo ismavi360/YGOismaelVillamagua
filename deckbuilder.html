@@ -187,6 +187,7 @@
         .tier-A { color: var(--ios-green); }
         .tier-B { color: var(--ios-blue); }
         .tier-C { color: #FF9500; }
+        .tier-D { color: #FF7A45; }
         .tier-ERROR { color: var(--ios-red); opacity: 0.8; }
 
         .hand-bar-container {
@@ -214,7 +215,8 @@
         .segment-Starters, .fill-Starters { background-color: var(--ios-green); }
         .segment-Extenders, .fill-Extenders { background-color: var(--aqua-strong); } 
         .segment-HandTraps, .fill-HandTraps { background-color: var(--ios-blue); }
-        .segment-BoardBreakers, .fill-BoardBreakers { background-color: var(--purple-strong); } 
+        .segment-BoardBreakers, .fill-BoardBreakers { background-color: var(--purple-strong); }
+        .segment-Interrupciones, .fill-Interrupciones { background:linear-gradient(90deg, var(--ios-blue), var(--purple-strong)); }
         .segment-Bricks, .fill-Bricks { background-color: var(--ios-red); }
 
         .text-light { color: white; text-shadow: 0px 1px 2px rgba(0,0,0,0.3); }
@@ -230,9 +232,10 @@
         
         #tier-config-panel { display: none; margin-bottom: 20px; width: 100%; }
         .rule-card { background: white; border-radius: 16px; padding: 15px; margin-bottom: 10px; box-shadow: var(--shadow); }
-        .rule-row { display: grid; grid-template-columns: 45px 55px 1fr 60px 45px; gap: 5px; align-items: center; margin-bottom: 8px; font-size: 10px; }
-        .rule-row span { font-weight: 800; color: var(--ios-blue); text-align: center; line-height: 1.1; }
-        .rule-row input, .rule-row select { padding: 5px; font-size: 12px; border-radius: 6px; text-align: center; }
+        .rule-row { display: grid; grid-template-columns: 54px 42px minmax(0,1fr) 42px 54px; gap: 5px; align-items: center; margin-bottom: 8px; font-size: 10px; }
+        .rule-row span { min-width:0; font-weight: 800; color: var(--ios-blue); text-align: center; line-height: 1.1; overflow-wrap:anywhere; }
+        .rule-row input, .rule-row select { width:100%; min-width:0; box-sizing:border-box; padding: 6px 12px 6px 4px; font-size: 12px; border-radius: 6px; text-align: center; }
+        .rule-row input[type="number"] { min-height:31px; font-variant-numeric:tabular-nums; }
 
         /* NUEVO: ingreso manual / importación YDK y clasificación visual */
         .intake-card { background: var(--ios-card); border-radius: 16px; padding: 16px; margin: 0 0 15px; box-shadow: var(--shadow); }
@@ -449,7 +452,9 @@
             .settings-appearance { padding:7px; margin-bottom:5px; }
             .settings-appearance strong { font-size:9px; }
             .settings-appearance p, .dark-mode-control { font-size:8px; }
-            #tier-config-panel .rule-row { grid-template-columns:30px 40px minmax(0,1fr) 40px 30px; gap:3px; }
+            #tier-config-panel .rule-row { grid-template-columns:42px 48px minmax(34px,1fr) 48px 42px; gap:3px; }
+            #tier-config-panel .rule-row input, #tier-config-panel .rule-row select { padding:5px 10px 5px 2px; font-size:11px; }
+            #tier-config-panel .rule-row input[type="number"] { min-height:28px; }
             .intake-card { flex:1 1 auto; min-height:0; overflow:auto; scrollbar-width:none; margin:0; padding:9px; border-radius:11px; }
             .intake-card::-webkit-scrollbar, #intake-queue::-webkit-scrollbar { display:none; }
             .intake-title { font-size:13px; margin-bottom:5px; }
@@ -607,7 +612,7 @@ Called by the Grave"></textarea>
         <section class="deck-panel">
             <div class="deck-panel-heading">
                 <strong>DECKLIST</strong>
-                <span class="deck-panel-hint">Cartas, cantidades y propiedades</span>
+                <span class="deck-panel-hint">Propiedades Decklist</span>
             </div>
             <div id="categories-main"></div>
         </section>
@@ -822,10 +827,7 @@ Called by the Grave"></textarea>
         document.getElementById('dark-mode-toggle').checked = darkModeEnabled;
         document.body.classList.toggle('dark-mode', darkModeEnabled);
         
-        customTierRules = savedData.tierRules || [
-            { name: "S", rules: { "Starters": [1, "<=", "<=", 2], "Starters + Extenders": [1, "<=", "<=", 3], "Hand Traps + Board Breakers": [2, "<=", "<=", 5], "Bricks": [0, "==", "==", 0] } },
-            { name: "A", rules: { "Starters": [1, "<=", "<=", 2], "Starters + Extenders": [1, "<=", "<=", 3], "Hand Traps + Board Breakers": [1, "<=", "<=", 5], "Bricks": [0, "<=", "<=", 5] } }
-        ];
+        customTierRules = savedData.tierRules || createDefaultTierRules();
 
         categories.forEach(cat => {
             const catId = `cat-${cat.replace(/\s/g, '')}`;
@@ -865,13 +867,18 @@ Called by the Grave"></textarea>
         }
     }
 
-    function setDefaults() {
-        customTierRules = [
-            { name: "S", rules: { "Starters": [1, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [2, "<=", "<=", 6], "Bricks": [0, "==", "==", 0] } },
-            { name: "A", rules: { "Starters": [1, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [2, "==", "==", 2], "Bricks": [1, "<=", "<=", 6] } },
-            { name: "B", rules: { "Starters": [1, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [1, "==", "==", 1], "Bricks": [0, "<=", "<=", 6] } },
-            { name: "C", rules: { "Starters": [1, "==", "==", 1], "Starters + Extenders": [1, "==", "==", 1], "Hand Traps + Board Breakers": [0, "<=", "<=", 6], "Bricks": [0, "<=", "<=", 6] } }
+    function createDefaultTierRules() {
+        return [
+            { name: "S", rules: { "Starters": [2, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [2, "<=", "<=", 6], "Bricks": [0, "==", "==", 0] } },
+            { name: "A", rules: { "Starters": [2, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [2, "<=", "<=", 6], "Bricks": [1, "==", "==", 1] } },
+            { name: "B", rules: { "Starters": [2, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [1, "==", "==", 1], "Bricks": [0, "==", "==", 0] } },
+            { name: "C", rules: { "Starters": [2, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [1, "==", "==", 1], "Bricks": [1, "==", "==", 1] } },
+            { name: "D", rules: { "Starters": [1, "<=", "<=", 6], "Starters + Extenders": [1, "<=", "<=", 6], "Hand Traps + Board Breakers": [0, "<=", "<=", 6], "Bricks": [0, "<=", "<=", 6] } }
         ];
+    }
+
+    function setDefaults() {
+        customTierRules = createDefaultTierRules();
         renderTierRules();
         saveAll();
     }
@@ -1538,7 +1545,11 @@ Called by the Grave"></textarea>
 
     function calculateCustomTier(moda, targetId = 'tier-text') {
         let finalTier = "ERROR";
-        const sumHTBB = (moda["Hand Traps"] || 0) + (moda["Board Breakers"] || 0);
+        // Interrupciones se calcula como una sola categoría por mano (Hand Traps + Board Breakers).
+        // Compatibilidad: si se recibe una moda antigua, se conserva el cálculo previo.
+        const sumHTBB = moda["Hand Traps + Board Breakers"] !== undefined
+            ? (moda["Hand Traps + Board Breakers"] || 0)
+            : (moda["Hand Traps"] || 0) + (moda["Board Breakers"] || 0);
         const sumStarExt = (moda["Starters"] || 0) + (moda["Extenders"] || 0);
 
         for (let tr of customTierRules) {
@@ -1575,6 +1586,9 @@ Called by the Grave"></textarea>
         const iterations = 10000;
         const stats = { Starters: [], Extenders: [], "Hand Traps": [], "Board Breakers": [], Bricks: [] };
         const successCount = { Starters: 0, Extenders: 0, "Hand Traps": 0, "Board Breakers": 0, Bricks: 0 };
+        const displayCategories = ["Starters", "Extenders", "Interrupciones", "Bricks"];
+        const interruptionStats = [];
+        let interruptionSuccessCount = 0;
         const jointCounts = {};
         const jointCombinations = {};
 
@@ -1663,9 +1677,21 @@ Called by the Grave"></textarea>
                 if (handCount[cat] >= 1) successCount[cat]++;
             }
 
-            const jointKey = categories.map(cat => handCount[cat]).join('|');
+            // Agrupación real por mano: 1 Hand Trap + 1 Board Breaker = 2 Interrupciones.
+            const interruptionCount = handCount["Hand Traps"] + handCount["Board Breakers"];
+            interruptionStats.push(interruptionCount);
+            if (interruptionCount >= 1) interruptionSuccessCount++;
+
+            // La moda conjunta se calcula sobre las cuatro categorías visibles, no sobre las cinco originales.
+            const displayHandCount = {
+                Starters: handCount.Starters,
+                Extenders: handCount.Extenders,
+                Interrupciones: interruptionCount,
+                Bricks: handCount.Bricks
+            };
+            const jointKey = displayCategories.map(cat => displayHandCount[cat]).join('|');
             jointCounts[jointKey] = (jointCounts[jointKey] || 0) + 1;
-            if (!jointCombinations[jointKey]) jointCombinations[jointKey] = { ...handCount };
+            if (!jointCombinations[jointKey]) jointCombinations[jointKey] = { ...displayHandCount };
         }
 
         // Moda individual: se conserva para el cálculo del TIER.
@@ -1693,13 +1719,34 @@ Called by the Grave"></textarea>
             individualModeInfo[cat] = { value: rawModeValue, frequency: rawModeFrequency, tierValue: tierModeValue };
         });
 
-        // Moda conjunta: combinación completa más frecuente en una mano.
+        // Moda de INTERRUPCIONES calculada directamente sobre (Hand Traps + Board Breakers) de cada mano.
+        const interruptionCounts = {};
+        interruptionStats.forEach(value => interruptionCounts[value] = (interruptionCounts[value] || 0) + 1);
+        let interruptionRawMode = 0;
+        let interruptionMaxFrequency = 0;
+        Object.entries(interruptionCounts).forEach(([value, count]) => {
+            if (count > interruptionMaxFrequency) {
+                interruptionRawMode = Number(value);
+                interruptionMaxFrequency = count;
+            }
+        });
+        let interruptionTierMode = interruptionRawMode;
+        if (interruptionTierMode === 0 && (interruptionSuccessCount / iterations) >= 0.6) interruptionTierMode = 1;
+        const interruptionModeInfo = {
+            value: interruptionRawMode,
+            frequency: interruptionMaxFrequency / iterations * 100,
+            tierValue: interruptionTierMode
+        };
+        modaResult["Hand Traps + Board Breakers"] = interruptionTierMode;
+        individualModeInfo.Interrupciones = interruptionModeInfo;
+
+        // Moda conjunta: combinación de las cuatro categorías visibles más frecuente en una mano.
         const maxJointFrequency = Math.max(...Object.values(jointCounts));
         const tiedJointKeys = Object.keys(jointCounts).filter(key => jointCounts[key] === maxJointFrequency);
         const selectedJointKey = tiedJointKeys[Math.floor(Math.random() * tiedJointKeys.length)];
         const jointMode = jointCombinations[selectedJointKey];
         const jointFrequency = (maxJointFrequency / iterations) * 100;
-        const jointTotal = categories.reduce((sum, cat) => sum + jointMode[cat], 0);
+        const jointTotal = displayCategories.reduce((sum, cat) => sum + jointMode[cat], 0);
         if (jointTotal !== handSize) {
             throw new Error(`Error en moda conjunta: la suma (${jointTotal}) no coincide con el tamaño de mano (${handSize}).`);
         }
@@ -1722,11 +1769,12 @@ Called by the Grave"></textarea>
         // Barra: exclusivamente la moda conjunta; los Bricks mantienen un solo segmento.
         const bar = document.getElementById(barId);
         bar.innerHTML = '';
-        categories.forEach(cat => {
+        displayCategories.forEach(cat => {
             const value = jointMode[cat];
             if (value <= 0) return;
             const segment = document.createElement('div');
-            segment.className = `bar-segment segment-${cat.replace(/\s/g, '')}`;
+            const segmentKey = cat === 'Interrupciones' ? 'Interrupciones' : cat.replace(/\s/g, '');
+            segment.className = `bar-segment segment-${segmentKey}`;
             const widthPercent = (value / handSize) * 100;
             segment.style.width = `${widthPercent}%`;
             segment.innerHTML = widthPercent > 12 ? `<span>${value} ${cat.toUpperCase()}</span>` : `<span>${value}</span>`;
@@ -1741,7 +1789,7 @@ Called by the Grave"></textarea>
         jointSummary.style.cssText = 'font-size:12px; line-height:1.5; margin:0 0 12px; color:var(--ios-text);';
         jointSummary.innerHTML =
             `<div style="font-weight:800; margin-bottom:4px;">Moda conjunta: ${maxJointFrequency.toLocaleString('es-ES')} de ${iterations.toLocaleString('es-ES')} simulaciones (${jointFrequency.toFixed(1)}%)</div>` +
-            `<div style="color:var(--ios-secondary);">Composición de la mano: ${categories.map(cat => `${cat}: ${jointMode[cat]}`).join(' · ')}</div>`;
+            `<div style="color:var(--ios-secondary);">Composición de la mano: ${displayCategories.map(cat => `${cat}: ${jointMode[cat]}`).join(' · ')}</div>`;
         consList.appendChild(jointSummary);
 
         // Panel para diferenciar Bricks naturales de los generados por redundancia.
@@ -1762,8 +1810,8 @@ Called by the Grave"></textarea>
         const individualSummary = document.createElement('div');
         individualSummary.className = 'individual-summary';
         individualSummary.style.cssText = 'font-size:11px; line-height:1.6; margin:0 0 12px; padding:9px 10px; background:#F2F2F7; border-radius:9px; color:var(--ios-text);';
-        individualSummary.innerHTML = '<div style="font-weight:800; margin-bottom:4px;">Moda individual por categoría</div>' +
-            categories.map(cat => {
+        individualSummary.innerHTML = '<div style="font-weight:800; margin-bottom:4px;">Moda individual por categoría de análisis</div>' +
+            displayCategories.map(cat => {
                 const info = individualModeInfo[cat];
                 const adjustment = info.value !== info.tierValue
                     ? ` <span style="color:var(--ios-secondary);">(valor para TIER: ${info.tierValue})</span>`
@@ -1772,9 +1820,15 @@ Called by the Grave"></textarea>
             }).join('');
         consList.appendChild(individualSummary);
 
-        // Se conservan las probabilidades de obtener al menos una carta de cada categoría.
-        categories.forEach(cat => {
-            const percent = ((successCount[cat] / iterations) * 100).toFixed(1);
+        // Probabilidad de presencia por las cuatro categorías visibles; Hand Traps y Board Breakers se agrupan.
+        const displaySuccessCounts = {
+            Starters: successCount.Starters,
+            Extenders: successCount.Extenders,
+            Interrupciones: interruptionSuccessCount,
+            Bricks: successCount.Bricks
+        };
+        displayCategories.forEach(cat => {
+            const percent = ((displaySuccessCounts[cat] / iterations) * 100).toFixed(1);
             const wrapper = document.createElement('div');
             wrapper.className = 'cons-bar-wrapper';
             const fill = document.createElement('div');
