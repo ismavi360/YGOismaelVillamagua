@@ -442,6 +442,21 @@
         .inspector-image { width:min(100%, 178px); aspect-ratio: 168 / 240; object-fit:contain; border-radius:7px; background:#20242b; box-shadow:0 5px 16px rgba(0,0,0,.22); }
         .inspector-name { width:100%; font-size:12px; line-height:1.25; font-weight:900; text-align:center; overflow-wrap:anywhere; }
         .inspector-count { color:var(--ios-secondary); font-size:10px; font-weight:800; }
+        .inspector-card-data { width:100%; min-width:0; display:flex; flex-direction:column; gap:5px; }
+        .inspector-type { width:100%; color:var(--ios-secondary); font-size:9px; font-weight:800; text-align:center; overflow-wrap:anywhere; }
+        .inspector-stats { width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
+        .inspector-stat { min-width:0; padding:5px 4px; border-radius:6px; background:rgba(142,142,147,.12); text-align:center; }
+        .inspector-stat b { display:block; color:var(--ios-secondary); font-size:8px; letter-spacing:.3px; }
+        .inspector-stat span { display:block; margin-top:2px; font-size:10px; font-weight:900; overflow-wrap:anywhere; }
+        .inspector-effect-wrap { width:100%; min-width:0; display:flex; flex-direction:column; gap:4px; }
+        .inspector-effect-title { width:100%; color:var(--ios-secondary); font-size:9px; font-weight:950; letter-spacing:.4px; }
+        .inspector-effect { width:100%; max-height:118px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; padding:7px; box-sizing:border-box; border-radius:7px; background:rgba(142,142,147,.12); color:var(--ios-text); font-size:9px; line-height:1.4; user-select:text; scrollbar-width:thin; }
+        .inspector-copy-actions { width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; flex:0 0 auto; }
+        .inspector-copy-actions button { min-width:0; min-height:30px; border:0; border-radius:7px; padding:6px 3px; color:#fff; font-size:8px; line-height:1.15; font-weight:950; cursor:pointer; }
+        .inspector-add-copy { background:#16834D; }
+        .inspector-remove-copy, .inspector-delete-card { background:#B93843; }
+        .inspector-delete-card { grid-column:1 / -1; width:100%; }
+        .inspector-copy-actions button:disabled { opacity:.38; cursor:not-allowed; }
         .inspector-properties { width:100%; display:flex; flex-direction:column; gap:7px; margin-top:3px; }
         .inspector-properties .property-toggle { font-size:10px; color:var(--ios-text); }
         .inspector-properties .property-toggle input { width:15px; height:15px; }
@@ -506,7 +521,8 @@
             header p { margin:0; font-size:10px; }
             .workspace-grid { flex:1 1 auto; min-height:0; max-width:none; width:100%; display:grid; grid-template-columns:minmax(0, 2.05fr) minmax(300px, .95fr); grid-template-rows:minmax(0,1fr); grid-template-areas:"primary results"; gap:8px; overflow:hidden; }
             .primary-workspace { grid-area:primary; min-height:0; overflow:hidden; }
-            .workspace-topbar { flex:0 0 auto; min-height:34px; }
+            .workspace-topbar { flex:0 0 auto; min-height:34px; min-width:0; }
+            .deck-management-actions { min-width:0; flex-wrap:wrap; justify-content:flex-end; }
             .workspace-mode-actions button, .deck-management-actions button { padding:7px 11px; font-size:10px; }
             .left-top-panel { overflow:hidden; }
             .deck-header-info { flex:0 0 auto; margin:0; padding:7px; grid-template-columns:minmax(0,1fr) minmax(0,.8fr) 34px; gap:5px; border-radius:11px; }
@@ -616,15 +632,17 @@
         .deck-categories-view { flex:1 1 auto; min-height:0; overflow:hidden; display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); grid-template-rows:repeat(6,minmax(0,1fr)); gap:3px; align-content:stretch; }
         .deck-card-slot { min-width:0; min-height:0; position:relative; padding:1px; border:0; border-radius:4px; background:transparent; cursor:pointer; display:flex; align-items:center; justify-content:center; }
         .deck-card-slot img { display:block; width:100%; height:100%; object-fit:contain; border-radius:3px; }
-        .deck-card-slot.filled { filter:drop-shadow(0 0 3px color-mix(in srgb, var(--category-accent) 85%, transparent)); }
+        .deck-card-slot.filled { filter:drop-shadow(0 0 4px color-mix(in srgb, var(--category-accent) 100%, transparent)) drop-shadow(0 0 8px color-mix(in srgb, var(--category-accent) 72%, transparent)); }
+        .deck-card-slot.filled:hover { filter:drop-shadow(0 0 5px color-mix(in srgb, var(--category-accent) 100%, transparent)) drop-shadow(0 0 11px color-mix(in srgb, var(--category-accent) 82%, transparent)); }
         .deck-card-slot.selected { outline:2px solid var(--ios-blue); outline-offset:1px; z-index:2; }
         .deck-card-slot.empty { border:1px dashed rgba(142,142,147,.28); background:rgba(142,142,147,.035); cursor:default; }
         .deck-legend { flex:0 0 auto; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:7px 12px; padding:3px 0 0; color:var(--ios-secondary); font-size:9px; font-weight:800; }
         .deck-legend span { display:inline-flex; align-items:center; gap:4px; }
         .deck-legend i { display:inline-block; width:8px; height:8px; border-radius:50%; }
-        .legend-starter { background:#34C759; } .legend-extender { background:#168BFF; } .legend-handtrap,.legend-boardbreaker { background:#9370DB; } .legend-brick { background:#FF3B30; }
-        .card-inspector { overflow-y:auto; justify-content:flex-start; }
-        .inspector-image { width:min(100%,150px); max-height:42%; object-fit:contain; flex:0 1 auto; }
+        .legend-starter { background:#34C759; } .legend-extender { background:#00CED1; } .legend-handtrap { background:#168BFF; } .legend-boardbreaker { background:#9370DB; } .legend-brick { background:#FF3B30; }
+        .card-inspector { overflow-y:auto; overflow-x:hidden; justify-content:flex-start; align-items:center; }
+        .inspector-image { width:min(100%,150px); max-height:30%; object-fit:contain; flex:0 0 auto; }
+        .inspector-effect { max-height:clamp(72px, 15vh, 118px); }
         .inspector-category-select,.inspector-properties select { width:100%; min-width:0; font-size:10px; padding:6px; border:1px solid var(--ios-gray); border-radius:7px; background:var(--ios-card); color:var(--ios-text); }
         .inspector-field-label { width:100%; font-size:9px; font-weight:900; color:var(--ios-secondary); }
         .inspector-properties { gap:5px; }
@@ -734,6 +752,9 @@
             .simulator-future-draw>span:first-child { font-size:7px; }
         }
         body.dark-mode .hand-simulator { background:var(--ios-card); }
+        body.dark-mode .inspector-stat, body.dark-mode .inspector-effect { background:rgba(145,160,180,.14); }
+        body.dark-mode .inspector-add-copy { background:#176B43; }
+        body.dark-mode .inspector-remove-copy, body.dark-mode .inspector-delete-card { background:#873640; }
         body.dark-mode .inspector-delete-copy { background:#512B32; color:#FFB4B4; }
         @media (orientation:landscape) and (min-width:560px) {
             .deck-visual-layout { grid-template-columns:minmax(118px,.27fr) minmax(0,1fr); }
@@ -749,7 +770,14 @@
         @media (orientation:landscape) and (min-width:560px) and (max-height:650px) {
             .deck-visual-layout { grid-template-columns:minmax(105px,.23fr) minmax(0,1fr); gap:5px; }
             .card-inspector { padding:5px; gap:4px; }
-            .inspector-image { width:min(100%,112px); max-height:34%; }
+            .inspector-image { width:min(100%,92px); max-height:25%; }
+            .inspector-type { font-size:7px; }
+            .inspector-stat { padding:3px 2px; }
+            .inspector-stat b { font-size:7px; }
+            .inspector-stat span { font-size:8px; }
+            .inspector-effect { max-height:68px; padding:5px; font-size:7px; }
+            .inspector-copy-actions { gap:3px; }
+            .inspector-copy-actions button { min-height:25px; padding:4px 2px; font-size:7px; }
             .inspector-name { font-size:10px; }
             .inspector-count,.inspector-field-label { font-size:8px; }
             .inspector-properties { gap:3px; }
@@ -779,6 +807,12 @@
             background:var(--ios-blue); color:#fff; cursor:pointer;
         }
         .deck-management-actions #mainBtn:disabled { opacity:.38; cursor:not-allowed; }
+        .deck-management-actions #openDeckTopBtn { display:inline-flex; align-items:center; justify-content:center; width:auto; margin:0; padding:8px 11px; border:0; border-radius:9px; background:#287A61; color:#fff; font-size:10px; line-height:1.1; font-weight:900; white-space:nowrap; cursor:pointer; }
+        .primary-workspace.mode-intake #openDeckTopBtn { display:none; }
+        @media (orientation:landscape) and (min-width:560px) {
+            .deck-management-actions { gap:5px; }
+            .deck-management-actions #openDeckTopBtn { padding:7px 9px; font-size:9px; }
+        }
         .deck-panel .decklist-toolbar { align-items:center; }
         .deck-panel .decklist-toolbar .deck-legend {
             margin:0; padding:0; flex:0 1 auto; justify-content:flex-end;
@@ -862,6 +896,7 @@
             <button id="syncBtn" class="btn-purple" onclick="handleSyncClick()">GUARDAR</button>
             <button id="deleteBtn" class="btn-clear" onclick="handleDeleteClick()">CLEAR DECK</button>
             <button id="mainBtn" class="btn-ios btn-blue" onclick="handleAnalyzeClick()">ANALIZAR DECK</button>
+            <button type="button" id="openDeckTopBtn" onclick="setWorkspaceMode('intake'); toggleCloudList()">ABRIR DECK</button>
           </div>
         </div>
         <!-- Modelo de datos oculto: las funciones existentes de guardado, edición y análisis leen estas filas. -->
@@ -902,7 +937,7 @@
             <div class="deck-panel-heading"><strong>DECKLIST</strong><span class="deck-panel-hint">Haz clic en una carta para inspeccionarla</span></div>
             <div class="decklist-toolbar"><span class="deck-total-inline">CARTAS EN EL DECK: <b id="deck-total-display">0</b></span><div class="deck-legend"><span><i class="legend-starter"></i>Starter</span><span><i class="legend-extender"></i>Extender</span><span><i class="legend-handtrap"></i>Hand Trap</span><span><i class="legend-boardbreaker"></i>Board Breaker</span><span><i class="legend-brick"></i>Brick</span></div></div>
             <div class="deck-visual-layout">
-                <aside class="card-inspector" id="card-inspector"><div class="inspector-placeholder">Selecciona o pasa el cursor sobre una carta para ver su imagen y propiedades.</div></aside>
+                <aside class="card-inspector" id="card-inspector"><div class="inspector-placeholder">Haz clic en una carta para ver su imagen y propiedades.</div></aside>
                 <div class="deck-center-column">
                     <div class="deck-categories-view" id="deck-categories-view" aria-label="Decklist de hasta 60 cartas"></div>
                     <section class="hand-simulator" aria-label="Simulador de mano inicial">
@@ -1143,7 +1178,7 @@
             const singleCat = cat.endsWith('s') ? cat.slice(0, -1) : cat;
             cardDiv.innerHTML = `<div class="category-header"><span class="category-title">${cat}</span><button class="add-btn" onclick="addRow('${catId}', '', '', false, 'Nombre ${singleCat}')">+</button></div><div class="rows-container"></div><div class="category-footer">Total ${cat}: <span id="total-val-${catId}">0</span></div>`;
             mainContainer.appendChild(cardDiv);
-            if (savedData[cat] && savedData[cat].length > 0) { savedData[cat].forEach(card => addRow(catId, card.name, card.qty, card.hopt, `Nombre ${singleCat}`, card.image || '', card.cardId || '', card.normalSummon || false, card.searcher || false, card.searchTarget || '', card.imageLarge || '')); }
+            if (savedData[cat] && savedData[cat].length > 0) { savedData[cat].forEach(card => addRow(catId, card.name, card.qty, card.hopt, `Nombre ${singleCat}`, card.image || '', card.cardId || '', card.normalSummon || false, card.searcher || false, card.searchTarget || '', card.imageLarge || '', card.cardData || null)); }
             else { addRow(catId, '', '', false, `Nombre ${singleCat}`); }
         });
 
@@ -1316,13 +1351,15 @@
         });
     }
 
-    function addRow(catId, name = '', qty = '', hopt = false, placeholder = 'Nombre', image = '', cardId = '', normalSummon = false, searcher = false, searchTarget = '', imageLarge = '') {
+    function addRow(catId, name = '', qty = '', hopt = false, placeholder = 'Nombre', image = '', cardId = '', normalSummon = false, searcher = false, searchTarget = '', imageLarge = '', cardData = null) {
         const target = document.querySelector(`#${catId} .rows-container`);
         const row = document.createElement('div');
         row.className = 'input-row';
         row.dataset.image = image || '';
         row.dataset.imageLarge = imageLarge || '';
         row.dataset.cardId = cardId || '';
+        row._cardData = cardData && typeof cardData === 'object' ? cardData : null;
+        if (row._cardData) row.dataset.resolvedName = String(name || '');
         const thumb = document.createElement('img');
         thumb.className = 'card-thumb';
         thumb.alt = name || 'Carta';
@@ -1334,7 +1371,17 @@
         };
         const nameInput = document.createElement('input');
         nameInput.type = 'text'; nameInput.placeholder = placeholder; nameInput.className = 'i-name'; nameInput.value = name;
-        nameInput.oninput = () => { thumb.alt = nameInput.value || 'Carta'; refreshSearcherTargetOptions(); saveAll(); renderDecklistView(); };
+        nameInput.oninput = () => {
+            thumb.alt = nameInput.value || 'Carta';
+            if (row.dataset.resolvedName && normalizeCardName(row.dataset.resolvedName) !== normalizeCardName(nameInput.value)) {
+                row._cardData = null;
+                row.dataset.image = ''; row.dataset.imageLarge = ''; row.dataset.cardId = '';
+                delete row.dataset.resolvedName;
+                thumb.src = CARD_BACK_IMAGE;
+            }
+            refreshSearcherTargetOptions(); saveAll(); renderDecklistView();
+        };
+        nameInput.onblur = () => { if (nameInput.value.trim() && !row._cardData) resolveRowImage(row); };
         const qtyInput = document.createElement('input');
         qtyInput.type = 'text'; qtyInput.inputMode = 'numeric'; qtyInput.pattern = '[0-3]*'; qtyInput.placeholder = '0'; qtyInput.className = 'i-qty'; qtyInput.maxLength = 1; qtyInput.value = qty;
         qtyInput.oninput = () => { qtyInput.value = qtyInput.value.replace(/[^0-9]/g, '').slice(0, 1); if (Number(qtyInput.value) > 3) qtyInput.value = '3'; saveAll(); renderDecklistView(); };
@@ -1408,7 +1455,8 @@
                     searchTarget: row.querySelector('.search-target-select')?.value || '',
                     image: row.dataset.image || '',
                     imageLarge: row.dataset.imageLarge || '',
-                    cardId: row.dataset.cardId || ''
+                    cardId: row.dataset.cardId || '',
+                    cardData: row._cardData || null
                 };
             }).filter(card => card.name !== '' || card.qty !== 0);
             document.getElementById(`total-val-${catId}`).innerText = catSum;
@@ -1420,43 +1468,70 @@
     // La imagen de reverso se usa cuando la API no encuentra una carta.
     const CARD_BACK_IMAGE = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="168" height="240" viewBox="0 0 168 240"><rect width="168" height="240" rx="8" fill="#252525"/><rect x="7" y="7" width="154" height="226" rx="5" fill="#8b542d" stroke="#d6a45c" stroke-width="4"/><circle cx="84" cy="120" r="48" fill="#3b2419" stroke="#d6a45c" stroke-width="5"/><text x="84" y="127" font-size="19" text-anchor="middle" fill="#f2d39b" font-family="Arial" font-weight="bold">YGO</text></svg>');
 
+    const cardLookupCache = new Map();
+    function extractCardData(card) {
+        return {
+            type: card.type || '', frameType: card.frameType || '', race: card.race || '',
+            attribute: card.attribute || '', level: card.level ?? null, rank: card.rank ?? null,
+            linkval: card.linkval ?? null, scale: card.scale ?? null,
+            atk: card.atk ?? null, def: card.def ?? null,
+            desc: card.desc || '', pend_desc: card.pend_desc || '', monster_desc: card.monster_desc || '',
+            linkmarkers: Array.isArray(card.linkmarkers) ? card.linkmarkers : []
+        };
+    }
+
     async function fetchCardById(id) {
-        const response = await fetch(`https://db.ygoprodeck.com/api/v7/cardinfo.php?id=${encodeURIComponent(id)}`);
-        if (!response.ok) throw new Error(`No se pudo consultar el ID ${id}`);
-        const data = await response.json();
-        const card = data.data && data.data[0];
-        if (!card) throw new Error(`ID ${id} no encontrado`);
-        const images = card.card_images?.[0] || {};
-        return { id: String(card.id), name: card.name, image: images.image_url_small || images.image_url || '', imageLarge: images.image_url || images.image_url_small || '' };
+        const cacheKey = `id:${id}`;
+        if (cardLookupCache.has(cacheKey)) return cardLookupCache.get(cacheKey);
+        const promise = (async () => {
+            const response = await fetch(`https://db.ygoprodeck.com/api/v7/cardinfo.php?id=${encodeURIComponent(id)}`);
+            if (!response.ok) throw new Error(`No se pudo consultar el ID ${id}`);
+            const data = await response.json();
+            const card = data.data && data.data[0];
+            if (!card) throw new Error(`ID ${id} no encontrado`);
+            const images = card.card_images?.[0] || {};
+            return { id: String(card.id), name: card.name, image: images.image_url_small || images.image_url || '', imageLarge: images.image_url || images.image_url_small || '', cardData: extractCardData(card) };
+        })();
+        cardLookupCache.set(cacheKey, promise);
+        try { return await promise; } catch (error) { cardLookupCache.delete(cacheKey); throw error; }
     }
 
     async function fetchCardByName(name) {
-        const response = await fetch(`https://db.ygoprodeck.com/api/v7/cardinfo.php?fname=${encodeURIComponent(name)}`);
-        if (!response.ok) throw new Error('No se encontró la carta');
-        const data = await response.json();
-        const list = data.data || [];
-        const normalized = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-        const match = list.find(card => normalized(card.name) === normalized(name)) || list[0];
-        if (!match) throw new Error('No se encontró la carta');
-        const images = match.card_images?.[0] || {};
-        return { id: String(match.id), name: match.name, image: images.image_url_small || images.image_url || '', imageLarge: images.image_url || images.image_url_small || '' };
+        const cacheKey = `name:${String(name).toLocaleLowerCase()}`;
+        if (cardLookupCache.has(cacheKey)) return cardLookupCache.get(cacheKey);
+        const promise = (async () => {
+            const response = await fetch(`https://db.ygoprodeck.com/api/v7/cardinfo.php?fname=${encodeURIComponent(name)}`);
+            if (!response.ok) throw new Error('No se encontró la carta');
+            const data = await response.json();
+            const list = data.data || [];
+            const normalized = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+            const match = list.find(card => normalized(card.name) === normalized(name)) || list[0];
+            if (!match) throw new Error('No se encontró la carta');
+            const images = match.card_images?.[0] || {};
+            return { id: String(match.id), name: match.name, image: images.image_url_small || images.image_url || '', imageLarge: images.image_url || images.image_url_small || '', cardData: extractCardData(match) };
+        })();
+        cardLookupCache.set(cacheKey, promise);
+        try { return await promise; } catch (error) { cardLookupCache.delete(cacheKey); throw error; }
     }
 
     async function resolveRowImage(row) {
         const name = row.querySelector('.i-name')?.value?.trim();
-        if (!name || row.dataset.image || row.dataset.imageLoading) return;
+        if (!name || row._cardData || row.dataset.imageLoading) return;
         row.dataset.imageLoading = '1';
         try {
-            const card = await fetchCardByName(name);
-            row.dataset.image = card.image || '';
-            row.dataset.imageLarge = card.imageLarge || card.image || '';
-            row.dataset.cardId = card.id || '';
+            const card = row.dataset.cardId ? await fetchCardById(row.dataset.cardId) : await fetchCardByName(name);
+            if (!row.isConnected || normalizeCardName(row.querySelector('.i-name')?.value || '') !== normalizeCardName(name)) return;
+            row.dataset.image = row.dataset.image || card.image || '';
+            row.dataset.imageLarge = row.dataset.imageLarge || card.imageLarge || card.image || '';
+            row.dataset.cardId = row.dataset.cardId || card.id || '';
+            row._cardData = card.cardData || null;
+            row.dataset.resolvedName = name;
             const img = row.querySelector('.card-thumb');
-            if (img && card.image) { img.src = card.image; img.onclick = () => openBestCardImage({ id: row.dataset.cardId, image: row.dataset.image, imageLarge: row.dataset.imageLarge, row }); }
+            if (img && row.dataset.image) { img.src = row.dataset.image; img.onclick = () => openBestCardImage({ id: row.dataset.cardId, image: row.dataset.image, imageLarge: row.dataset.imageLarge, row }); }
             saveAll();
-            renderDecklistView();
+            if (workspaceMode === 'deck') renderDecklistView();
         } catch (error) {
-            // La clasificación manual no depende de que la API encuentre la imagen.
+            // La clasificación manual no depende de que la API encuentre la imagen o sus datos.
         } finally { delete row.dataset.imageLoading; }
     }
 
@@ -1483,6 +1558,7 @@
                 if (cardInfo.row) {
                     cardInfo.row.dataset.image = thumbnail;
                     cardInfo.row.dataset.imageLarge = fullImage;
+                    cardInfo.row._cardData = resolved.cardData || cardInfo.row._cardData || null;
                     saveAll();
                 }
                 if (cardInfo.queueCard) {
@@ -1603,7 +1679,7 @@
         // Reutiliza una fila vacía inicial si existe; así no deja filas vacías extra.
         const emptyRow = Array.from(target.querySelectorAll('.input-row')).find(row => !row.querySelector('.i-name').value.trim() && !(Number(row.querySelector('.i-qty').value) > 0));
         if (emptyRow) emptyRow.remove();
-        addRow(catId, card.name, card.qty, false, 'Nombre', card.image || '', card.id || '', false, false, '', card.imageLarge || '');
+        addRow(catId, card.name, card.qty, false, 'Nombre', card.image || '', card.id || '', false, false, '', card.imageLarge || '', card.cardData || null);
         intakeQueue.splice(index, 1);
         renderIntakeQueue();
         saveAll();
@@ -1673,12 +1749,13 @@
                 const target = row.querySelector('.search-target-select')?.value || '';
                 const signature = `${hopt}|${ns}|${searcher}|${target}`;
                 const key = `${cat}|${normalizeCardName(name)}|${signature}`;
-                if (!groups.has(key)) groups.set(key, { key, cat, name, qty:0, rows:[], image:row.dataset.image || '', imageLarge:row.dataset.imageLarge || '', cardId:row.dataset.cardId || '', hopt, ns, searcher, target });
+                if (!groups.has(key)) groups.set(key, { key, cat, name, qty:0, rows:[], image:row.dataset.image || '', imageLarge:row.dataset.imageLarge || '', cardId:row.dataset.cardId || '', cardData:row._cardData || null, hopt, ns, searcher, target });
                 const group = groups.get(key);
                 group.qty += qty; group.rows.push(row);
                 if (!group.image && row.dataset.image) group.image = row.dataset.image;
                 if (!group.imageLarge && row.dataset.imageLarge) group.imageLarge = row.dataset.imageLarge;
                 if (!group.cardId && row.dataset.cardId) group.cardId = row.dataset.cardId;
+                if (!group.cardData && row._cardData) group.cardData = row._cardData;
             });
         });
         return Array.from(groups.values());
@@ -1690,7 +1767,7 @@
         deckCardGroups = getDeckCardGroups();
         container.innerHTML = '';
         const styleMap = {
-            'Starters':'#34C759', 'Extenders':'#168BFF', 'Hand Traps':'#9370DB',
+            'Starters':'#34C759', 'Extenders':'#00CED1', 'Hand Traps':'#168BFF',
             'Board Breakers':'#9370DB', 'Bricks':'#FF3B30'
         };
         const physicalCards = [];
@@ -1717,8 +1794,6 @@
                 img.loading = 'lazy';
                 img.onerror = () => { img.onerror = null; img.src = CARD_BACK_IMAGE; };
                 cell.appendChild(img);
-                cell.addEventListener('mouseenter', () => selectDeckCard(group.key));
-                cell.addEventListener('focus', () => selectDeckCard(group.key));
                 cell.addEventListener('click', () => selectDeckCard(group.key));
             } else {
                 cell.classList.add('empty');
@@ -1763,8 +1838,96 @@
         image.onclick = () => openBestCardImage({id:group.cardId,image:group.image,imageLarge:group.imageLarge});
         const name = document.createElement('div'); name.className = 'inspector-name'; name.textContent = group.name;
         const count = document.createElement('div'); count.className = 'inspector-count'; count.textContent = `${group.qty} copia(s) · ${group.cat}`;
-        const props = document.createElement('div'); props.className = 'inspector-properties';
 
+        const cardInfo = document.createElement('div'); cardInfo.className = 'inspector-card-data';
+        const data = group.cardData || null;
+        const type = document.createElement('div'); type.className = 'inspector-type';
+        type.textContent = data ? [data.type, data.race].filter(Boolean).join(' · ') : 'Consultando datos oficiales de la carta…';
+        cardInfo.appendChild(type);
+        const stats = document.createElement('div'); stats.className = 'inspector-stats';
+        const addStat = (label, value) => {
+            if (value === null || value === undefined || value === '') return;
+            const item = document.createElement('div'); item.className = 'inspector-stat';
+            const key = document.createElement('b'); key.textContent = label;
+            const val = document.createElement('span'); val.textContent = String(value);
+            item.append(key, val); stats.appendChild(item);
+        };
+        if (data) {
+            addStat('ATRIBUTO', data.attribute);
+            if (data.level !== null && data.level !== undefined) addStat('NIVEL', data.level);
+            if (data.rank !== null && data.rank !== undefined) addStat('RANGO', data.rank);
+            if (data.linkval !== null && data.linkval !== undefined) addStat('LINK', data.linkval);
+            if (data.scale !== null && data.scale !== undefined) addStat('ESCALA', data.scale);
+            addStat('ATK', data.atk);
+            addStat('DEF', data.def);
+            if (Array.isArray(data.linkmarkers) && data.linkmarkers.length) addStat('FLECHAS LINK', data.linkmarkers.join(', '));
+        }
+        if (stats.childElementCount) cardInfo.appendChild(stats);
+
+        const effectWrap = document.createElement('div'); effectWrap.className = 'inspector-effect-wrap';
+        const effectTitle = document.createElement('div'); effectTitle.className = 'inspector-effect-title'; effectTitle.textContent = 'EFECTO / DESCRIPCIÓN';
+        const effect = document.createElement('div'); effect.className = 'inspector-effect';
+        if (data) {
+            const sections = [];
+            if (data.pend_desc) sections.push(`EFECTO DE PÉNDULO\n${data.pend_desc}`);
+            if (data.monster_desc) sections.push(`EFECTO DE MONSTRUO\n${data.monster_desc}`);
+            if (!sections.length && data.desc) sections.push(data.desc);
+            effect.textContent = sections.join('\n\n') || 'Esta carta no tiene un efecto textual registrado.';
+        } else {
+            effect.textContent = 'Los datos oficiales se cargarán cuando la base de datos encuentre esta carta.';
+        }
+        effectWrap.append(effectTitle, effect);
+
+        const actions = document.createElement('div'); actions.className = 'inspector-copy-actions';
+        const addButton = document.createElement('button'); addButton.type = 'button'; addButton.className = 'inspector-add-copy'; addButton.textContent = 'AGREGAR COPIA +1';
+        const removeButton = document.createElement('button'); removeButton.type = 'button'; removeButton.className = 'inspector-remove-copy'; removeButton.textContent = 'ELIMINAR COPIA -1';
+        const deleteCardButton = document.createElement('button'); deleteCardButton.type = 'button'; deleteCardButton.className = 'inspector-delete-card'; deleteCardButton.textContent = 'ELIMINAR CARTA';
+
+        const sameNameRows = getRowsForCardName(group.name);
+        const totalCopiesOfName = sameNameRows.reduce((sum, item) => sum + (Number(item.row.querySelector('.i-qty')?.value) || 0), 0);
+        const deckTotal = Number(document.getElementById('deck-total')?.textContent) || 0;
+        addButton.disabled = totalCopiesOfName >= 3 || deckTotal >= 60;
+        addButton.title = totalCopiesOfName >= 3 ? 'Máximo 3 copias de esta carta' : deckTotal >= 60 ? 'El Deck ya tiene 60 cartas' : 'Agregar una copia';
+        removeButton.disabled = totalCopiesOfName <= 0;
+        addButton.onclick = () => {
+            const currentRows = getRowsForCardName(group.name);
+            const copies = currentRows.reduce((sum, item) => sum + (Number(item.row.querySelector('.i-qty')?.value) || 0), 0);
+            const total = Number(document.getElementById('deck-total')?.textContent) || 0;
+            if (copies >= 3) { alert('No puedes tener más de 3 copias de una misma carta.'); return; }
+            if (total >= 60) { alert('El Deck ya alcanzó el límite de 60 cartas.'); return; }
+            let targetRow = group.rows.find(row => row.isConnected && (Number(row.querySelector('.i-qty')?.value) || 0) < 3);
+            if (!targetRow) targetRow = currentRows.find(item => item.cat === group.cat && (Number(item.row.querySelector('.i-qty')?.value) || 0) < 3)?.row;
+            if (targetRow) {
+                const qtyInput = targetRow.querySelector('.i-qty');
+                qtyInput.value = String((Number(qtyInput.value) || 0) + 1);
+            } else {
+                const catId = `cat-${group.cat.replace(/\s/g,'')}`;
+                addRow(catId, group.name, 1, group.hopt, 'Nombre', group.image, group.cardId, group.ns, group.searcher, group.target, group.imageLarge, group.cardData);
+            }
+            selectedDeckGroupKey = group.key;
+            saveAll(); updateTotal(); renderDecklistView();
+        };
+        removeButton.onclick = () => {
+            const currentRows = getRowsForCardName(group.name);
+            const targetRow = group.rows.find(row => row.isConnected && (Number(row.querySelector('.i-qty')?.value) || 0) > 0)
+                || currentRows.find(item => item.cat === group.cat && (Number(item.row.querySelector('.i-qty')?.value) || 0) > 0)?.row;
+            if (!targetRow) return;
+            const qtyInput = targetRow.querySelector('.i-qty');
+            const qty = Number(qtyInput?.value) || 0;
+            if (qty > 1) qtyInput.value = String(qty - 1); else targetRow.remove();
+            selectedDeckGroupKey = null;
+            refreshSearcherTargetOptions(); saveAll(); updateTotal(); renderDecklistView();
+        };
+        deleteCardButton.onclick = () => {
+            const confirmed = window.confirm(`¿Eliminar todas las copias y los datos asociados de "${group.name}"?`);
+            if (!confirmed) return;
+            getRowsForCardName(group.name).forEach(({row}) => row.remove());
+            selectedDeckGroupKey = null;
+            refreshSearcherTargetOptions(); saveAll(); updateTotal(); renderDecklistView();
+        };
+        actions.append(addButton, removeButton, deleteCardButton);
+
+        const props = document.createElement('div'); props.className = 'inspector-properties';
         const categoryLabel = document.createElement('label');
         categoryLabel.className = 'inspector-field-label'; categoryLabel.textContent = 'CATEGORÍA';
         const categorySelect = document.createElement('select'); categorySelect.className = 'inspector-category-select';
@@ -1784,8 +1947,9 @@
                 const imageSmall = row.dataset.image || '';
                 const imageLarge = row.dataset.imageLarge || '';
                 const cardId = row.dataset.cardId || '';
+                const cardData = row._cardData || null;
                 row.remove();
-                addRow(`cat-${targetCat.replace(/\s/g,'')}`, oldName, oldQty, oldHopt, 'Nombre', imageSmall, cardId, oldNs, oldSearcher, oldTarget, imageLarge);
+                addRow(`cat-${targetCat.replace(/\s/g,'')}`, oldName, oldQty, oldHopt, 'Nombre', imageSmall, cardId, oldNs, oldSearcher, oldTarget, imageLarge, cardData);
             });
             const moved = getRowsForCardName(group.name).find(item => item.cat === targetCat)?.row;
             if (moved) {
@@ -1845,17 +2009,12 @@
             props.appendChild(select);
         }
 
-        const deleteButton = document.createElement('button');
-        deleteButton.type = 'button'; deleteButton.className = 'inspector-delete-copy'; deleteButton.textContent = 'ELIMINAR 1 COPIA';
-        deleteButton.onclick = () => {
-            const row = group.rows.find(item => item.isConnected) || getRowsForCardName(group.name)[0]?.row;
-            if (!row) return;
-            const qtyInput = row.querySelector('.i-qty');
-            const qty = Number(qtyInput?.value) || 0;
-            if (qty > 1) qtyInput.value = String(qty - 1); else row.remove();
-            selectedDeckGroupKey = null; saveAll(); updateTotal(); renderDecklistView();
-        };
-        panel.append(image, name, count, props, deleteButton);
+        panel.append(image, name, count, cardInfo, effectWrap, actions, props);
+        // Para decks guardados antes de incorporar los datos de carta, recuperarlos al abrir el inspector.
+        if (!group.cardData) {
+            const sourceRow = group.rows.find(row => row.isConnected);
+            if (sourceRow) resolveRowImage(sourceRow);
+        }
     }
 
     function buildPhysicalDeckForSimulator() {
@@ -1864,7 +2023,7 @@
             const name = row.querySelector('.i-name')?.value.trim() || '';
             const qty = Math.max(0, Number(row.querySelector('.i-qty')?.value) || 0);
             if (!name || !qty) return;
-            const card = {name, cat, image:row.dataset.image || '', imageLarge:row.dataset.imageLarge || '', id:row.dataset.cardId || ''};
+            const card = {name, cat, image:row.dataset.image || '', imageLarge:row.dataset.imageLarge || '', id:row.dataset.cardId || '', hopt:!!row.querySelector('.hopt-checkbox')?.checked, ns:!!row.querySelector('.normal-summon-checkbox')?.checked, searcher:!!row.querySelector('.searcher-checkbox')?.checked, target:row.querySelector('.search-target-select')?.value || ''};
             for (let i = 0; i < qty; i++) cards.push({...card});
         });
         return cards;
@@ -1908,6 +2067,16 @@
         const img = document.createElement('img'); img.src = card.image || CARD_BACK_IMAGE; img.alt = card.name;
         img.onerror = () => { img.onerror = null; img.src = CARD_BACK_IMAGE; };
         img.title = card.name;
+        const inspectFromHand = () => {
+            const key = `${card.cat}|${normalizeCardName(card.name)}|${card.hopt}|${card.ns}|${card.searcher}|${card.target}`;
+            const matching = deckCardGroups.find(group => group.key === key)
+                || deckCardGroups.find(group => group.cat === card.cat && normalizeCardName(group.name) === normalizeCardName(card.name))
+                || deckCardGroups.find(group => normalizeCardName(group.name) === normalizeCardName(card.name));
+            if (matching) selectDeckCard(matching.key);
+        };
+        wrapper.addEventListener('mouseenter', inspectFromHand);
+        img.addEventListener('focus', inspectFromHand);
+        img.tabIndex = 0;
         img.onclick = () => openBestCardImage({id:card.id,image:card.image,imageLarge:card.imageLarge});
         wrapper.appendChild(img); return wrapper;
     }
