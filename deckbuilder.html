@@ -353,16 +353,7 @@
         @media (max-width: 380px) { .queue-controls button { font-size: 8px; padding: 6px 5px; } .input-row { grid-template-columns: 36px minmax(0,1fr) 48px; gap: 6px; } .card-thumb { width: 36px; height: 53px; } .card-properties { gap:7px; } }
 
 
-        /* Estructura base: en vertical conserva un flujo de una sola columna. */
-        .workspace-grid { width:100%; max-width:480px; display:flex; flex-direction:column; gap:0; }
-        .left-top-panel, .actions-panel, .deck-panel { width:100%; box-sizing:border-box; }\n        .left-top-panel { order:1; } .deck-panel { order:2; } .actions-panel { order:3; } .results-area { order:4; }
-        .actions-panel { display:flex; flex-direction:column; }
-        .actions-panel.browsing .action-total,
-        .actions-panel.browsing #syncBtn,
-        .actions-panel.browsing #mainBtn,
-        .actions-panel.browsing #deleteBtn { display:none !important; }
-        .actions-panel.browsing #cloud-explorer { display:block !important; }
-        .actions-panel.browsing #viewCloudBtn { order:0; }
+        /* Estructura base responsive; el modo activo controla el panel principal. */
         .actions-heading, .deck-panel-heading, .results-heading { font-weight:900; letter-spacing:.5px; font-size:13px; margin:0 0 10px; }
         .deck-panel-heading { display:flex; justify-content:space-between; align-items:center; padding:0 2px 8px; }
         .deck-panel-hint { color:var(--ios-secondary); font-size:10px; font-weight:600; }
@@ -426,124 +417,430 @@
         .recommendations-section-title { font-size:11px; font-weight:900; letter-spacing:.5px; margin:0 0 6px; }
         .matrix-section-title { margin-top:12px; }
 
-        /* Dashboard horizontal: 3 columnas x 3 filas, sin scrollbars visibles. */
+        /* Nuevo decklist visual: las filas originales permanecen como modelo de datos oculto. */
+        .deck-data-model { display:none !important; }
+        .workspace-grid { width:100%; max-width:480px; display:flex; flex-direction:column; gap:0; }
+        .primary-workspace { width:100%; min-width:0; min-height:0; display:flex; flex-direction:column; gap:8px; }
+        .workspace-topbar { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+        .workspace-mode-actions, .deck-management-actions { display:flex; align-items:center; gap:6px; }
+        .workspace-mode-actions button, .deck-management-actions button { border:0; border-radius:9px; padding:8px 12px; font-size:11px; font-weight:900; cursor:pointer; }
+        .mode-button { background:#E5E5EA; color:#48484A; }
+        .mode-button.active { background:var(--ios-blue); color:#fff; }
+        .deck-management-actions .btn-purple { background:var(--purple-strong); color:white; }
+        .deck-management-actions .btn-clear { background:var(--ios-red); color:white; }
+        .left-top-panel, .deck-panel { width:100%; min-width:0; min-height:0; box-sizing:border-box; }
+        .left-top-panel { display:none; flex:1 1 auto; flex-direction:column; gap:8px; overflow:hidden; }
+        .deck-panel { display:none; flex:1 1 auto; overflow:hidden; padding:10px; background:rgba(255,255,255,.42); border:1px solid rgba(209,209,214,.7); border-radius:16px; }
+        .primary-workspace.mode-intake .left-top-panel { display:flex; }
+        .primary-workspace.mode-deck .deck-panel { display:flex; flex-direction:column; }
+        .deck-panel-heading { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:0 2px 7px; border-bottom:1px solid var(--ios-gray); flex:0 0 auto; }
+        .deck-panel-heading strong { font-size:15px; font-weight:950; letter-spacing:.7px; }
+        .deck-panel-hint { color:var(--ios-secondary); font-size:10px; font-weight:700; }
+        .deck-visual-layout { display:grid; grid-template-columns:minmax(150px, .78fr) minmax(0, 2fr); gap:12px; min-height:0; flex:1 1 auto; padding-top:9px; }
+        .card-inspector { min-width:0; display:flex; flex-direction:column; align-items:center; gap:7px; padding:9px; background:var(--ios-card); border-radius:13px; box-shadow:var(--shadow); overflow:auto; scrollbar-width:none; }
+        .card-inspector::-webkit-scrollbar, .deck-categories-view::-webkit-scrollbar { display:none; }
+        .inspector-image { width:min(100%, 178px); aspect-ratio: 168 / 240; object-fit:contain; border-radius:7px; background:#20242b; box-shadow:0 5px 16px rgba(0,0,0,.22); }
+        .inspector-name { width:100%; font-size:12px; line-height:1.25; font-weight:900; text-align:center; overflow-wrap:anywhere; }
+        .inspector-count { color:var(--ios-secondary); font-size:10px; font-weight:800; }
+        .inspector-properties { width:100%; display:flex; flex-direction:column; gap:7px; margin-top:3px; }
+        .inspector-properties .property-toggle { font-size:10px; color:var(--ios-text); }
+        .inspector-properties .property-toggle input { width:15px; height:15px; }
+        .inspector-properties .search-target-select { width:100%; min-width:0; flex:none; font-size:10px; }
+        .inspector-placeholder { margin:auto; color:var(--ios-secondary); font-size:11px; line-height:1.5; text-align:center; }
+        .deck-categories-view { min-width:0; min-height:0; overflow:auto; scrollbar-width:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; gap:9px; }
+        .deck-category-block { min-width:0; padding:9px; border-radius:12px; background:var(--ios-card); box-shadow:var(--shadow); border-top:3px solid var(--category-accent); }
+        .deck-category-heading { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:7px; font-size:11px; font-weight:950; letter-spacing:.35px; color:var(--category-accent); }
+        .deck-category-heading span:last-child { padding:2px 7px; border-radius:20px; background:color-mix(in srgb, var(--category-accent) 14%, transparent); }
+        .deck-card-list { display:flex; flex-direction:column; gap:4px; }
+        .deck-card-entry { min-width:0; display:flex; align-items:center; gap:7px; padding:6px 7px; border-radius:8px; border-left:3px solid var(--category-accent); background:color-mix(in srgb, var(--category-accent) 9%, var(--ios-card)); cursor:pointer; transition:background .12s, transform .12s, box-shadow .12s; }
+        .deck-card-entry:hover, .deck-card-entry.selected { background:color-mix(in srgb, var(--category-accent) 19%, var(--ios-card)); box-shadow:0 2px 9px color-mix(in srgb, var(--category-accent) 20%, transparent); transform:translateX(2px); }
+        .deck-card-entry img { width:24px; height:35px; object-fit:cover; border-radius:3px; flex:0 0 auto; }
+        .deck-card-name { min-width:0; flex:1 1 auto; font-size:10px; font-weight:750; line-height:1.2; overflow-wrap:anywhere; }
+        .deck-card-qty { flex:0 0 auto; min-width:25px; text-align:center; font-size:10px; font-weight:950; padding:4px 5px; border-radius:6px; color:var(--category-accent); background:var(--ios-card); }
+        .deck-empty { color:var(--ios-secondary); font-size:10px; font-style:italic; padding:5px 2px; }
+        .decklist-toolbar { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 8px; }
+        .deck-total-inline { font-size:11px; font-weight:900; color:var(--ios-secondary); }
+        .deck-total-inline b { color:var(--ios-text); }
+        .intake-card { min-height:0; flex:1 1 auto; overflow:auto; }
+        .intake-title { font-size:16px; }
+        .intake-help { font-size:12px; }
+        .queue-card { grid-template-columns:44px minmax(0,1fr); }
+        .queue-controls button { font-size:9px; }
+        #intake-queue { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); align-content:start; gap:4px 8px; }
+        #intake-queue:empty { display:none; }
+        .results-area { min-width:0; }
+        .left-top-panel .deck-header-info { margin:0; }
+        .left-top-panel .actions-panel { display:flex; flex-direction:row; align-items:center; flex-wrap:wrap; gap:7px; padding:8px; margin:0; background:var(--ios-card); border-radius:12px; box-shadow:var(--shadow); }
+        .left-top-panel .actions-heading { display:none; }
+        .left-top-panel .action-total { margin:0 auto 0 0; font-size:11px; white-space:nowrap; }
+        .left-top-panel .actions-panel .btn-ios { width:auto; margin:0; padding:8px 12px; font-size:10px; border-radius:8px; }
+        .left-top-panel .actions-panel #mainBtn { display:none !important; }
+        .left-top-panel .actions-panel.browsing #cloud-explorer { display:block !important; flex-basis:100%; }
+        .deck-panel #categories-main { display:none !important; }
+        .deck-panel .deck-analyze-row { display:flex; justify-content:flex-end; margin-top:8px; flex:0 0 auto; }
+        .deck-panel .deck-analyze-row .btn-ios { width:auto; margin:0; padding:9px 20px; font-size:11px; }
+        .deck-panel .deck-analyze-row .btn-ios:disabled { opacity:.38; cursor:not-allowed; }
+        body.dark-mode .workspace-mode-actions .mode-button { background:#334257; color:#E8EEF7; }
+        body.dark-mode .workspace-mode-actions .mode-button.active { background:var(--ios-blue); color:#101722; }
+        body.dark-mode .left-top-panel .actions-panel { background:var(--ios-card); }
+        body.dark-mode .deck-panel { background:#151F2D; border-color:#334257; }
+        body.dark-mode .deck-category-block { background:var(--ios-card); }
+        body.dark-mode .deck-card-entry { background:color-mix(in srgb, var(--category-accent) 12%, var(--ios-card)); }
+        body.dark-mode .deck-card-entry:hover, body.dark-mode .deck-card-entry.selected { background:color-mix(in srgb, var(--category-accent) 25%, var(--ios-card)); }
+        body.dark-mode .deck-card-qty { background:#263548; }
+        @media (max-width:700px) {
+            .deck-visual-layout { grid-template-columns:112px minmax(0,1fr); gap:7px; }
+            .card-inspector { padding:6px; }
+            .inspector-image { width:100%; }
+            .deck-categories-view { grid-template-columns:minmax(0,1fr); }
+            .deck-category-block { padding:7px; }
+        }
+
+        /* Dashboard horizontal responsive: área principal adaptable + resultados permanentes. */
         @media (orientation:landscape) and (min-width:560px) {
             html, body { width:100%; height:100%; overflow:hidden; }
             body { display:block; padding:6px; box-sizing:border-box; }
             .container { width:100%; max-width:none; height:100%; display:flex; flex-direction:column; }
-            header { flex:0 0 34px; margin:0 0 5px; display:flex; align-items:center; justify-content:space-between; text-align:left; padding:0 8px; }
+            header { flex:0 0 32px; margin:0 0 5px; display:flex; align-items:center; justify-content:space-between; text-align:left; padding:0 8px; }
             header h1 { font-size:17px; }
             header p { margin:0; font-size:10px; }
-            .workspace-grid {
-                flex:1 1 auto; min-height:0; max-width:none; width:100%;
-                display:grid; gap:7px;
-                grid-template-columns:minmax(0, 1.18fr) minmax(0, .72fr) minmax(0, 1fr);
-                grid-template-rows:minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
-                grid-template-areas:"intake actions results" "deck deck results" "deck deck results";
-                overflow:hidden;
-            }
-            .left-top-panel { grid-area:intake; min-height:0; display:flex; flex-direction:column; gap:6px; overflow:auto; scrollbar-width:none; }
-            .left-top-panel::-webkit-scrollbar, .deck-panel::-webkit-scrollbar, .results-area::-webkit-scrollbar, .actions-panel::-webkit-scrollbar { display:none; }
+            .workspace-grid { flex:1 1 auto; min-height:0; max-width:none; width:100%; display:grid; grid-template-columns:minmax(0, 2.05fr) minmax(300px, .95fr); grid-template-rows:minmax(0,1fr); grid-template-areas:"primary results"; gap:8px; overflow:hidden; }
+            .primary-workspace { grid-area:primary; min-height:0; overflow:hidden; }
+            .workspace-topbar { flex:0 0 auto; min-height:34px; }
+            .workspace-mode-actions button, .deck-management-actions button { padding:7px 11px; font-size:10px; }
+            .left-top-panel { overflow:hidden; }
             .deck-header-info { flex:0 0 auto; margin:0; padding:7px; grid-template-columns:minmax(0,1fr) minmax(0,.8fr) 34px; gap:5px; border-radius:11px; }
             .deck-header-info input { min-width:0; padding:8px 6px; font-size:11px; }
             .btn-gear { width:32px; height:32px; font-size:16px; }
-            #tier-config-panel { flex:0 0 auto; margin:0; }
+            #tier-config-panel { flex:0 0 auto; max-height:36%; overflow:auto; scrollbar-width:none; margin:0; }
             #tier-config-panel .rule-card { padding:7px; margin-bottom:5px; }
             .settings-appearance { padding:7px; margin-bottom:5px; }
             .settings-appearance strong { font-size:9px; }
             .settings-appearance p, .dark-mode-control { font-size:8px; }
-            #tier-config-panel .rule-row { grid-template-columns:42px 48px minmax(34px,1fr) 48px 42px; gap:3px; }
-            #tier-config-panel .rule-row input, #tier-config-panel .rule-row select { padding:5px 10px 5px 2px; font-size:11px; }
+            #tier-config-panel .rule-row { grid-template-columns:42px 40px minmax(34px,1fr) 40px 42px; gap:3px; }
+            #tier-config-panel .rule-row input, #tier-config-panel .rule-row select { padding:5px 5px; font-size:11px; }
             #tier-config-panel .rule-row input[type="number"] { min-height:28px; }
-            .intake-card { flex:1 1 auto; min-height:0; overflow:auto; scrollbar-width:none; margin:0; padding:9px; border-radius:11px; }
-            .intake-card::-webkit-scrollbar, #intake-queue::-webkit-scrollbar { display:none; }
-            .intake-title { font-size:13px; margin-bottom:5px; }
-            .intake-help { font-size:12px; line-height:1.25; margin-bottom:6px; }
-            #manual-card-list { min-height:42px; height:70px; padding:7px; font-size:12px; }
-            .intake-actions { gap:4px; margin-top:5px; }
-            .intake-actions button { padding:7px 4px; font-size:9px; }
-            .intake-status { font-size:9px; margin-top:4px; }
-            .queue-card { grid-template-columns:30px minmax(0,1fr); gap:5px; padding:6px 0; }
-            .queue-thumb { width:30px; height:44px; }
-            .queue-name { font-size:10px; margin:0 0 4px; }
-            .queue-controls { gap:3px; }
-            .queue-controls button { font-size:7px; padding:5px 4px; }
-            .queue-controls input { width:30px; font-size:9px; padding:4px 2px; }
-            .actions-panel { grid-area:actions; min-height:0; overflow:auto; scrollbar-width:none; background:white; border-radius:13px; padding:10px; box-shadow:var(--shadow); gap:5px; }
-            .actions-heading { margin:0 0 2px; font-size:12px; }
-            .action-total { font-size:18px; padding:0; }
-            .actions-panel .btn-ios { margin:0; padding:10px 5px; font-size:11px; border-radius:9px; }
-            #cloud-explorer { margin:0; padding:6px; max-height:1000px; overflow:auto; scrollbar-width:none; }
-            .cloud-item { padding:6px; font-size:10px; }
-            .deck-panel { grid-area:deck; min-height:0; overflow:auto; scrollbar-width:none; padding:9px; }
-            .deck-panel-heading { margin-bottom:6px; padding-bottom:5px; }
-            .deck-panel #categories-main { grid-template-columns:minmax(0,1fr); gap:7px; }
-            .deck-panel .rows-container { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
-            .deck-panel .card { padding:8px; border-radius:11px; }
-            .deck-panel .category-title { font-size:25px; }
-            .deck-panel .category-footer { margin-top:5px; padding-top:4px; font-size:15px; }
-            .deck-panel .input-row { grid-template-columns:24px minmax(0,1fr) 30px; gap:3px; margin-bottom:0; }
-            .deck-panel .card-thumb { width:24px; height:35px; }
-            .deck-panel .input-row .i-name { font-size:13px; padding:5px 3px; border-radius:6px; }
-            .deck-panel .input-row .i-qty { width:30px; font-size:13px; padding:5px 1px; border-radius:6px; }
-            .deck-panel .card-properties { gap:3px; padding:2px 0 0; }
-            .deck-panel .property-toggle { font-size:10px; gap:2px; }
-            .deck-panel .property-toggle input { width:12px; height:12px; }
-            .deck-panel .search-target-select { font-size:12px; padding:5px; }
-            .deck-panel .add-btn { width:23px; height:23px; flex-basis:23px; }
+            .intake-card { padding:12px; border-radius:12px; }
+            .intake-title { font-size:17px; margin-bottom:6px; }
+            .intake-help { font-size:12px; line-height:1.35; }
+            #manual-card-list { height:110px; min-height:70px; padding:10px; font-size:13px; }
+            .intake-actions { gap:7px; margin-top:7px; }
+            .intake-actions button { padding:9px 8px; font-size:10px; }
+            #intake-queue { min-height:0; grid-template-columns:repeat(auto-fit,minmax(205px,1fr)); gap:3px 7px; }
+            .queue-card { grid-template-columns:32px minmax(0,1fr); gap:5px; padding:5px 0; }
+            .queue-thumb { width:32px; height:46px; }
+            .queue-name { font-size:10px; margin-bottom:3px; }
+            .queue-controls button { font-size:7px; padding:4px 5px; }
+            .queue-card { grid-template-columns:38px minmax(0,1fr); gap:7px; padding:7px 0; }
+            .queue-thumb { width:38px; height:55px; }
+            .queue-name { font-size:11px; margin:0 0 5px; }
+            .queue-controls { gap:4px; }
+            .queue-controls button { font-size:8px; padding:5px 6px; }
+            .queue-controls input { width:32px; font-size:10px; padding:5px 2px; }
+            .left-top-panel .actions-panel { flex:0 0 auto; }
+            .deck-panel { padding:10px; }
+            .deck-panel-heading strong { font-size:16px; }
+            .deck-visual-layout { grid-template-columns:minmax(150px,.72fr) minmax(0,2fr); gap:10px; }
+            .card-inspector { padding:8px; }
+            .inspector-image { width:min(100%,175px); }
+            .deck-categories-view { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+            .deck-category-block { padding:8px; }
+            .deck-category-heading { font-size:11px; }
+            .deck-card-entry { padding:5px 6px; gap:6px; }
+            .deck-card-entry img { width:23px; height:33px; }
+            .deck-card-name { font-size:10px; }
+            .deck-card-qty { font-size:10px; }
             .results-area { grid-area:results; display:block; min-height:0; height:100%; overflow:auto; scrollbar-width:none; margin:0; padding:10px; border-radius:13px; background:#E8E8ED; }
+            .results-area::-webkit-scrollbar { display:none; }
             #results:not(.has-analysis) .welcome-guide { display:block; }
             #results:not(.has-analysis) .results-tabs, #results:not(.has-analysis) .results-tab-panel { display:none; }
             #results.has-analysis .welcome-guide { display:none; }
             #results.has-analysis .results-tabs { display:grid; }
             .results-heading { font-size:12px; margin-bottom:7px; }
             .results-tabs { gap:4px; margin-bottom:7px; }
-            .results-tab { font-size:12px; padding:8px 3px; }
+            .results-tab { font-size:10px; padding:8px 3px; }
             .guide-intro { padding:9px; margin-bottom:7px; }
             .guide-intro h2 { font-size:14px; }
             .guide-intro p { font-size:9px; }
             .guide-steps { gap:5px; }
             .guide-steps li { grid-template-columns:21px minmax(0,1fr); gap:6px; padding:7px; }
             .guide-number { width:20px; height:20px; font-size:9px; }
-            .guide-steps strong { font-size:15px; }
-            .guide-steps p, .guide-note, .guide-reminder { font-size:10px; line-height:1.3; }
+            .guide-steps strong { font-size:12px; }
+            .guide-steps p, .guide-note, .guide-reminder { font-size:9px; line-height:1.3; }
             .guide-note, .guide-reminder { padding:7px; margin-top:6px; }
             .recommendations-section-title { font-size:10px; }
             #capture-container { padding:0; background:transparent; border-radius:0; }
             .tier-card { margin-bottom:7px; padding:9px; border-radius:11px; }
-            .tier-label { font-size:14px; margin-bottom:2px; }
+            .tier-label { font-size:11px; margin-bottom:2px; }
             .tier-value { font-size:22px; }
             .result-card { margin-bottom:7px; padding:9px; border-radius:11px; }
             .result-card .category-title { font-size:12px; }
             .hand-bar-container { height:36px; margin:7px 0; }
             .bar-segment { font-size:8px; padding:0 2px; }
             .cons-bar-wrapper { height:20px; margin-bottom:5px; }
-            .cons-bar-text { font-size:12px; }
+            .cons-bar-text { font-size:10px; }
             #cons-t1, #cons-t2 { font-size:9px; }
-            #cons-t1 > div, #cons-t2 > div { font-size:11px !important; }
-            .powerup-area { padding:10px; font-size:14px; line-height:1.4; }
+            #cons-t1 > div, #cons-t2 > div { font-size:10px !important; }
+            .powerup-area { padding:10px; font-size:11px; line-height:1.4; }
             #prob-table-container { padding:8px; }
             .prob-table-heading h3 { font-size:12px; }
             .prob-table-heading label { font-size:9px; }
-            #prob-table { font-size:14px; }
+            #prob-table { font-size:10px; }
             #prob-table th, #prob-table td { padding:5px 2px; }
             .total-section { margin:0; }
         }
-        @media (orientation:landscape) and (min-width:560px) and (max-height:430px) {
-            header { flex-basis:27px; }
+        @media (orientation:landscape) and (min-width:560px) and (max-height:520px) {
+            header { flex-basis:26px; }
             header h1 { font-size:14px; }
             header p { font-size:8px; }
             .workspace-grid { gap:5px; }
+            .primary-workspace { gap:5px; }
+            .deck-panel, .results-area { padding:7px; }
+            .deck-visual-layout { grid-template-columns:125px minmax(0,2fr); gap:7px; }
+            .deck-category-block { padding:6px; }
+            .deck-card-entry { padding:3px 5px; }
+            .deck-card-entry img { width:19px; height:28px; }
+            .deck-card-name, .deck-card-qty { font-size:9px; }
+            .inspector-image { width:min(100%,135px); }
             .intake-card { padding:7px; }
-            .deck-panel { padding:7px; }
+            #manual-card-list { height:65px; min-height:48px; }
             .results-area { padding:7px; }
-            .result-card { padding:7px; }
-            .tier-card { padding:7px; }
+            .result-card, .tier-card { padding:7px; }
             .hand-bar-container { height:29px; }
             .cons-bar-wrapper { height:17px; }
-            .deck-panel .card { padding:6px; }
         }
-    </style>
+    
+        /* Rediseño final: grid físico 10x6, inspector, simulador y panel de ingreso adaptable. */
+        .deck-visual-layout { grid-template-columns:minmax(118px, .28fr) minmax(0, 1fr); gap:8px; }
+        .deck-center-column { min-width:0; min-height:0; display:flex; flex-direction:column; gap:6px; }
+        .deck-categories-view { flex:1 1 auto; min-height:0; overflow:hidden; display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); grid-template-rows:repeat(6,minmax(0,1fr)); gap:3px; align-content:stretch; }
+        .deck-card-slot { min-width:0; min-height:0; position:relative; padding:1px; border:0; border-radius:4px; background:transparent; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+        .deck-card-slot img { display:block; width:100%; height:100%; object-fit:contain; border-radius:3px; }
+        .deck-card-slot.filled { filter:drop-shadow(0 0 3px color-mix(in srgb, var(--category-accent) 85%, transparent)); }
+        .deck-card-slot.selected { outline:2px solid var(--ios-blue); outline-offset:1px; z-index:2; }
+        .deck-card-slot.empty { border:1px dashed rgba(142,142,147,.28); background:rgba(142,142,147,.035); cursor:default; }
+        .deck-legend { flex:0 0 auto; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:7px 12px; padding:3px 0 0; color:var(--ios-secondary); font-size:9px; font-weight:800; }
+        .deck-legend span { display:inline-flex; align-items:center; gap:4px; }
+        .deck-legend i { display:inline-block; width:8px; height:8px; border-radius:50%; }
+        .legend-starter { background:#34C759; } .legend-extender { background:#168BFF; } .legend-handtrap,.legend-boardbreaker { background:#9370DB; } .legend-brick { background:#FF3B30; }
+        .card-inspector { overflow-y:auto; justify-content:flex-start; }
+        .inspector-image { width:min(100%,150px); max-height:42%; object-fit:contain; flex:0 1 auto; }
+        .inspector-category-select,.inspector-properties select { width:100%; min-width:0; font-size:10px; padding:6px; border:1px solid var(--ios-gray); border-radius:7px; background:var(--ios-card); color:var(--ios-text); }
+        .inspector-field-label { width:100%; font-size:9px; font-weight:900; color:var(--ios-secondary); }
+        .inspector-properties { gap:5px; }
+        .inspector-properties .property-toggle { display:flex; align-items:center; gap:6px; }
+        .inspector-delete-copy { width:100%; flex:0 0 auto; border:0; border-radius:8px; padding:7px 5px; background:#FFE5E5; color:#B42318; font-size:9px; font-weight:900; cursor:pointer; }
+        .hand-simulator { flex:0 0 94px; min-height:0; display:flex; flex-direction:column; gap:3px; padding:4px 6px; border-radius:9px; background:var(--ios-card); box-shadow:var(--shadow); }
+        .hand-simulator-heading { display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:9px; font-weight:900; }
+        .hand-simulator-heading button { border:0; border-radius:6px; padding:4px 8px; background:var(--ios-blue); color:white; font-size:8px; font-weight:900; cursor:pointer; }
+        .hand-simulator-cards { min-height:0; flex:1 1 auto; display:flex; align-items:center; justify-content:space-between; gap:7px; }
+        .simulator-main-hand { min-width:0; flex:1 1 auto; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:center; justify-items:center; gap:4px; height:100%; }
+        .simulator-card { min-width:0; height:100%; display:flex; align-items:center; justify-content:center; }
+        .simulator-card img { max-width:100%; height:100%; aspect-ratio:168/240; object-fit:contain; border-radius:3px; cursor:zoom-in; }
+        .simulator-future-draw { flex:0 0 13%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border-left:1px solid var(--ios-gray); padding-left:6px; }
+        .simulator-future-draw>span:first-child { font-size:7px; font-weight:900; color:var(--ios-secondary); text-align:center; }
+        .simulator-empty { color:var(--ios-secondary); font-size:14px; }
+        .intake-card { display:flex; flex-direction:column; gap:5px; min-height:0; overflow:hidden; }
+        #manual-card-list { flex:0 0 220px; min-height:180px; resize:vertical; }
+        #intake-queue { min-height:0; flex:1 1 auto; overflow:auto; align-content:start; padding-right:3px; }
+        .queue-card { min-width:0; }
+        /* Ajuste exclusivo del simulador: más área para las cartas y controles separados. */
+        .hand-simulator {
+            box-sizing:border-box;
+            flex:0 0 clamp(118px, 16vh, 158px);
+            min-height:0;
+            overflow:hidden;
+            padding:6px 9px 7px;
+            gap:5px;
+        }
+        .hand-simulator-heading {
+            flex:0 0 25px;
+            min-height:25px;
+            position:relative;
+            z-index:1;
+            justify-content:space-between;
+            padding:0 2px;
+            font-size:10px;
+        }
+        .hand-simulator-heading button {
+            position:static;
+            flex:0 0 auto;
+            min-height:24px;
+            padding:5px 11px;
+            font-size:9px;
+            line-height:1;
+            white-space:nowrap;
+        }
+        .hand-simulator-cards {
+            flex:1 1 auto;
+            min-height:0;
+            width:100%;
+            overflow:hidden;
+            align-items:stretch;
+            gap:10px;
+        }
+        .simulator-main-hand {
+            flex:1 1 0;
+            min-width:0;
+            min-height:0;
+            height:100%;
+            gap:clamp(5px, 1vw, 14px);
+            padding:0 5px;
+        }
+        .simulator-card {
+            min-width:0;
+            min-height:0;
+            width:100%;
+            height:100%;
+            overflow:hidden;
+        }
+        .simulator-card img {
+            display:block;
+            width:auto;
+            max-width:100%;
+            height:100%;
+            max-height:100%;
+            aspect-ratio:168/240;
+            object-fit:contain;
+        }
+        .simulator-future-draw {
+            box-sizing:border-box;
+            flex:0 0 clamp(76px, 11%, 112px);
+            min-width:0;
+            height:100%;
+            min-height:0;
+            padding:0 5px 0 10px;
+            gap:4px;
+            overflow:hidden;
+        }
+        .simulator-future-draw>span:first-child {
+            flex:0 0 auto;
+            font-size:8px;
+            line-height:1.15;
+            white-space:nowrap;
+        }
+        @media (orientation:landscape) and (min-width:1000px) {
+            .hand-simulator { flex-basis:clamp(125px, 17vh, 170px); }
+            .simulator-future-draw { flex-basis:clamp(82px, 10%, 120px); }
+        }
+        @media (orientation:landscape) and (max-height:650px) {
+            .hand-simulator { flex-basis:clamp(105px, 19vh, 125px); }
+            .hand-simulator-heading { flex-basis:21px; min-height:21px; }
+            .hand-simulator-heading button { min-height:20px; padding:3px 8px; }
+        }
+        @media (max-width:700px) and (orientation:portrait) {
+            .hand-simulator { flex-basis:clamp(112px, 17vh, 145px); }
+            .simulator-future-draw { flex-basis:clamp(62px, 17%, 82px); }
+            .simulator-future-draw>span:first-child { font-size:7px; }
+        }
+        body.dark-mode .hand-simulator { background:var(--ios-card); }
+        body.dark-mode .inspector-delete-copy { background:#512B32; color:#FFB4B4; }
+        @media (orientation:landscape) and (min-width:560px) {
+            .deck-visual-layout { grid-template-columns:minmax(118px,.27fr) minmax(0,1fr); }
+            .deck-categories-view { grid-template-columns:repeat(10,minmax(0,1fr)); grid-template-rows:repeat(6,minmax(0,1fr)); }
+            .deck-card-slot { border-radius:3px; }
+            .inspector-image { width:min(100%,145px); max-height:39%; }
+            .hand-simulator { flex-basis:90px; }
+            .deck-legend { font-size:8px; gap:5px 10px; }
+            .intake-card { flex:1 1 auto; }
+            #manual-card-list { flex-basis:220px; min-height:180px; }
+            #intake-queue { min-height:0; flex:1 1 auto; overflow:auto; }
+        }
+        @media (orientation:landscape) and (min-width:560px) and (max-height:650px) {
+            .deck-visual-layout { grid-template-columns:minmax(105px,.23fr) minmax(0,1fr); gap:5px; }
+            .card-inspector { padding:5px; gap:4px; }
+            .inspector-image { width:min(100%,112px); max-height:34%; }
+            .inspector-name { font-size:10px; }
+            .inspector-count,.inspector-field-label { font-size:8px; }
+            .inspector-properties { gap:3px; }
+            .inspector-properties .property-toggle { font-size:8px; }
+            .inspector-category-select,.inspector-properties select { padding:4px; font-size:8px; }
+            .inspector-delete-copy { padding:5px 3px; font-size:8px; }
+            .hand-simulator { flex-basis:76px; }
+            .deck-panel-heading { padding-bottom:4px; }
+            .decklist-toolbar { margin-bottom:4px; }
+            #manual-card-list { flex-basis:150px; min-height:120px; }
+        }
+        @media (max-width:700px) and (orientation:portrait) {
+            .deck-visual-layout { grid-template-columns:100px minmax(0,1fr); }
+            .deck-categories-view { grid-template-columns:repeat(10,minmax(0,1fr)); grid-template-rows:repeat(6,minmax(0,1fr)); overflow:hidden; }
+            .hand-simulator { flex-basis:105px; }
+            .simulator-future-draw { flex-basis:18%; }
+            .deck-legend { font-size:8px; }
+            #manual-card-list { flex-basis:140px; min-height:100px; }
+            #intake-queue { max-height:42vh; }
+        }
+
+        /* Ajuste solicitado: simulador de mano, leyenda y acciones superiores. */
+        .deck-management-actions #mainBtn {
+            display:inline-flex; align-items:center; justify-content:center;
+            width:auto; margin:0; padding:8px 12px; border:0; border-radius:9px;
+            font-size:11px; line-height:1.1; font-weight:900; white-space:nowrap;
+            background:var(--ios-blue); color:#fff; cursor:pointer;
+        }
+        .deck-management-actions #mainBtn:disabled { opacity:.38; cursor:not-allowed; }
+        .deck-panel .decklist-toolbar { align-items:center; }
+        .deck-panel .decklist-toolbar .deck-legend {
+            margin:0; padding:0; flex:0 1 auto; justify-content:flex-end;
+            gap:5px 10px; font-size:8px;
+        }
+        .hand-simulator {
+            box-sizing:border-box; flex:0 0 clamp(132px, 19vh, 174px);
+            min-height:0; overflow:hidden; padding:6px 9px; gap:3px;
+        }
+        .hand-simulator-heading {
+            flex:0 0 17px; min-height:17px; padding:0 2px;
+            font-size:9px; line-height:1;
+        }
+        .hand-simulator-cards {
+            flex:1 1 auto; min-height:0; height:auto; width:100%;
+            display:flex; align-items:stretch; justify-content:stretch;
+            gap:5px; overflow:hidden;
+        }
+        .simulator-main-hand {
+            flex:1 1 0; min-width:0; min-height:0; height:100%;
+            display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
+            align-items:stretch; justify-items:stretch; gap:2px; padding:0 2px;
+        }
+        .simulator-card {
+            flex:1 1 auto; min-width:0; min-height:0; width:100%; height:100%;
+            display:flex; align-items:center; justify-content:center; overflow:hidden;
+        }
+        .simulator-card img {
+            display:block; width:auto; height:100%; max-width:100%; max-height:100%;
+            aspect-ratio:168/240; object-fit:contain; border-radius:3px;
+        }
+        .simulator-future-draw {
+            box-sizing:border-box; flex:0 0 clamp(92px, 13%, 128px);
+            min-width:0; min-height:0; height:100%; padding:0 4px 0 8px;
+            display:flex; flex-direction:column; align-items:center; justify-content:center;
+            gap:3px; border-left:1px solid var(--ios-gray); overflow:hidden;
+        }
+        .simulator-future-draw>span:first-child {
+            flex:0 0 auto; font-size:8px; line-height:1.1; white-space:nowrap;
+        }
+        .simulator-future-draw .simulator-card {
+            flex:1 1 auto; width:100%; min-height:0; max-height:calc(100% - 49px);
+        }
+        .simulator-future-draw .simulator-card img { height:100%; max-height:100%; width:auto; }
+        .simulator-new-hand {
+            flex:0 0 auto; align-self:center; margin-top:1px;
+            border:0; border-radius:6px; padding:5px 11px;
+            min-height:24px; background:var(--ios-blue); color:white;
+            font-size:9px; line-height:1; font-weight:900; white-space:nowrap; cursor:pointer;
+        }
+        @media (orientation:landscape) and (max-height:650px) {
+            .hand-simulator { flex-basis:clamp(112px, 21vh, 142px); }
+            .hand-simulator-heading { flex-basis:15px; min-height:15px; }
+            .simulator-future-draw { flex-basis:clamp(84px, 13%, 112px); }
+        }
+        @media (max-width:700px) and (orientation:portrait) {
+            .hand-simulator { flex-basis:clamp(120px, 19vh, 150px); }
+            .simulator-future-draw { flex-basis:clamp(78px, 20%, 96px); }
+            .deck-panel .decklist-toolbar .deck-legend { gap:3px 6px; font-size:7px; }
+            .deck-management-actions #mainBtn { padding:7px 9px; font-size:9px; }
+        }
+</style>
 </head>
 <body>
 
@@ -554,69 +851,73 @@
     </header>
 
     <div class="workspace-grid">
-        <section class="left-top-panel">
+      <div class="primary-workspace mode-intake" id="primary-workspace">
+        <div class="workspace-topbar">
+          <div class="workspace-mode-actions">
+            <button type="button" id="show-intake-btn" class="mode-button active" onclick="setWorkspaceMode('intake')">INGRESO</button>
+            <button type="button" id="show-deck-btn" class="mode-button" onclick="setWorkspaceMode('deck')">DECKLIST</button>
+          </div>
+          <div class="deck-management-actions">
+            <span class="deck-total-inline">TOTAL <b id="deck-total-top">0</b>/60</span>
+            <button id="syncBtn" class="btn-purple" onclick="handleSyncClick()">GUARDAR</button>
+            <button id="deleteBtn" class="btn-clear" onclick="handleDeleteClick()">CLEAR DECK</button>
+            <button id="mainBtn" class="btn-ios btn-blue" onclick="handleAnalyzeClick()">ANALIZAR DECK</button>
+          </div>
+        </div>
+        <!-- Modelo de datos oculto: las funciones existentes de guardado, edición y análisis leen estas filas. -->
+        <div id="categories-main" class="deck-data-model" aria-hidden="true"></div>
+        <section class="left-top-panel" id="intake-view">
             <div class="deck-header-info">
                 <input type="text" id="deck-name" placeholder="Nombre del Deck" oninput="saveAll()">
                 <input type="text" id="deck-format" placeholder="Formato" oninput="saveAll()">
                 <button id="configBtn" class="btn-gear" onclick="handleConfigClick()">⚙️</button>
             </div>
-
             <div id="tier-config-panel">
                 <div class="settings-appearance">
-                    <div>
-                        <strong>APARIENCIA</strong>
-                        <p>Personaliza el tema visual del programa.</p>
-                    </div>
-                    <label class="dark-mode-control" for="dark-mode-toggle">
-                        <input type="checkbox" id="dark-mode-toggle" onchange="setDarkMode(this.checked)">
-                        <span>Dark Mode</span>
-                    </label>
+                    <div><strong>APARIENCIA</strong><p>Personaliza el tema visual del programa.</p></div>
+                    <label class="dark-mode-control" for="dark-mode-toggle"><input type="checkbox" id="dark-mode-toggle" onchange="setDarkMode(this.checked)"><span>Dark Mode</span></label>
                 </div>
                 <div id="rules-container"></div>
-                <div style="display:flex; gap: 10px;">
+                <div style="display:flex; gap:10px;">
                     <button class="btn-ios btn-blue" onclick="addTierDefinition()" style="flex:1; font-size:13px; padding:10px; background:var(--ios-gray); color:var(--ios-text)">+ TIER</button>
                     <button id="defaultBtn" class="btn-ios btn-green" onclick="handleDefaultClick()" style="flex:1; font-size:13px; padding:10px; background:var(--ios-green); color:white">TIER DEFAULT</button>
                 </div>
             </div>
-
             <section class="intake-card">
                 <div class="intake-title">INGRESO DE CARTAS</div>
                 <p class="intake-help">Escribe nombres (uno por línea) o importa un archivo .YDK. Después clasifica cada carta con uno de los cinco botones. En el texto manual puedes indicar cantidades como <b>Ash Blossom x3</b>.</p>
-                <textarea id="manual-card-list" placeholder="Ejemplo:
-Ash Blossom & Joyous Spring x3
-Effect Veiler x2
-Called by the Grave"></textarea>
+                <textarea id="manual-card-list" placeholder="Ejemplo:\nAsh Blossom & Joyous Spring x3\nEffect Veiler x2\nCalled by the Grave"></textarea>
                 <div class="intake-actions">
                     <button class="intake-primary" onclick="addManualCards()">AGREGAR TEXTO</button>
                     <button class="intake-secondary" onclick="document.getElementById('ydk-file').click()">IMPORTAR .YDK</button>
+                    <button class="intake-secondary" onclick="toggleCloudList()">ABRIR DECK</button>
                 </div>
                 <input id="ydk-file" type="file" accept=".ydk,text/plain" onchange="importYDK(event)">
                 <div id="intake-status" class="intake-status"></div>
                 <div id="intake-queue"></div>
+                <div id="cloud-explorer" class="cloud-list"><div style="font-weight:bold; margin-bottom:10px; color:var(--ios-secondary); text-align:left; padding-left:10px;">TUS DECKBOX</div><div id="cloud-items-container"></div></div>
             </section>
         </section>
-
-        <section class="actions-panel">
+        <section class="deck-panel" id="deck-view">
+            <div class="deck-panel-heading"><strong>DECKLIST</strong><span class="deck-panel-hint">Haz clic en una carta para inspeccionarla</span></div>
+            <div class="decklist-toolbar"><span class="deck-total-inline">CARTAS EN EL DECK: <b id="deck-total-display">0</b></span><div class="deck-legend"><span><i class="legend-starter"></i>Starter</span><span><i class="legend-extender"></i>Extender</span><span><i class="legend-handtrap"></i>Hand Trap</span><span><i class="legend-boardbreaker"></i>Board Breaker</span><span><i class="legend-brick"></i>Brick</span></div></div>
+            <div class="deck-visual-layout">
+                <aside class="card-inspector" id="card-inspector"><div class="inspector-placeholder">Selecciona o pasa el cursor sobre una carta para ver su imagen y propiedades.</div></aside>
+                <div class="deck-center-column">
+                    <div class="deck-categories-view" id="deck-categories-view" aria-label="Decklist de hasta 60 cartas"></div>
+                    <section class="hand-simulator" aria-label="Simulador de mano inicial">
+                        <div class="hand-simulator-heading"><strong>SIMULADOR DE MANO</strong></div>
+                        <div class="hand-simulator-cards" id="hand-simulator-cards"></div>
+                    </section>
+                </div>
+            </div>
+        </section>
+        <section class="actions-panel" style="display:none" aria-hidden="true">
             <div class="actions-heading">GESTIÓN DEL DECK</div>
             <div class="total-badge action-total">Total: <b id="deck-total">0</b> / 60 cartas</div>
-            <button id="syncBtn" class="btn-ios btn-purple" onclick="handleSyncClick()">GUARDAR DECK</button>
             <button id="viewCloudBtn" class="btn-ios btn-purple" onclick="toggleCloudList()">ABRIR DECK</button>
-            <div id="cloud-explorer" class="cloud-list">
-                <div style="font-weight: bold; margin-bottom: 10px; color: var(--ios-secondary); text-align: left; padding-left: 10px;">TUS DECKBOX</div>
-                <div id="cloud-items-container"></div>
-            </div>
-            <button id="mainBtn" class="btn-ios btn-blue" onclick="handleAnalyzeClick()">ANALIZAR DECK</button>
-            <button id="deleteBtn" class="btn-ios btn-blue" onclick="handleDeleteClick()">CLEAR DECK</button>
         </section>
-
-        <section class="deck-panel">
-            <div class="deck-panel-heading">
-                <strong>DECKLIST</strong>
-                <span class="deck-panel-hint">Propiedades Decklist</span>
-            </div>
-            <div id="categories-main"></div>
-        </section>
-
+      </div>
         <div id="results" class="results-area">
             <div class="results-heading">ANÁLISIS DEL DECK</div>
 
@@ -706,6 +1007,7 @@ Called by the Grave"></textarea>
                 </div>
             </section>
         </div>
+    </div>
     </div>
 
     <div id="card-image-modal" class="card-image-modal" onclick="closeCardImage(event)">
@@ -816,6 +1118,10 @@ Called by the Grave"></textarea>
     let customTierRules = [];
     let intakeQueue = [];
     let intakeSequence = 0;
+    let workspaceMode = 'intake';
+    let deckCardGroups = [];
+    let selectedDeckGroupKey = null;
+    let handSimulatorCards = null;
 
     window.onload = () => {
         const mainContainer = document.getElementById('categories-main');
@@ -832,19 +1138,22 @@ Called by the Grave"></textarea>
         categories.forEach(cat => {
             const catId = `cat-${cat.replace(/\s/g, '')}`;
             const cardDiv = document.createElement('div');
-            cardDiv.className = 'card';
+            cardDiv.className = 'card deck-data-model';
             cardDiv.id = catId;
             const singleCat = cat.endsWith('s') ? cat.slice(0, -1) : cat;
-            cardDiv.innerHTML = `<div class="category-header"><span class="category-title">${cat}</span><button class="add-btn" onclick="addRow('${catId}', '', '', true, 'Nombre ${singleCat}')">+</button></div><div class="rows-container"></div><div class="category-footer">Total ${cat}: <span id="total-val-${catId}">0</span></div>`;
+            cardDiv.innerHTML = `<div class="category-header"><span class="category-title">${cat}</span><button class="add-btn" onclick="addRow('${catId}', '', '', false, 'Nombre ${singleCat}')">+</button></div><div class="rows-container"></div><div class="category-footer">Total ${cat}: <span id="total-val-${catId}">0</span></div>`;
             mainContainer.appendChild(cardDiv);
             if (savedData[cat] && savedData[cat].length > 0) { savedData[cat].forEach(card => addRow(catId, card.name, card.qty, card.hopt, `Nombre ${singleCat}`, card.image || '', card.cardId || '', card.normalSummon || false, card.searcher || false, card.searchTarget || '', card.imageLarge || '')); }
-            else { addRow(catId, '', '', true, `Nombre ${singleCat}`); }
+            else { addRow(catId, '', '', false, `Nombre ${singleCat}`); }
         });
 
         refreshSearcherTargetOptions();
         renderTierRules();
         saveAll();
         updateTotal();
+        renderDecklistView();
+        const hasDeck = categories.some(cat => (savedData[cat] || []).some(card => (Number(card.qty) || 0) > 0 && String(card.name || '').trim()));
+        setWorkspaceMode(hasDeck ? 'deck' : 'intake');
     };
 
     function handleDefaultClick() {
@@ -986,13 +1295,13 @@ Called by the Grave"></textarea>
         const entries = getDeckRows().map(({ row, cat }) => ({
             name: row.querySelector('.i-name')?.value.trim() || '',
             cat
-        })).filter(item => item.name);
+        })).filter(item => item.name && item.cat === 'Starters');
         const unique = new Map();
         entries.forEach(item => {
             const key = normalizeCardName(item.name);
             if (key && !unique.has(key)) unique.set(key, item);
         });
-        document.querySelectorAll('.search-target-select').forEach(select => {
+        document.querySelectorAll('.input-row .search-target-select').forEach(select => {
             const selected = select.value || select.dataset.savedTarget || '';
             select.innerHTML = '<option value="">Selecciona objetivo...</option>';
             unique.forEach((item, key) => {
@@ -1007,7 +1316,7 @@ Called by the Grave"></textarea>
         });
     }
 
-    function addRow(catId, name = '', qty = '', hopt = true, placeholder = 'Nombre', image = '', cardId = '', normalSummon = false, searcher = false, searchTarget = '', imageLarge = '') {
+    function addRow(catId, name = '', qty = '', hopt = false, placeholder = 'Nombre', image = '', cardId = '', normalSummon = false, searcher = false, searchTarget = '', imageLarge = '') {
         const target = document.querySelector(`#${catId} .rows-container`);
         const row = document.createElement('div');
         row.className = 'input-row';
@@ -1025,10 +1334,10 @@ Called by the Grave"></textarea>
         };
         const nameInput = document.createElement('input');
         nameInput.type = 'text'; nameInput.placeholder = placeholder; nameInput.className = 'i-name'; nameInput.value = name;
-        nameInput.oninput = () => { thumb.alt = nameInput.value || 'Carta'; refreshSearcherTargetOptions(); saveAll(); };
+        nameInput.oninput = () => { thumb.alt = nameInput.value || 'Carta'; refreshSearcherTargetOptions(); saveAll(); renderDecklistView(); };
         const qtyInput = document.createElement('input');
         qtyInput.type = 'text'; qtyInput.inputMode = 'numeric'; qtyInput.pattern = '[0-3]*'; qtyInput.placeholder = '0'; qtyInput.className = 'i-qty'; qtyInput.maxLength = 1; qtyInput.value = qty;
-        qtyInput.oninput = () => { qtyInput.value = qtyInput.value.replace(/[^0-9]/g, '').slice(0, 1); if (Number(qtyInput.value) > 3) qtyInput.value = '3'; saveAll(); };
+        qtyInput.oninput = () => { qtyInput.value = qtyInput.value.replace(/[^0-9]/g, '').slice(0, 1); if (Number(qtyInput.value) > 3) qtyInput.value = '3'; saveAll(); renderDecklistView(); };
         qtyInput.onblur = () => { if (qtyInput.value === '') qtyInput.value = '0'; saveAll(); };
         row.appendChild(thumb); row.appendChild(nameInput); row.appendChild(qtyInput);
 
@@ -1053,16 +1362,16 @@ Called by the Grave"></textarea>
             targetSelect.innerHTML = '<option value="">Selecciona objetivo...</option>';
             targetSelect.disabled = !searcher;
             targetSelect.title = 'Carta específica que busca este Searcher';
-            targetSelect.onchange = () => { targetSelect.dataset.savedTarget = targetSelect.value; saveAll(); };
+            targetSelect.onchange = () => { targetSelect.dataset.savedTarget = targetSelect.value; saveAll(); renderDecklistView(); };
             searchToggle.checkbox.onchange = () => {
                 targetSelect.disabled = !searchToggle.checkbox.checked;
                 if (searchToggle.checkbox.checked && !targetSelect.value) {
                     refreshSearcherTargetOptions();
                 }
-                saveAll();
+                saveAll(); renderDecklistView();
             };
-            hoptToggle.checkbox.onchange = saveAll;
-            nsToggle.checkbox.onchange = saveAll;
+            hoptToggle.checkbox.onchange = () => { saveAll(); renderDecklistView(); };
+            nsToggle.checkbox.onchange = () => { saveAll(); renderDecklistView(); };
             properties.appendChild(hoptToggle.label);
             properties.appendChild(nsToggle.label);
             properties.appendChild(searchToggle.label);
@@ -1073,6 +1382,7 @@ Called by the Grave"></textarea>
         refreshSearcherTargetOptions();
         if (!image && name) resolveRowImage(row);
         updateTotal();
+        renderDecklistView();
     }
 
     function saveAll() {
@@ -1144,6 +1454,7 @@ Called by the Grave"></textarea>
             const img = row.querySelector('.card-thumb');
             if (img && card.image) { img.src = card.image; img.onclick = () => openBestCardImage({ id: row.dataset.cardId, image: row.dataset.image, imageLarge: row.dataset.imageLarge, row }); }
             saveAll();
+            renderDecklistView();
         } catch (error) {
             // La clasificación manual no depende de que la API encuentre la imagen.
         } finally { delete row.dataset.imageLoading; }
@@ -1202,6 +1513,7 @@ Called by the Grave"></textarea>
     }
 
     function addManualCards() {
+        setWorkspaceMode('intake');
         const text = document.getElementById('manual-card-list').value;
         const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
         if (!lines.length) { setIntakeStatus('Escribe al menos un nombre de carta.'); return; }
@@ -1218,6 +1530,7 @@ Called by the Grave"></textarea>
     }
 
     async function importYDK(event) {
+        setWorkspaceMode('intake');
         const file = event.target.files?.[0];
         if (!file) return;
         setIntakeStatus('Leyendo archivo YDK...');
@@ -1290,11 +1603,13 @@ Called by the Grave"></textarea>
         // Reutiliza una fila vacía inicial si existe; así no deja filas vacías extra.
         const emptyRow = Array.from(target.querySelectorAll('.input-row')).find(row => !row.querySelector('.i-name').value.trim() && !(Number(row.querySelector('.i-qty').value) > 0));
         if (emptyRow) emptyRow.remove();
-        addRow(catId, card.name, card.qty, true, 'Nombre', card.image || '', card.id || '', false, false, '', card.imageLarge || '');
+        addRow(catId, card.name, card.qty, false, 'Nombre', card.image || '', card.id || '', false, false, '', card.imageLarge || '');
         intakeQueue.splice(index, 1);
         renderIntakeQueue();
         saveAll();
         setIntakeStatus(`${card.name} agregada a ${category}.`);
+        renderDecklistView();
+        if (intakeQueue.length === 0) setWorkspaceMode('deck');
     }
 
     window.addEventListener('keydown', event => {
@@ -1323,6 +1638,278 @@ Called by the Grave"></textarea>
         const badge = document.getElementById('deck-total');
         badge.innerText = t;
         badge.style.color = (t < 40 || t > 60) ? 'var(--ios-red)' : 'var(--ios-green)';
+        ['deck-total-top','deck-total-display'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = t; });
+        const sync = document.getElementById('syncBtn');
+        const clear = document.getElementById('deleteBtn');
+        const analyze = document.getElementById('mainBtn');
+        if (sync) sync.style.display = t > 0 ? '' : 'none';
+        if (clear) clear.style.display = t > 0 ? '' : 'none';
+        if (analyze) analyze.style.display = (t >= 40 && t <= 60) ? '' : 'none';
+    }
+
+
+    function setWorkspaceMode(mode) {
+        workspaceMode = mode === 'intake' ? 'intake' : 'deck';
+        const root = document.getElementById('primary-workspace');
+        if (!root) return;
+        root.classList.toggle('mode-intake', workspaceMode === 'intake');
+        root.classList.toggle('mode-deck', workspaceMode === 'deck');
+        document.getElementById('show-intake-btn')?.classList.toggle('active', workspaceMode === 'intake');
+        document.getElementById('show-deck-btn')?.classList.toggle('active', workspaceMode === 'deck');
+        if (workspaceMode === 'deck') renderDecklistView();
+    }
+
+    function getDeckCardGroups() {
+        const groups = new Map();
+        categories.forEach(cat => {
+            const catId = `cat-${cat.replace(/\s/g, '')}`;
+            document.querySelectorAll(`#${catId} .input-row`).forEach(row => {
+                const name = row.querySelector('.i-name')?.value.trim() || '';
+                const qty = Number(row.querySelector('.i-qty')?.value) || 0;
+                if (!name || qty <= 0) return;
+                const hopt = !!row.querySelector('.hopt-checkbox')?.checked;
+                const ns = !!row.querySelector('.normal-summon-checkbox')?.checked;
+                const searcher = !!row.querySelector('.searcher-checkbox')?.checked;
+                const target = row.querySelector('.search-target-select')?.value || '';
+                const signature = `${hopt}|${ns}|${searcher}|${target}`;
+                const key = `${cat}|${normalizeCardName(name)}|${signature}`;
+                if (!groups.has(key)) groups.set(key, { key, cat, name, qty:0, rows:[], image:row.dataset.image || '', imageLarge:row.dataset.imageLarge || '', cardId:row.dataset.cardId || '', hopt, ns, searcher, target });
+                const group = groups.get(key);
+                group.qty += qty; group.rows.push(row);
+                if (!group.image && row.dataset.image) group.image = row.dataset.image;
+                if (!group.imageLarge && row.dataset.imageLarge) group.imageLarge = row.dataset.imageLarge;
+                if (!group.cardId && row.dataset.cardId) group.cardId = row.dataset.cardId;
+            });
+        });
+        return Array.from(groups.values());
+    }
+
+    function renderDecklistView() {
+        const container = document.getElementById('deck-categories-view');
+        if (!container) return;
+        deckCardGroups = getDeckCardGroups();
+        container.innerHTML = '';
+        const styleMap = {
+            'Starters':'#34C759', 'Extenders':'#168BFF', 'Hand Traps':'#9370DB',
+            'Board Breakers':'#9370DB', 'Bricks':'#FF3B30'
+        };
+        const physicalCards = [];
+        categories.forEach(cat => {
+            deckCardGroups.filter(group => group.cat === cat).forEach(group => {
+                for (let copy = 0; copy < group.qty; copy++) physicalCards.push({ group, copy });
+            });
+        });
+        for (let slot = 0; slot < 60; slot++) {
+            const physical = physicalCards[slot];
+            const cell = document.createElement('button');
+            cell.type = 'button';
+            cell.className = 'deck-card-slot';
+            cell.setAttribute('aria-label', physical ? `${physical.group.name}, copia ${physical.copy + 1}` : `Espacio vacío ${slot + 1}`);
+            if (physical) {
+                const group = physical.group;
+                cell.classList.add('filled');
+                cell.style.setProperty('--category-accent', styleMap[group.cat]);
+                cell.dataset.groupKey = group.key;
+                if (group.key === selectedDeckGroupKey) cell.classList.add('selected');
+                const img = document.createElement('img');
+                img.src = group.image || CARD_BACK_IMAGE;
+                img.alt = group.name;
+                img.loading = 'lazy';
+                img.onerror = () => { img.onerror = null; img.src = CARD_BACK_IMAGE; };
+                cell.appendChild(img);
+                cell.addEventListener('mouseenter', () => selectDeckCard(group.key));
+                cell.addEventListener('focus', () => selectDeckCard(group.key));
+                cell.addEventListener('click', () => selectDeckCard(group.key));
+            } else {
+                cell.classList.add('empty');
+                cell.disabled = true;
+            }
+            container.appendChild(cell);
+        }
+        const selected = deckCardGroups.find(group => group.key === selectedDeckGroupKey);
+        if (selected) renderCardInspector(selected);
+        else if (deckCardGroups.length) {
+            selectedDeckGroupKey = deckCardGroups[0].key;
+            renderCardInspector(deckCardGroups[0]);
+            Array.from(container.querySelectorAll('.deck-card-slot')).find(cell => cell.dataset.groupKey === selectedDeckGroupKey)?.classList.add('selected');
+        } else {
+            selectedDeckGroupKey = null;
+            document.getElementById('card-inspector').innerHTML = '<div class="inspector-placeholder">Aún no hay cartas clasificadas. Cambia a INGRESO para agregar tu deck.</div>';
+        }
+        renderHandSimulator();
+    }
+
+    function selectDeckCard(key) {
+        selectedDeckGroupKey = key;
+        const group = deckCardGroups.find(item => item.key === key);
+        if (group) renderCardInspector(group);
+        document.querySelectorAll('.deck-card-slot').forEach(entry => entry.classList.toggle('selected', entry.dataset.groupKey === key));
+    }
+
+    function getRowsForCardName(name) {
+        const normalized = normalizeCardName(name);
+        return getDeckRows().filter(({row}) => normalizeCardName(row.querySelector('.i-name')?.value || '') === normalized);
+    }
+
+    function renderCardInspector(group) {
+        const panel = document.getElementById('card-inspector');
+        if (!panel || !group) return;
+        panel.innerHTML = '';
+        const image = document.createElement('img');
+        image.className = 'inspector-image'; image.alt = group.name;
+        image.src = group.imageLarge || group.image || CARD_BACK_IMAGE;
+        image.onerror = () => { image.onerror = null; image.src = group.image || CARD_BACK_IMAGE; };
+        image.style.cursor = 'zoom-in';
+        image.onclick = () => openBestCardImage({id:group.cardId,image:group.image,imageLarge:group.imageLarge});
+        const name = document.createElement('div'); name.className = 'inspector-name'; name.textContent = group.name;
+        const count = document.createElement('div'); count.className = 'inspector-count'; count.textContent = `${group.qty} copia(s) · ${group.cat}`;
+        const props = document.createElement('div'); props.className = 'inspector-properties';
+
+        const categoryLabel = document.createElement('label');
+        categoryLabel.className = 'inspector-field-label'; categoryLabel.textContent = 'CATEGORÍA';
+        const categorySelect = document.createElement('select'); categorySelect.className = 'inspector-category-select';
+        categories.forEach(cat => { const option = document.createElement('option'); option.value = cat; option.textContent = cat; categorySelect.appendChild(option); });
+        categorySelect.value = group.cat;
+        categorySelect.onchange = () => {
+            const targetCat = categorySelect.value;
+            const affected = getRowsForCardName(group.name);
+            affected.forEach(({row, cat}) => {
+                if (cat === targetCat) return;
+                const oldQty = Number(row.querySelector('.i-qty')?.value) || 0;
+                const oldName = row.querySelector('.i-name')?.value || group.name;
+                const oldHopt = !!row.querySelector('.hopt-checkbox')?.checked;
+                const oldNs = !!row.querySelector('.normal-summon-checkbox')?.checked;
+                const oldSearcher = !!row.querySelector('.searcher-checkbox')?.checked;
+                const oldTarget = row.querySelector('.search-target-select')?.value || '';
+                const imageSmall = row.dataset.image || '';
+                const imageLarge = row.dataset.imageLarge || '';
+                const cardId = row.dataset.cardId || '';
+                row.remove();
+                addRow(`cat-${targetCat.replace(/\s/g,'')}`, oldName, oldQty, oldHopt, 'Nombre', imageSmall, cardId, oldNs, oldSearcher, oldTarget, imageLarge);
+            });
+            const moved = getRowsForCardName(group.name).find(item => item.cat === targetCat)?.row;
+            if (moved) {
+                const h = !!moved.querySelector('.hopt-checkbox')?.checked;
+                const n = !!moved.querySelector('.normal-summon-checkbox')?.checked;
+                const se = !!moved.querySelector('.searcher-checkbox')?.checked;
+                const t = moved.querySelector('.search-target-select')?.value || '';
+                selectedDeckGroupKey = `${targetCat}|${normalizeCardName(group.name)}|${h}|${n}|${se}|${t}`;
+            } else selectedDeckGroupKey = null;
+            saveAll(); updateTotal(); renderDecklistView();
+        };
+        props.append(categoryLabel, categorySelect);
+
+        const allSameNameRows = getRowsForCardName(group.name).map(item => item.row);
+        const applyShared = (className, checked) => {
+            allSameNameRows.forEach(row => { const control = row.querySelector(`.${className}`); if (control) control.checked = checked; });
+        };
+        const addToggle = (labelText, checked, className, property) => {
+            const label = document.createElement('label'); label.className = 'property-toggle';
+            const input = document.createElement('input'); input.type = 'checkbox'; input.checked = checked;
+            input.onchange = () => {
+                applyShared(className, input.checked);
+                group[property] = input.checked;
+                selectedDeckGroupKey = `${group.cat}|${normalizeCardName(group.name)}|${group.hopt}|${group.ns}|${group.searcher}|${group.target}`;
+                saveAll(); renderDecklistView();
+            };
+            const span = document.createElement('span'); span.textContent = labelText;
+            label.append(input, span); props.appendChild(label); return input;
+        };
+        if (group.cat !== 'Bricks') {
+            addToggle('HOPT', group.hopt, 'hopt-checkbox', 'hopt');
+            addToggle('NORMAL SUMMON', group.ns, 'normal-summon-checkbox', 'ns');
+            const searcherToggle = addToggle('SEARCHER', group.searcher, 'searcher-checkbox', 'searcher');
+            const select = document.createElement('select'); select.className = 'search-target-select';
+            select.disabled = !group.searcher;
+            select.innerHTML = '<option value="">Selecciona objetivo...</option>';
+            const unique = new Map();
+            getDeckRows().filter(item => item.cat === 'Starters').forEach(({row}) => {
+                const nm = row.querySelector('.i-name')?.value.trim() || '';
+                const k = normalizeCardName(nm);
+                if (k && !unique.has(k)) unique.set(k, nm);
+            });
+            unique.forEach((nm, k) => { const option = document.createElement('option'); option.value = k; option.textContent = nm; select.appendChild(option); });
+            select.value = group.target || '';
+            searcherToggle.onchange = () => {
+                applyShared('searcher-checkbox', searcherToggle.checked);
+                group.searcher = searcherToggle.checked;
+                selectedDeckGroupKey = `${group.cat}|${normalizeCardName(group.name)}|${group.hopt}|${group.ns}|${group.searcher}|${group.target}`;
+                select.disabled = !searcherToggle.checked; saveAll(); renderDecklistView();
+            };
+            select.onchange = () => {
+                getRowsForCardName(group.name).forEach(({row}) => { const target = row.querySelector('.search-target-select'); if (target) { target.value = select.value; target.dataset.savedTarget = select.value; } });
+                group.target = select.value;
+                selectedDeckGroupKey = `${group.cat}|${normalizeCardName(group.name)}|${group.hopt}|${group.ns}|${group.searcher}|${group.target}`;
+                saveAll(); renderDecklistView();
+            };
+            props.appendChild(select);
+        }
+
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button'; deleteButton.className = 'inspector-delete-copy'; deleteButton.textContent = 'ELIMINAR 1 COPIA';
+        deleteButton.onclick = () => {
+            const row = group.rows.find(item => item.isConnected) || getRowsForCardName(group.name)[0]?.row;
+            if (!row) return;
+            const qtyInput = row.querySelector('.i-qty');
+            const qty = Number(qtyInput?.value) || 0;
+            if (qty > 1) qtyInput.value = String(qty - 1); else row.remove();
+            selectedDeckGroupKey = null; saveAll(); updateTotal(); renderDecklistView();
+        };
+        panel.append(image, name, count, props, deleteButton);
+    }
+
+    function buildPhysicalDeckForSimulator() {
+        const cards = [];
+        getDeckRows().forEach(({row, cat}) => {
+            const name = row.querySelector('.i-name')?.value.trim() || '';
+            const qty = Math.max(0, Number(row.querySelector('.i-qty')?.value) || 0);
+            if (!name || !qty) return;
+            const card = {name, cat, image:row.dataset.image || '', imageLarge:row.dataset.imageLarge || '', id:row.dataset.cardId || ''};
+            for (let i = 0; i < qty; i++) cards.push({...card});
+        });
+        return cards;
+    }
+
+    function newSimulatorHand() {
+        const deck = fisherYates(buildPhysicalDeckForSimulator());
+        handSimulatorCards = deck.slice(0, 6);
+        renderHandSimulator();
+    }
+
+    function renderHandSimulator() {
+        const container = document.getElementById('hand-simulator-cards');
+        if (!container) return;
+        const deck = buildPhysicalDeckForSimulator();
+        if (!handSimulatorCards) handSimulatorCards = fisherYates(deck).slice(0, 6);
+        // Si el deck cambia, no conservamos una mano que pueda contener cartas ya retiradas.
+        const deckSignature = deck.map(card => `${normalizeCardName(card.name)}:${card.cat}:${card.image}:${card.imageLarge}`).sort().join('|');
+        if (container.dataset.deckSignature !== deckSignature) {
+            container.dataset.deckSignature = deckSignature;
+            handSimulatorCards = fisherYates(deck).slice(0, 6);
+        }
+        container.innerHTML = '';
+        const mainHand = document.createElement('div'); mainHand.className = 'simulator-main-hand';
+        const future = document.createElement('div'); future.className = 'simulator-future-draw';
+        handSimulatorCards.slice(0, 5).forEach(card => mainHand.appendChild(createSimulatorCardElement(card)));
+        const futureTitle = document.createElement('span'); futureTitle.textContent = 'FUTURE DRAW'; future.appendChild(futureTitle);
+        if (handSimulatorCards[5]) future.appendChild(createSimulatorCardElement(handSimulatorCards[5]));
+        else { const empty = document.createElement('span'); empty.className = 'simulator-empty'; empty.textContent = '—'; future.appendChild(empty); }
+        const newHandButton = document.createElement('button');
+        newHandButton.type = 'button';
+        newHandButton.className = 'simulator-new-hand';
+        newHandButton.textContent = 'NUEVA MANO';
+        newHandButton.onclick = newSimulatorHand;
+        future.appendChild(newHandButton);
+        container.append(mainHand, future);
+    }
+
+    function createSimulatorCardElement(card) {
+        const wrapper = document.createElement('div'); wrapper.className = 'simulator-card';
+        const img = document.createElement('img'); img.src = card.image || CARD_BACK_IMAGE; img.alt = card.name;
+        img.onerror = () => { img.onerror = null; img.src = CARD_BACK_IMAGE; };
+        img.title = card.name;
+        img.onclick = () => openBestCardImage({id:card.id,image:card.image,imageLarge:card.imageLarge});
+        wrapper.appendChild(img); return wrapper;
     }
 
     function handleAnalyzeClick() {
@@ -1635,7 +2222,7 @@ Called by the Grave"></textarea>
             // 3) SEARCHER: se convierte en Brick si su objetivo restringido ya está en mano.
             const cardsInHand = new Set(hand.map(card => normalizeCardName(card.name)));
             const targetHasRestriction = targetName => deck.some(card =>
-                normalizeCardName(card.name) === targetName && (card.h || card.ns)
+                normalizeCardName(card.name) === targetName && card.cat === 'Starters' && (card.h || card.ns)
             );
             hand.forEach((card, index) => {
                 if (isBrick[index] || card.cat === 'Bricks' || !card.searcher || !card.searchTarget) return;
