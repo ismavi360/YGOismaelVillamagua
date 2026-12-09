@@ -874,6 +874,70 @@
             .deck-panel .decklist-toolbar .deck-legend { gap:3px 6px; font-size:7px; }
             .deck-management-actions #mainBtn { padding:7px 9px; font-size:9px; }
         }
+
+        /* Ajuste solicitado: inspector sin scroll externo, efecto flexible y botones superiores uniformes */
+        .deck-management-actions button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 30px;
+            min-height: 30px;
+            padding: 0 11px;
+            margin: 0;
+            box-sizing: border-box;
+            font-size: 10px;
+            line-height: 1;
+            font-weight: 900;
+            border-radius: 9px;
+            white-space: nowrap;
+        }
+        .deck-management-actions #mainBtn,
+        .deck-management-actions #openDeckTopBtn {
+            height: 30px;
+            min-height: 30px;
+            padding: 0 11px;
+            font-size: 10px;
+        }
+        @media (orientation:landscape) and (min-width:560px) {
+            .deck-management-actions button,
+            .deck-management-actions #mainBtn,
+            .deck-management-actions #openDeckTopBtn {
+                height: 28px;
+                min-height: 28px;
+                padding: 0 10px;
+                font-size: 9.5px;
+            }
+        }
+        .card-inspector {
+            overflow: hidden !important;
+            justify-content: flex-start;
+        }
+        .inspector-image,
+        .inspector-name,
+        .inspector-count,
+        .inspector-copy-actions,
+        .inspector-properties {
+            flex: 0 0 auto;
+        }
+        .inspector-effect-wrap {
+            flex: 1 1 auto;
+            min-height: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            overflow: hidden;
+        }
+        .inspector-effect-title {
+            flex: 0 0 auto;
+        }
+        .inspector-effect {
+            flex: 1 1 auto;
+            min-height: 0;
+            max-height: none !important;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
 </style>
 </head>
 <body>
@@ -893,10 +957,10 @@
           </div>
           <div class="deck-management-actions">
             <span class="deck-total-inline">TOTAL <b id="deck-total-top">0</b>/60</span>
-            <button id="syncBtn" class="btn-purple" onclick="handleSyncClick()">GUARDAR</button>
+            <button type="button" id="openDeckTopBtn" onclick="setWorkspaceMode('intake'); toggleCloudList()">ABRIR DECK</button>
+            <button id="syncBtn" class="btn-purple" onclick="handleSyncClick()">GUARDAR DECK</button>
             <button id="deleteBtn" class="btn-clear" onclick="handleDeleteClick()">CLEAR DECK</button>
             <button id="mainBtn" class="btn-ios btn-blue" onclick="handleAnalyzeClick()">ANALIZAR DECK</button>
-            <button type="button" id="openDeckTopBtn" onclick="setWorkspaceMode('intake'); toggleCloudList()">ABRIR DECK</button>
           </div>
         </div>
         <!-- Modelo de datos oculto: las funciones existentes de guardado, edición y análisis leen estas filas. -->
@@ -1839,30 +1903,7 @@
         const name = document.createElement('div'); name.className = 'inspector-name'; name.textContent = group.name;
         const count = document.createElement('div'); count.className = 'inspector-count'; count.textContent = `${group.qty} copia(s) · ${group.cat}`;
 
-        const cardInfo = document.createElement('div'); cardInfo.className = 'inspector-card-data';
         const data = group.cardData || null;
-        const type = document.createElement('div'); type.className = 'inspector-type';
-        type.textContent = data ? [data.type, data.race].filter(Boolean).join(' · ') : 'Consultando datos oficiales de la carta…';
-        cardInfo.appendChild(type);
-        const stats = document.createElement('div'); stats.className = 'inspector-stats';
-        const addStat = (label, value) => {
-            if (value === null || value === undefined || value === '') return;
-            const item = document.createElement('div'); item.className = 'inspector-stat';
-            const key = document.createElement('b'); key.textContent = label;
-            const val = document.createElement('span'); val.textContent = String(value);
-            item.append(key, val); stats.appendChild(item);
-        };
-        if (data) {
-            addStat('ATRIBUTO', data.attribute);
-            if (data.level !== null && data.level !== undefined) addStat('NIVEL', data.level);
-            if (data.rank !== null && data.rank !== undefined) addStat('RANGO', data.rank);
-            if (data.linkval !== null && data.linkval !== undefined) addStat('LINK', data.linkval);
-            if (data.scale !== null && data.scale !== undefined) addStat('ESCALA', data.scale);
-            addStat('ATK', data.atk);
-            addStat('DEF', data.def);
-            if (Array.isArray(data.linkmarkers) && data.linkmarkers.length) addStat('FLECHAS LINK', data.linkmarkers.join(', '));
-        }
-        if (stats.childElementCount) cardInfo.appendChild(stats);
 
         const effectWrap = document.createElement('div'); effectWrap.className = 'inspector-effect-wrap';
         const effectTitle = document.createElement('div'); effectTitle.className = 'inspector-effect-title'; effectTitle.textContent = 'EFECTO / DESCRIPCIÓN';
@@ -2009,7 +2050,7 @@
             props.appendChild(select);
         }
 
-        panel.append(image, name, count, cardInfo, effectWrap, actions, props);
+        panel.append(image, name, count, effectWrap, actions, props);
         // Para decks guardados antes de incorporar los datos de carta, recuperarlos al abrir el inspector.
         if (!group.cardData) {
             const sourceRow = group.rows.find(row => row.isConnected);
