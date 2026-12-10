@@ -358,11 +358,31 @@
         .deck-panel-heading { display:flex; justify-content:space-between; align-items:center; padding:0 2px 8px; }
         .deck-panel-hint { color:var(--ios-secondary); font-size:10px; font-weight:600; }
         .action-total { margin:4px 0 12px; }
-        .results-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin:0 0 10px; }
+        .results-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; margin:0 0 10px; }
         .results-tab { border:0; border-radius:9px; padding:10px 5px; background:#E5E5EA; color:#48484A; font-size:10px; font-weight:900; cursor:pointer; }
         .results-tab.active { background:var(--ios-blue); color:white; }
         .results-tab-panel { display:none; min-width:0; }
         .results-tab-panel.active { display:block; }
+
+        /* YGO ProLAB horizontal problem frequency bars */
+        .prolab-card { background:var(--ios-card); border-radius:14px; padding:12px; box-shadow:var(--shadow); color:var(--ios-text); }
+        .prolab-header { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:10px; padding-bottom:6px; border-bottom:0.5px solid var(--ios-gray); }
+        .prolab-title { font-size:13px; font-weight:900; letter-spacing:.4px; }
+        .prolab-subtitle { font-size:10px; font-weight:700; color:var(--ios-secondary); }
+        /* ProLAB compacto: las 11 frecuencias y su guía caben en el mismo panel. */
+        .prolab-list { display:flex; flex-direction:column; gap:9px; }
+        .prolab-item { display:flex; flex-direction:column; gap:3px; }
+        .prolab-row-top { display:flex; align-items:baseline; justify-content:space-between; gap:8px; font-size:12px; line-height:1.2; }
+        .prolab-label { font-weight:900; color:var(--ios-text); min-width:0; overflow-wrap:anywhere; letter-spacing:.2px; }
+        .prolab-metric { font-weight:800; font-variant-numeric:tabular-nums; color:var(--ios-secondary); white-space:nowrap; font-size:10px; }
+        .prolab-metric b { color:var(--ios-text); }
+        .prolab-description { color:var(--ios-secondary); font-size:10px; line-height:1.25; }
+        .prolab-track { width:100%; height:15px; background:#E5E5EA; border-radius:7px; overflow:hidden; position:relative; }
+        .prolab-fill { height:100%; border-radius:7px; transition:width 0.45s ease-out; display:flex; align-items:center; justify-content:flex-end; padding-right:5px; box-sizing:border-box; min-width:0; }
+        .prolab-empty { font-size:11px; color:var(--ios-secondary); padding:10px 4px; text-align:center; }
+        body.dark-mode .prolab-card { background:var(--ios-card); color:var(--ios-text); }
+        body.dark-mode .prolab-track { background:#263548; }
+
         #capture-container { max-width:none; }
         .powerup-area { margin-top:0; padding:14px; border-radius:14px; background:white; box-shadow:var(--shadow); font-size:13px; line-height:1.5; }
         #prob-table-container { margin-top:0; overflow-x:auto; scrollbar-width:none; background:white; border-radius:14px; padding:12px; box-shadow:var(--shadow); }
@@ -574,7 +594,7 @@
             #results.has-analysis .results-tabs { display:grid; }
             .results-heading { font-size:12px; margin-bottom:7px; }
             .results-tabs { gap:4px; margin-bottom:7px; }
-            .results-tab { font-size:10px; padding:8px 3px; }
+            .results-tab { font-size:9px; padding:8px 3px; }
             .guide-intro { padding:9px; margin-bottom:7px; }
             .guide-intro h2 { font-size:14px; }
             .guide-intro p { font-size:9px; }
@@ -1059,6 +1079,7 @@
             <div class="results-tabs" role="tablist" aria-label="Resultados del análisis">
                 <button class="results-tab active" type="button" data-tab="hand5" onclick="showResultsTab('hand5')">MANO 5 CARTAS</button>
                 <button class="results-tab" type="button" data-tab="hand6" onclick="showResultsTab('hand6')">MANO 6 CARTAS</button>
+                <button class="results-tab" type="button" data-tab="prolab" onclick="showResultsTab('prolab')">YGO ProLAB</button>
                 <button class="results-tab" type="button" data-tab="recommendations" onclick="showResultsTab('recommendations')">RECOMENDACIONES</button>
             </div>
 
@@ -1103,6 +1124,18 @@
                         </tr></thead>
                         <tbody id="prob-table-body"></tbody>
                     </table>
+                </div>
+            </section>
+
+            <section id="tab-prolab" class="results-tab-panel">
+                <div class="prolab-card">
+                    <div class="prolab-header">
+                        <span class="prolab-title">YGO ProLAB</span>
+                        <span class="prolab-subtitle" id="prolab-subtitle">Montecarlo · Mano de 5 cartas</span>
+                    </div>
+                    <div id="prolab-bars-container" class="prolab-list">
+                        <div class="prolab-empty">Ejecuta ANALIZAR DECK para ver la frecuencia de los 11 problemas en manos de 5 cartas.</div>
+                    </div>
                 </div>
             </section>
         </div>
@@ -1757,7 +1790,7 @@
     });
 
     function showResultsTab(tabName) {
-        const allowed = ['hand5', 'hand6', 'recommendations'];
+        const allowed = ['hand5', 'hand6', 'recommendations', 'prolab'];
         if (!allowed.includes(tabName)) return;
         document.querySelectorAll('.results-tab').forEach(button => {
             button.classList.toggle('active', button.dataset.tab === tabName);
@@ -2379,6 +2412,65 @@
         return leftOk && rightOk;
     }
 
+    const PROLAB_PROBLEM_DEFINITIONS = [
+        { id:'brick-natural', label:'1. Brick natural', description:'1+ carta clasificada como Brick.', color:'#FF3B30' },
+        { id:'hopt-duplicate', label:'2. Redundancia HOPT', description:'2+ copias del mismo nombre con HOPT.', color:'#FF6B4A' },
+        { id:'starter-redundancy', label:'3. Redundancia Starters', description:'Starter HOPT repetido o Searcher con objetivo Starter HOPT en mano.', color:'#9370DB' },
+        { id:'normal-summon-excess', label:'4. Exceso Normal Summon', description:'2+ cartas que requieren Normal Summon.', color:'#FF9500' },
+        { id:'extenders-no-starter', label:'5. Extenders sin Starter', description:'Hay Extenders, pero ningún Starter ni Searcher de Starter.', color:'#00A6A8' },
+        { id:'no-starter', label:'6. Mano sin Starter', description:'No hay Starter ni acceso mediante Searcher.', color:'#E5484D' },
+        { id:'no-interruptions', label:'7. Sin interrupciones', description:'0 Hand Traps y Board Breakers.', color:'#007AFF' },
+        { id:'starters-excess', label:'8. Exceso Starters', description:'4+ Starters, incluidos Searchers de Starter.', color:'#34C759' },
+        { id:'extenders-excess', label:'9. Exceso Extenders', description:'3+ Extenders.', color:'#00CED1' },
+        { id:'interruptions-excess', label:'10. Exceso interrupciones', description:'4+ Hand Traps y Board Breakers combinados.', color:'#9370DB' },
+        { id:'bricks-excess', label:'11. Exceso Bricks', description:'2+ Bricks totales: naturales y generados por redundancia.', color:'#B42318' }
+    ];
+
+    function evaluateProLABHand(hand, starterNamesInDeck, targetHoptNames, redundancyFlags) {
+        const normalizedNamesInHand = new Set(hand.map(card => normalizeCardName(card.name)));
+        const isStarterAccess = card => card.cat === 'Starters' || (
+            !!card.searcher && !!card.searchTarget && starterNamesInDeck.has(normalizeCardName(card.searchTarget))
+        );
+        const starterCards = hand.filter(isStarterAccess);
+        const extenderCount = hand.filter(card => card.cat === 'Extenders').length;
+        const naturalBrickCount = hand.filter(card => card.cat === 'Bricks').length;
+        const totalBrickCount = naturalBrickCount + redundancyFlags.filter(Boolean).length;
+        const interruptionCount = hand.filter(card => card.cat === 'Hand Traps' || card.cat === 'Board Breakers').length;
+        const normalSummonCount = hand.filter(card => !!card.ns).length;
+
+        const countDuplicateCopies = cards => {
+            const counts = new Map();
+            cards.forEach(card => {
+                const key = normalizeCardName(card.name);
+                counts.set(key, (counts.get(key) || 0) + 1);
+            });
+            return [...counts.values()].reduce((sum, count) => sum + Math.max(0, count - 1), 0);
+        };
+
+        const hoptDuplicateCopies = countDuplicateCopies(hand.filter(card => !!card.h));
+        const starterHoptDuplicateCopies = countDuplicateCopies(starterCards.filter(card => !!card.h));
+        const searchersWithTargetAlreadyInHand = hand.filter(card => {
+            if (!card.searcher || !card.searchTarget) return false;
+            const target = normalizeCardName(card.searchTarget);
+            return targetHoptNames.has(target) && normalizedNamesInHand.has(target);
+        }).length;
+        const starterRedundancyInstances = starterHoptDuplicateCopies + searchersWithTargetAlreadyInHand;
+
+        return {
+            'brick-natural': { active:naturalBrickCount >= 1, instances:naturalBrickCount },
+            'hopt-duplicate': { active:hoptDuplicateCopies >= 1, instances:hoptDuplicateCopies },
+            'starter-redundancy': { active:starterRedundancyInstances >= 1, instances:starterRedundancyInstances },
+            'normal-summon-excess': { active:normalSummonCount >= 2, instances:normalSummonCount },
+            'extenders-no-starter': { active:extenderCount >= 1 && starterCards.length === 0, instances:extenderCount },
+            'no-starter': { active:starterCards.length === 0, instances:1 },
+            'no-interruptions': { active:interruptionCount === 0, instances:1 },
+            'starters-excess': { active:starterCards.length >= 4, instances:starterCards.length },
+            'extenders-excess': { active:extenderCount >= 3, instances:extenderCount },
+            'interruptions-excess': { active:interruptionCount >= 4, instances:interruptionCount },
+            'bricks-excess': { active:totalBrickCount >= 2, instances:totalBrickCount }
+        };
+    }
+
     function runSimulationModa(deck, handSize, barId, consId) {
         const iterations = 10000;
         const stats = { Starters: [], Extenders: [], "Hand Traps": [], "Board Breakers": [], Bricks: [] };
@@ -2397,6 +2489,9 @@
         };
         const brickPresence = { natural: 0, redundancy: 0 };
         const brickTotals = { natural: 0, redundancy: 0 };
+        const prolabStats = Object.fromEntries(PROLAB_PROBLEM_DEFINITIONS.map(problem => [problem.id, { handsWithProblem:0, totalInstances:0 }]));
+        const starterNamesInDeck = new Set(deck.filter(card => card.cat === 'Starters').map(card => normalizeCardName(card.name)));
+        const targetHoptNames = new Set(deck.filter(card => card.cat === 'Starters' && card.h).map(card => normalizeCardName(card.name)));
 
         for (let i = 0; i < iterations; i++) {
             const hand = fisherYates([...deck]).slice(0, handSize);
@@ -2442,6 +2537,18 @@
                     brickReason[index] = 'Searcher';
                 }
             });
+
+            // ProLAB evalúa los criterios sobre la mano original y utiliza las marcas de redundancia
+            // del motor existente para identificar el total de Bricks naturales + generados.
+            if (handSize === 5) {
+                const handProblems = evaluateProLABHand(hand, starterNamesInDeck, targetHoptNames, isBrick);
+                PROLAB_PROBLEM_DEFINITIONS.forEach(problem => {
+                    const result = handProblems[problem.id];
+                    if (!result || !result.active) return;
+                    prolabStats[problem.id].handsWithProblem++;
+                    prolabStats[problem.id].totalInstances += result.instances;
+                });
+            }
 
             const handCount = { Starters: 0, Extenders: 0, "Hand Traps": 0, "Board Breakers": 0, Bricks: 0 };
             let naturalCount = 0;
@@ -2639,7 +2746,71 @@
             consList.appendChild(wrapper);
         });
 
+        if (handSize === 5) {
+            const prolabProblems = PROLAB_PROBLEM_DEFINITIONS.map(problem => ({
+                ...problem,
+                ...prolabStats[problem.id]
+            }));
+            renderProLABBars(prolabProblems, iterations);
+        }
+
         return modaResult;
+    }
+
+    function prolabTemperatureColor(index, total) {
+        // Escala dinámica: morado (mayor recurrencia) -> rojo/naranja -> amarillo (menor recurrencia).
+        const t = total <= 1 ? 0 : index / (total - 1);
+        const hue = 270 + (415 - 270) * t;
+        return `hsl(${hue.toFixed(1)} 82% 54%)`;
+    }
+
+    function renderProLABBars(problems, iterations) {
+        const container = document.getElementById('prolab-bars-container');
+        const subtitle = document.getElementById('prolab-subtitle');
+        if (!container) return;
+        if (subtitle) subtitle.textContent = `Montecarlo · ${iterations.toLocaleString('es-ES')} manos de 5 cartas`;
+
+        // Ordena por recurrencia descendente; en empates conserva el orden original de los criterios.
+        const ordered = PROLAB_PROBLEM_DEFINITIONS.map((definition, originalIndex) => {
+            const found = problems.find(item => item.id === definition.id) || {};
+            return { ...definition, ...found, originalIndex };
+        }).sort((a, b) => (b.handsWithProblem || 0) - (a.handsWithProblem || 0) || a.originalIndex - b.originalIndex);
+
+        const maxHands = Math.max(1, ...ordered.map(item => item.handsWithProblem || 0));
+        container.innerHTML = '';
+
+        ordered.forEach((item, index) => {
+            const hands = item.handsWithProblem || 0;
+            const instances = item.totalInstances || 0;
+            const pctOfSims = iterations > 0 ? ((hands / iterations) * 100).toFixed(1) : '0.0';
+            const barWidthPct = ((hands / maxHands) * 100).toFixed(1);
+            const row = document.createElement('div');
+            row.className = 'prolab-item';
+
+            const top = document.createElement('div');
+            top.className = 'prolab-row-top';
+            const label = document.createElement('span');
+            label.className = 'prolab-label';
+            label.textContent = item.label.replace(/^\d+\.\s*/, '').toUpperCase();
+            const metric = document.createElement('span');
+            metric.className = 'prolab-metric';
+            metric.innerHTML = `<b>${hands.toLocaleString('es-ES')}</b> manos (${pctOfSims}%) · ${instances.toLocaleString('es-ES')} casos`;
+            top.append(label, metric);
+
+            const description = document.createElement('div');
+            description.className = 'prolab-description';
+            description.textContent = item.description;
+
+            const track = document.createElement('div');
+            track.className = 'prolab-track';
+            const fill = document.createElement('div');
+            fill.className = 'prolab-fill';
+            fill.style.width = `${barWidthPct}%`;
+            fill.style.backgroundColor = prolabTemperatureColor(index, ordered.length);
+            track.appendChild(fill);
+            row.append(top, description, track);
+            container.appendChild(row);
+        });
     }
 
 </script>
