@@ -326,7 +326,6 @@
         body.dark-mode .hand-bar-container,
         body.dark-mode .cons-bar-wrapper { background:#263548; border-color:#39485D; }
         body.dark-mode .brick-summary { background:#3A252D !important; border-color:#70404B !important; color:var(--ios-text); }
-        body.dark-mode .individual-summary { background:#263548 !important; color:var(--ios-text); }
         body.dark-mode .result-card .category-title { color:var(--ios-text) !important; }
         body.dark-mode input,
         body.dark-mode select,
@@ -958,6 +957,20 @@
             overflow-y: auto;
             overflow-x: hidden;
         }
+
+        /* En orientación vertical se oculta únicamente el bloque del efecto del inspector. */
+        @media (orientation: portrait) {
+            .card-inspector .inspector-effect-wrap { display: none !important; }
+        }
+
+        /* El padding crea un margen de seguridad para que el aura no sea recortada por el grid. */
+        .deck-categories-view {
+            box-sizing: border-box;
+            padding: 10px 11px;
+            column-gap: 7px;
+            row-gap: 7px;
+        }
+        .deck-card-slot { overflow: visible; }
 </style>
 </head>
 <body>
@@ -1018,8 +1031,8 @@
             </section>
         </section>
         <section class="deck-panel" id="deck-view">
-            <div class="deck-panel-heading"><strong>DECKLIST</strong><span class="deck-panel-hint">Haz clic en una carta para inspeccionarla</span></div>
-            <div class="decklist-toolbar"><span class="deck-total-inline">CARTAS EN EL DECK: <b id="deck-total-display">0</b></span><div class="deck-legend"><span><i class="legend-starter"></i>Starter</span><span><i class="legend-extender"></i>Extender</span><span><i class="legend-handtrap"></i>Hand Trap</span><span><i class="legend-boardbreaker"></i>Board Breaker</span><span><i class="legend-brick"></i>Brick</span></div></div>
+            <div class="deck-panel-heading"><strong id="decklist-title">INSERTE NOMBRE DECK</strong><span class="deck-panel-hint" id="deck-size-display">Main Deck: 0 Cartas</span></div>
+            <div class="decklist-toolbar"><div class="deck-legend"><span><i class="legend-starter"></i>Starter</span><span><i class="legend-extender"></i>Extender</span><span><i class="legend-handtrap"></i>Hand Trap</span><span><i class="legend-boardbreaker"></i>Board Breaker</span><span><i class="legend-brick"></i>Brick</span></div></div>
             <div class="deck-visual-layout">
                 <aside class="card-inspector" id="card-inspector"><div class="inspector-placeholder">Haz clic en una carta para ver su imagen y propiedades.</div></aside>
                 <div class="deck-center-column">
@@ -1265,7 +1278,19 @@
         document.getElementById('dark-mode-toggle').checked = darkModeEnabled;
         document.body.classList.toggle('dark-mode', darkModeEnabled);
         
-        customTierRules = savedData.tierRules || createDefaultTierRules();
+        const previousDefaultTierRules = [
+            { name: "S", rules: { "Starters": [2, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [2, "<=", "<=", 6], "Bricks": [0, "==", "==", 0] } },
+            { name: "A", rules: { "Starters": [2, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [2, "<=", "<=", 6], "Bricks": [1, "==", "==", 1] } },
+            { name: "B", rules: { "Starters": [2, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [1, "==", "==", 1], "Bricks": [0, "==", "==", 0] } },
+            { name: "C", rules: { "Starters": [2, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [1, "==", "==", 1], "Bricks": [1, "==", "==", 1] } },
+            { name: "D", rules: { "Starters": [1, "<=", "<=", 6], "Starters + Extenders": [1, "<=", "<=", 6], "Hand Traps + Board Breakers": [0, "<=", "<=", 6], "Bricks": [0, "<=", "<=", 6] } }
+        ];
+        const savedRulesArePreviousDefaults = Array.isArray(savedData.tierRules) && JSON.stringify(savedData.tierRules) === JSON.stringify(previousDefaultTierRules);
+        customTierRules = (!savedData.tierRules || savedRulesArePreviousDefaults) ? createDefaultTierRules() : savedData.tierRules;
+        if (savedRulesArePreviousDefaults) {
+            savedData.tierRules = customTierRules;
+            localStorage.setItem('ygo_deck_save', JSON.stringify(savedData));
+        }
 
         categories.forEach(cat => {
             const catId = `cat-${cat.replace(/\s/g, '')}`;
@@ -1311,10 +1336,10 @@
     function createDefaultTierRules() {
         return [
             { name: "S", rules: { "Starters": [2, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [2, "<=", "<=", 6], "Bricks": [0, "==", "==", 0] } },
-            { name: "A", rules: { "Starters": [2, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [2, "<=", "<=", 6], "Bricks": [1, "==", "==", 1] } },
-            { name: "B", rules: { "Starters": [2, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [1, "==", "==", 1], "Bricks": [0, "==", "==", 0] } },
-            { name: "C", rules: { "Starters": [2, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [1, "==", "==", 1], "Bricks": [1, "==", "==", 1] } },
-            { name: "D", rules: { "Starters": [1, "<=", "<=", 6], "Starters + Extenders": [1, "<=", "<=", 6], "Hand Traps + Board Breakers": [0, "<=", "<=", 6], "Bricks": [0, "<=", "<=", 6] } }
+            { name: "A", rules: { "Starters": [2, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [2, "<=", "<=", 6], "Bricks": [0, "<=", "<=", 1] } },
+            { name: "B", rules: { "Starters": [1, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [1, "<=", "<=", 6], "Bricks": [0, "<=", "<=", 1] } },
+            { name: "C", rules: { "Starters": [1, "<=", "<=", 6], "Starters + Extenders": [1, "<=", "<=", 6], "Hand Traps + Board Breakers": [0, "<=", "<=", 6], "Bricks": [0, "<=", "<=", 2] } },
+            { name: "D", rules: { "Starters": [1, "<=", "<=", 6], "Starters + Extenders": [1, "<=", "<=", 6], "Hand Traps + Board Breakers": [0, "<=", "<=", 6], "Bricks": [0, "<=", "<=", 3] } }
         ];
     }
 
@@ -1811,7 +1836,13 @@
         const badge = document.getElementById('deck-total');
         badge.innerText = t;
         badge.style.color = (t < 40 || t > 60) ? 'var(--ios-red)' : 'var(--ios-green)';
-        ['deck-total-top','deck-total-display'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = t; });
+        const topTotal = document.getElementById('deck-total-top');
+        if (topTotal) topTotal.textContent = t;
+        const deckTitle = document.getElementById('decklist-title');
+        const deckSize = document.getElementById('deck-size-display');
+        const currentDeckName = (document.getElementById('deck-name')?.value || '').trim();
+        if (deckTitle) deckTitle.textContent = currentDeckName ? currentDeckName.toLocaleUpperCase('es-ES') : 'INSERTE NOMBRE DECK';
+        if (deckSize) deckSize.textContent = `Main Deck: ${t} Cartas`;
         const sync = document.getElementById('syncBtn');
         const clear = document.getElementById('deleteBtn');
         const analyze = document.getElementById('mainBtn');
@@ -2207,18 +2238,17 @@
         });
         document.getElementById('results').style.display = 'block';
         document.getElementById('results').classList.add('has-analysis');
-        const t1Moda = runSimulationModa(fullDeck, 5, 'bar-t1', 'cons-t1');
-        const t2Moda = runSimulationModa(fullDeck, 6, 'bar-t2', 'cons-t2');
-        calculateCustomTier(t1Moda, 'tier-text');
-        calculateCustomTier(t2Moda, 'tier-text-6');
-        localStorage.setItem('last_simulation_moda', JSON.stringify(t1Moda));
+        const t1Result = runSimulationModa(fullDeck, 5, 'bar-t1', 'cons-t1', 'tier-text');
+        const t2Result = runSimulationModa(fullDeck, 6, 'bar-t2', 'cons-t2', 'tier-text-6');
+        // Se conserva la clave histórica para no romper posibles datos guardados por versiones previas.
+        localStorage.setItem('last_simulation_moda', JSON.stringify(t1Result));
         calculateProbabilityTable();
         executePowerUp();
         if (!window.matchMedia('(orientation:landscape) and (min-width:560px)').matches) {
             window.scrollTo({ top: document.getElementById('results').offsetTop - 20, behavior: 'smooth' });
         }
         showResultsTab('hand5');
-        return t1Moda;
+        return t1Result;
     }
 
     // Probabilidad hipergeométrica: P(X >= k), equivalente a la lógica del original.
@@ -2373,31 +2403,82 @@
         executePowerUp();
     }
 
-    function calculateCustomTier(moda, targetId = 'tier-text') {
-        let finalTier = "ERROR";
-        // Interrupciones se calcula como una sola categoría por mano (Hand Traps + Board Breakers).
-        // Compatibilidad: si se recibe una moda antigua, se conserva el cálculo previo.
-        const sumHTBB = moda["Hand Traps + Board Breakers"] !== undefined
-            ? (moda["Hand Traps + Board Breakers"] || 0)
-            : (moda["Hand Traps"] || 0) + (moda["Board Breakers"] || 0);
-        const sumStarExt = (moda["Starters"] || 0) + (moda["Extenders"] || 0);
+    // Clasifica UNA mano ya procesada. Las reglas configuradas por el usuario
+    // se aplican a los conteos finales después de convertir las cartas redundantes en Bricks.
+    function classifyHandTier(handCount) {
+        const starters = Number(handCount.Starters || 0);
+        const extenders = Number(handCount.Extenders || 0);
+        const interruptions = Number(handCount["Hand Traps"] || 0) + Number(handCount["Board Breakers"] || 0);
+        const bricks = Number(handCount.Bricks || 0);
+        const sumStarExt = starters + extenders;
+        const tierPriority = ["S", "A", "B", "C", "D"];
 
-        for (let tr of customTierRules) {
-            let match = true;
-            if(tr.rules["Starters"] && !validateCondition(moda["Starters"] || 0, ...tr.rules["Starters"])) match = false;
-            if(match && tr.rules["Starters + Extenders"] && !validateCondition(sumStarExt, ...tr.rules["Starters + Extenders"])) match = false;
-            if(match && tr.rules["Hand Traps + Board Breakers"] && !validateCondition(sumHTBB, ...tr.rules["Hand Traps + Board Breakers"])) match = false;
-            if(match && tr.rules["Bricks"] && !validateCondition(moda["Bricks"] || 0, ...tr.rules["Bricks"])) match = false;
-            if (match) { finalTier = tr.name; break; }
+        for (const tierName of tierPriority) {
+            const tierRule = customTierRules.find(rule => String(rule.name || '').trim().toUpperCase() === tierName);
+            if (!tierRule) continue;
+            const rules = tierRule.rules || {};
+            let matches = true;
+            if (rules["Starters"] && !validateCondition(starters, ...rules["Starters"])) matches = false;
+            if (matches && rules["Starters + Extenders"] && !validateCondition(sumStarExt, ...rules["Starters + Extenders"])) matches = false;
+            if (matches && rules["Hand Traps + Board Breakers"] && !validateCondition(interruptions, ...rules["Hand Traps + Board Breakers"])) matches = false;
+            if (matches && rules["Bricks"] && !validateCondition(bricks, ...rules["Bricks"])) matches = false;
+            if (matches) return tierName;
         }
+        return "ERROR";
+    }
 
+    function renderTierResult(tier, targetId) {
         const tierDiv = document.getElementById(targetId);
-        if (tierDiv) {
-            tierDiv.className = 'tier-value';
-            tierDiv.innerText = finalTier === "ERROR" ? "TIER ERROR" : `TIER ${finalTier}`;
-            tierDiv.classList.add(`tier-${finalTier}`);
-        }
-        return finalTier;
+        if (!tierDiv) return;
+        tierDiv.className = 'tier-value';
+        tierDiv.innerText = tier === "ERROR" ? "TIER ERROR" : `TIER ${tier}`;
+        tierDiv.classList.add(`tier-${tier}`);
+    }
+
+    function renderTierFrequency(tierCounts, iterations, targetId, consList) {
+        // El desempate de clasificación es conservador: ERROR < D < C < B < A < S.
+        // Para las barras, primero manda la recurrencia; en empate se muestra el TIER inferior primero.
+        const tieOrder = { ERROR:0, D:1, C:2, B:3, A:4, S:5 };
+        const ordered = Object.keys(tieOrder).map(tier => ({ tier, count:tierCounts[tier] || 0 }))
+            .sort((a, b) => b.count - a.count || tieOrder[a.tier] - tieOrder[b.tier]);
+        const maxCount = Math.max(...ordered.map(item => item.count));
+        const dominant = ordered.find(item => item.count === maxCount)?.tier || "ERROR";
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'tier-frequency-summary';
+        wrapper.style.cssText = 'font-size:11px; line-height:1.5; margin:0 0 12px; padding:10px; background:var(--ios-card, #F2F2F7); border:1px solid var(--ios-border, rgba(120,120,128,.18)); border-radius:10px; color:var(--ios-text);';
+        const heading = document.createElement('div');
+        heading.style.cssText = 'font-weight:800; margin-bottom:9px;';
+        heading.textContent = `Distribución TIER de ${iterations.toLocaleString('es-ES')} manos`;
+        wrapper.appendChild(heading);
+
+        const tierColors = { S:'#D6A600', A:'#34A853', B:'#168BFF', C:'#FF9500', D:'#E36A3D', ERROR:'#E5484D' };
+        ordered.forEach(item => {
+            const row = document.createElement('div');
+            row.style.cssText = 'margin:0 0 8px;';
+            const line = document.createElement('div');
+            line.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:3px;';
+            const name = document.createElement('span');
+            name.style.cssText = `font-weight:800; color:${tierColors[item.tier]}; min-width:54px;`;
+            name.textContent = item.tier === 'ERROR' ? 'ERROR' : `TIER ${item.tier}`;
+            const metric = document.createElement('span');
+            metric.style.cssText = 'font-variant-numeric:tabular-nums; text-align:right;';
+            metric.textContent = `${item.count.toLocaleString('es-ES')} manos · ${(item.count / iterations * 100).toFixed(2)}%`;
+            line.append(name, metric);
+            const track = document.createElement('div');
+            track.style.cssText = 'height:8px; width:100%; overflow:hidden; border-radius:99px; background:var(--ios-border, rgba(120,120,128,.18));';
+            const fill = document.createElement('div');
+            fill.style.cssText = `height:100%; width:${(item.count / iterations * 100).toFixed(4)}%; border-radius:99px; background:${tierColors[item.tier]};`;
+            track.appendChild(fill);
+            row.append(line, track);
+            wrapper.appendChild(row);
+        });
+        const footer = document.createElement('div');
+        footer.style.cssText = 'margin-top:3px; padding-top:7px; border-top:1px solid var(--ios-border, rgba(120,120,128,.18)); font-weight:800;';
+        footer.textContent = `TIER predominante: ${dominant === 'ERROR' ? 'ERROR' : `TIER ${dominant}`} · ${maxCount.toLocaleString('es-ES')} manos`;
+        wrapper.appendChild(footer);
+        consList.appendChild(wrapper);
+        return { dominantTier:dominant, tierCounts:{...tierCounts}, ordered };
     }
 
     function validateCondition(val, min, op1, op2, max) {
@@ -2417,7 +2498,7 @@
         { id:'hopt-duplicate', label:'2. Redundancia HOPT', description:'2+ copias del mismo nombre con HOPT.', color:'#FF6B4A' },
         { id:'starter-redundancy', label:'3. Redundancia Starters', description:'Starter HOPT repetido o Searcher con objetivo Starter HOPT en mano.', color:'#9370DB' },
         { id:'normal-summon-excess', label:'4. Exceso Normal Summon', description:'2+ cartas que requieren Normal Summon.', color:'#FF9500' },
-        { id:'extenders-no-starter', label:'5. Extenders sin Starter', description:'Hay Extenders, pero ningún Starter ni Searcher de Starter.', color:'#00A6A8' },
+        { id:'extenders-no-starter', label:'5. Extenders sin Starter', description:'Hay Extenders, pero no hay ninguna carta clasificada como Starter en la mano original.', color:'#00A6A8' },
         { id:'no-starter', label:'6. Mano sin Starter', description:'No hay Starter ni acceso mediante Searcher.', color:'#E5484D' },
         { id:'no-interruptions', label:'7. Sin interrupciones', description:'0 Hand Traps y Board Breakers.', color:'#007AFF' },
         { id:'starters-excess', label:'8. Exceso Starters', description:'4+ Starters, incluidos Searchers de Starter.', color:'#34C759' },
@@ -2461,7 +2542,7 @@
             'hopt-duplicate': { active:hoptDuplicateCopies >= 1, instances:hoptDuplicateCopies },
             'starter-redundancy': { active:starterRedundancyInstances >= 1, instances:starterRedundancyInstances },
             'normal-summon-excess': { active:normalSummonCount >= 2, instances:normalSummonCount },
-            'extenders-no-starter': { active:extenderCount >= 1 && starterCards.length === 0, instances:extenderCount },
+            'extenders-no-starter': { active:extenderCount >= 1 && !hand.some(card => card.cat === 'Starters'), instances:extenderCount },
             'no-starter': { active:starterCards.length === 0, instances:1 },
             'no-interruptions': { active:interruptionCount === 0, instances:1 },
             'starters-excess': { active:starterCards.length >= 4, instances:starterCards.length },
@@ -2471,13 +2552,12 @@
         };
     }
 
-    function runSimulationModa(deck, handSize, barId, consId) {
+    function runSimulationModa(deck, handSize, barId, consId, tierTargetId) {
         const iterations = 10000;
-        const stats = { Starters: [], Extenders: [], "Hand Traps": [], "Board Breakers": [], Bricks: [] };
         const successCount = { Starters: 0, Extenders: 0, "Hand Traps": 0, "Board Breakers": 0, Bricks: 0 };
         const displayCategories = ["Starters", "Extenders", "Interrupciones", "Bricks"];
-        const interruptionStats = [];
         let interruptionSuccessCount = 0;
+        const tierCounts = { S:0, A:0, B:0, C:0, D:0, ERROR:0 };
         const jointCounts = {};
         const jointCombinations = {};
 
@@ -2485,11 +2565,11 @@
         const brickStats = {
             natural: [],
             redundancy: [],
-            causes: { HOPT: [], "Normal Summon": [], Searcher: [] }
+            causes: { HOPT: [], "Normal Summon": [], Searcher: [], "No Starter": [] }
         };
         const brickPresence = { natural: 0, redundancy: 0 };
         const brickTotals = { natural: 0, redundancy: 0 };
-        const prolabStats = Object.fromEntries(PROLAB_PROBLEM_DEFINITIONS.map(problem => [problem.id, { handsWithProblem:0, totalInstances:0 }]));
+        const prolabStats = Object.fromEntries(PROLAB_PROBLEM_DEFINITIONS.map(problem => [problem.id, { handsWithProblem:0 }]));
         const starterNamesInDeck = new Set(deck.filter(card => card.cat === 'Starters').map(card => normalizeCardName(card.name)));
         const targetHoptNames = new Set(deck.filter(card => card.cat === 'Starters' && card.h).map(card => normalizeCardName(card.name)));
 
@@ -2511,13 +2591,11 @@
                 }
             });
 
-            // 2) Normal Summon: solo una carta que requiera NS puede permanecer activa.
-            // Prioridad: Starter > Extender > cualquier otra categoría.
+            // 2) Normal Summon: solo una carta de CUALQUIER categoría puede conservarla.
+            // No existe prioridad por categoría: la primera carta elegible de la mano la ocupa.
             const nsCandidates = hand.map((card, index) => ({ card, index }))
                 .filter(item => !isBrick[item.index] && item.card.cat !== 'Bricks' && item.card.ns);
             if (nsCandidates.length > 1) {
-                const priority = card => card.cat === 'Starters' ? 0 : card.cat === 'Extenders' ? 1 : 2;
-                nsCandidates.sort((a, b) => priority(a.card) - priority(b.card));
                 nsCandidates.slice(1).forEach(item => {
                     isBrick[item.index] = true;
                     brickReason[item.index] = 'Normal Summon';
@@ -2538,6 +2616,18 @@
                 }
             });
 
+            // 4) Extenders: basta con que exista al menos un Starter REAL en la mano original.
+            // El Starter habilita a los Extenders aunque luego haya sido convertido en Brick.
+            const hasOriginalStarter = hand.some(card => card.cat === 'Starters');
+            if (!hasOriginalStarter) {
+                hand.forEach((card, index) => {
+                    if (card.cat === 'Extenders' && !isBrick[index]) {
+                        isBrick[index] = true;
+                        brickReason[index] = 'No Starter';
+                    }
+                });
+            }
+
             // ProLAB evalúa los criterios sobre la mano original y utiliza las marcas de redundancia
             // del motor existente para identificar el total de Bricks naturales + generados.
             if (handSize === 5) {
@@ -2546,14 +2636,13 @@
                     const result = handProblems[problem.id];
                     if (!result || !result.active) return;
                     prolabStats[problem.id].handsWithProblem++;
-                    prolabStats[problem.id].totalInstances += result.instances;
                 });
             }
 
             const handCount = { Starters: 0, Extenders: 0, "Hand Traps": 0, "Board Breakers": 0, Bricks: 0 };
             let naturalCount = 0;
             let redundancyCount = 0;
-            const causeCount = { HOPT: 0, "Normal Summon": 0, Searcher: 0 };
+            const causeCount = { HOPT: 0, "Normal Summon": 0, Searcher: 0, "No Starter": 0 };
 
             hand.forEach((card, index) => {
                 if (card.cat === 'Bricks') {
@@ -2577,14 +2666,16 @@
             brickTotals.redundancy += redundancyCount;
 
             for (const cat of categories) {
-                stats[cat].push(handCount[cat]);
                 if (handCount[cat] >= 1) successCount[cat]++;
             }
 
             // Agrupación real por mano: 1 Hand Trap + 1 Board Breaker = 2 Interrupciones.
             const interruptionCount = handCount["Hand Traps"] + handCount["Board Breakers"];
-            interruptionStats.push(interruptionCount);
             if (interruptionCount >= 1) interruptionSuccessCount++;
+
+            // Cada mano se clasifica de forma independiente después de todas las conversiones a Brick.
+            const handTier = classifyHandTier(handCount);
+            tierCounts[handTier]++;
 
             // La moda conjunta se calcula sobre las cuatro categorías visibles, no sobre las cinco originales.
             const displayHandCount = {
@@ -2598,58 +2689,20 @@
             if (!jointCombinations[jointKey]) jointCombinations[jointKey] = { ...displayHandCount };
         }
 
-        // Moda individual: se conserva para el cálculo del TIER.
-        const modaResult = {};
-        const individualModeInfo = {};
-        categories.forEach(cat => {
-            const counts = {};
-            stats[cat].forEach(value => counts[value] = (counts[value] || 0) + 1);
-
-            let maxF = 0;
-            let rawModeValue = 0;
-            for (const value in counts) {
-                if (counts[value] > maxF) {
-                    maxF = counts[value];
-                    rawModeValue = parseInt(value, 10);
-                }
-            }
-
-            const rawModeFrequency = (maxF / iterations) * 100;
-            let tierModeValue = rawModeValue;
-            const threshold = cat === 'Bricks' ? 0.45 : 0.6;
-            if (tierModeValue === 0 && (successCount[cat] / iterations) >= threshold) tierModeValue = 1;
-
-            modaResult[cat] = tierModeValue;
-            individualModeInfo[cat] = { value: rawModeValue, frequency: rawModeFrequency, tierValue: tierModeValue };
-        });
-
-        // Moda de INTERRUPCIONES calculada directamente sobre (Hand Traps + Board Breakers) de cada mano.
-        const interruptionCounts = {};
-        interruptionStats.forEach(value => interruptionCounts[value] = (interruptionCounts[value] || 0) + 1);
-        let interruptionRawMode = 0;
-        let interruptionMaxFrequency = 0;
-        Object.entries(interruptionCounts).forEach(([value, count]) => {
-            if (count > interruptionMaxFrequency) {
-                interruptionRawMode = Number(value);
-                interruptionMaxFrequency = count;
-            }
-        });
-        let interruptionTierMode = interruptionRawMode;
-        if (interruptionTierMode === 0 && (interruptionSuccessCount / iterations) >= 0.6) interruptionTierMode = 1;
-        const interruptionModeInfo = {
-            value: interruptionRawMode,
-            frequency: interruptionMaxFrequency / iterations * 100,
-            tierValue: interruptionTierMode
-        };
-        modaResult["Hand Traps + Board Breakers"] = interruptionTierMode;
-        individualModeInfo.Interrupciones = interruptionModeInfo;
-
         // Moda conjunta: combinación de las cuatro categorías visibles más frecuente en una mano.
         const maxJointFrequency = Math.max(...Object.values(jointCounts));
         const tiedJointKeys = Object.keys(jointCounts).filter(key => jointCounts[key] === maxJointFrequency);
         const selectedJointKey = tiedJointKeys[Math.floor(Math.random() * tiedJointKeys.length)];
         const jointMode = jointCombinations[selectedJointKey];
         const jointFrequency = (maxJointFrequency / iterations) * 100;
+        const compositionTier = classifyHandTier({
+            Starters: jointMode.Starters,
+            Extenders: jointMode.Extenders,
+            "Hand Traps": jointMode.Interrupciones,
+            "Board Breakers": 0,
+            Bricks: jointMode.Bricks
+        });
+        renderTierResult(compositionTier, tierTargetId);
         const jointTotal = displayCategories.reduce((sum, cat) => sum + jointMode[cat], 0);
         if (jointTotal !== handSize) {
             throw new Error(`Error en moda conjunta: la suma (${jointTotal}) no coincide con el tamaño de mano (${handSize}).`);
@@ -2693,36 +2746,57 @@
         jointSummary.style.cssText = 'font-size:12px; line-height:1.5; margin:0 0 12px; color:var(--ios-text);';
         jointSummary.innerHTML =
             `<div style="font-weight:800; margin-bottom:4px;">Moda conjunta: ${maxJointFrequency.toLocaleString('es-ES')} de ${iterations.toLocaleString('es-ES')} simulaciones (${jointFrequency.toFixed(1)}%)</div>` +
-            `<div style="color:var(--ios-secondary);">Composición de la mano: ${displayCategories.map(cat => `${cat}: ${jointMode[cat]}`).join(' · ')}</div>`;
+            `<div style="color:var(--ios-secondary);">Composición de la mano: ${displayCategories.map(cat => `${cat}: ${jointMode[cat]}`).join(' · ')}</div>` +
+            `<div style="margin-top:4px; font-weight:800;">TIER de la composición más frecuente: ${compositionTier === 'ERROR' ? 'ERROR' : `TIER ${compositionTier}`}</div>`;
         consList.appendChild(jointSummary);
 
-        // Panel para diferenciar Bricks naturales de los generados por redundancia.
+        // Desglose de Bricks plegable: el contenido ocupa espacio en el flujo normal al abrirse.
         const brickSummary = document.createElement('div');
-        brickSummary.className = 'brick-summary';
-        brickSummary.style.cssText = 'font-size:11px; line-height:1.6; margin:0 0 12px; padding:10px; background:#FFF4F4; border:1px solid #F2D0D0; border-radius:9px; color:var(--ios-text);';
-        brickSummary.innerHTML =
+        brickSummary.className = 'brick-summary brick-disclosure';
+        brickSummary.style.cssText = 'font-size:11px; line-height:1.6; margin:0 0 12px; padding:0; background:#FFF4F4; border:1px solid #F2D0D0; border-radius:9px; color:var(--ios-text); overflow:hidden;';
+        const brickTrigger = document.createElement('button');
+        brickTrigger.type = 'button';
+        brickTrigger.className = 'brick-disclosure-trigger';
+        brickTrigger.textContent = 'Pulse para mayor detalle de Bricks';
+        brickTrigger.setAttribute('aria-expanded', 'false');
+        brickTrigger.style.cssText = 'display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:38px; padding:9px 12px; border:0; background:transparent; color:var(--ios-text); font:inherit; font-weight:800; cursor:pointer; text-align:center;';
+        const brickDisclosureContent = document.createElement('div');
+        brickDisclosureContent.className = 'brick-disclosure-content';
+        brickDisclosureContent.style.cssText = 'max-height:0; opacity:0; overflow:hidden; padding:0 10px; transition:max-height .32s ease, opacity .22s ease, padding .32s ease;';
+        brickDisclosureContent.innerHTML =
             `<div style="font-weight:800; margin-bottom:5px; color:var(--ios-text);">Desglose de Bricks en la mano</div>` +
             `<div>Bricks naturales: <b>${naturalInfo.mode}</b> por mano como moda (${naturalInfo.frequency.toFixed(1)}% de las simulaciones). Presencia: ${(brickPresence.natural / iterations * 100).toFixed(1)}%.</div>` +
             `<div>Bricks por redundancia: <b>${redundancyInfo.mode}</b> por mano como moda (${redundancyInfo.frequency.toFixed(1)}% de las simulaciones). Presencia: ${(brickPresence.redundancy / iterations * 100).toFixed(1)}%.</div>` +
             `<div style="margin-top:6px; color:var(--ios-secondary);">Redundancia por causa (moda y frecuencia): ` +
             `HOPT ${causeInfo.HOPT.mode} (${causeInfo.HOPT.frequency.toFixed(1)}%) · ` +
             `Normal Summon ${causeInfo["Normal Summon"].mode} (${causeInfo["Normal Summon"].frequency.toFixed(1)}%) · ` +
-            `Searcher ${causeInfo.Searcher.mode} (${causeInfo.Searcher.frequency.toFixed(1)}%)</div>` +
+            `Searcher ${causeInfo.Searcher.mode} (${causeInfo.Searcher.frequency.toFixed(1)}%) · ` +
+            `Extenders sin Starter ${causeInfo["No Starter"].mode} (${causeInfo["No Starter"].frequency.toFixed(1)}%)</div>` +
             `<div style="margin-top:5px; color:var(--ios-secondary);">Promedio por mano: naturales ${(brickTotals.natural / iterations).toFixed(2)} · redundancia ${(brickTotals.redundancy / iterations).toFixed(2)}.</div>`;
+        const closeBrickDisclosure = () => {
+            brickDisclosureContent.style.maxHeight = '0px';
+            brickDisclosureContent.style.opacity = '0';
+            brickDisclosureContent.style.paddingTop = '0';
+            brickDisclosureContent.style.paddingBottom = '0';
+            brickTrigger.setAttribute('aria-expanded', 'false');
+        };
+        const openBrickDisclosure = () => {
+            brickDisclosureContent.style.paddingTop = '10px';
+            brickDisclosureContent.style.paddingBottom = '10px';
+            brickDisclosureContent.style.maxHeight = `${brickDisclosureContent.scrollHeight + 20}px`;
+            brickDisclosureContent.style.opacity = '1';
+            brickTrigger.setAttribute('aria-expanded', 'true');
+        };
+        brickTrigger.addEventListener('click', () => {
+            if (brickTrigger.getAttribute('aria-expanded') === 'true') closeBrickDisclosure();
+            else openBrickDisclosure();
+        });
+        brickSummary.addEventListener('mouseleave', closeBrickDisclosure);
+        brickSummary.append(brickTrigger, brickDisclosureContent);
         consList.appendChild(brickSummary);
 
-        const individualSummary = document.createElement('div');
-        individualSummary.className = 'individual-summary';
-        individualSummary.style.cssText = 'font-size:11px; line-height:1.6; margin:0 0 12px; padding:9px 10px; background:#F2F2F7; border-radius:9px; color:var(--ios-text);';
-        individualSummary.innerHTML = '<div style="font-weight:800; margin-bottom:4px;">Moda individual por categoría de análisis</div>' +
-            displayCategories.map(cat => {
-                const info = individualModeInfo[cat];
-                const adjustment = info.value !== info.tierValue
-                    ? ` <span style="color:var(--ios-secondary);">(valor para TIER: ${info.tierValue})</span>`
-                    : '';
-                return `<div>${cat}: <b>${info.value}</b> (${info.frequency.toFixed(1)}%)${adjustment}</div>`;
-            }).join('');
-        consList.appendChild(individualSummary);
+        // Sustituye el antiguo bloque de moda individual por la recurrencia de TIER de las 10.000 manos.
+        const tierSummary = renderTierFrequency(tierCounts, iterations, tierTargetId, consList);
 
         // Probabilidad de presencia por las cuatro categorías visibles; Hand Traps y Board Breakers se agrupan.
         const displaySuccessCounts = {
@@ -2754,7 +2828,14 @@
             renderProLABBars(prolabProblems, iterations);
         }
 
-        return modaResult;
+        return {
+            handSize,
+            iterations,
+            tierCounts: { ...tierCounts },
+            dominantTier: tierSummary.dominantTier,
+            compositionTier,
+            jointMode: { ...jointMode }
+        };
     }
 
     function prolabTemperatureColor(index, total) {
@@ -2781,7 +2862,6 @@
 
         ordered.forEach((item, index) => {
             const hands = item.handsWithProblem || 0;
-            const instances = item.totalInstances || 0;
             const pctOfSims = iterations > 0 ? ((hands / iterations) * 100).toFixed(1) : '0.0';
             const barWidthPct = ((hands / maxHands) * 100).toFixed(1);
             const row = document.createElement('div');
@@ -2794,7 +2874,7 @@
             label.textContent = item.label.replace(/^\d+\.\s*/, '').toUpperCase();
             const metric = document.createElement('span');
             metric.className = 'prolab-metric';
-            metric.innerHTML = `<b>${hands.toLocaleString('es-ES')}</b> manos (${pctOfSims}%) · ${instances.toLocaleString('es-ES')} casos`;
+            metric.innerHTML = `<b>${hands.toLocaleString('es-ES')}</b> manos (${pctOfSims}%)`;
             top.append(label, metric);
 
             const description = document.createElement('div');
