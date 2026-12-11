@@ -832,9 +832,9 @@
             .deck-management-actions { gap:5px; }
             .deck-management-actions #openDeckTopBtn { padding:7px 9px; font-size:9px; }
         }
-        .deck-panel .decklist-toolbar { align-items:center; }
+        .deck-panel .decklist-toolbar { align-items:center; justify-content:flex-end; }
         .deck-panel .decklist-toolbar .deck-legend {
-            margin:0; padding:0; flex:0 1 auto; justify-content:flex-end;
+            width:100%; margin:0; padding:0; flex:1 1 auto; justify-content:flex-end; text-align:right;
             gap:5px 10px; font-size:8px;
         }
         .hand-simulator {
@@ -971,6 +971,49 @@
             row-gap: 7px;
         }
         .deck-card-slot { overflow: visible; }
+
+        /* Corrección integral de botones en pantallas verticales estrechas. */
+        @media (max-width:700px) and (orientation:portrait) {
+            .workspace-grid, .primary-workspace, .workspace-topbar, .left-top-panel,
+            .deck-panel, .deck-management-actions, .workspace-mode-actions,
+            .intake-card, .intake-actions, .queue-card, .queue-main,
+            .results-area, .results-tab-panel, .result-card, .consistency-list {
+                min-width:0; max-width:100%;
+            }
+            button {
+                min-width:0; max-width:100%; box-sizing:border-box;
+                white-space:normal; overflow-wrap:anywhere; word-break:normal;
+                text-align:center; line-height:1.2;
+            }
+            .workspace-topbar { align-items:stretch; gap:6px; }
+            .workspace-mode-actions, .deck-management-actions {
+                min-width:0; max-width:100%; flex-wrap:wrap; gap:5px;
+            }
+            .workspace-mode-actions { flex:1 1 100%; }
+            .deck-management-actions { flex:1 1 100%; }
+            .workspace-mode-actions button, .deck-management-actions button,
+            .deck-management-actions #mainBtn, .deck-management-actions #openDeckTopBtn {
+                flex:1 1 0; min-width:0; max-width:100%;
+                height:auto; min-height:30px; padding:7px 6px;
+                white-space:normal; overflow-wrap:anywhere; font-size:9px;
+            }
+            .intake-actions { flex-wrap:wrap; align-items:stretch; }
+            .intake-actions button { flex:1 1 125px; min-width:0; max-width:100%;
+                white-space:normal; overflow-wrap:anywhere; padding:9px 6px; line-height:1.2; }
+            .queue-controls { min-width:0; max-width:100%; flex-wrap:wrap; }
+            .queue-controls button { flex:0 1 auto; min-width:0; max-width:100%;
+                white-space:normal; overflow-wrap:anywhere; line-height:1.15; }
+            .inspector-copy-actions { min-width:0; grid-template-columns:repeat(2,minmax(0,1fr)); }
+            .inspector-copy-actions button, .inspector-delete-copy {
+                min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere;
+                line-height:1.2; padding:6px 3px;
+            }
+            .deck-analyze-row { min-width:0; flex-wrap:wrap; }
+            .deck-analyze-row .btn-ios { min-width:0; max-width:100%; white-space:normal; }
+            .results-tabs { min-width:0; max-width:100%; flex-wrap:wrap; }
+            .results-tabs .results-tab { flex:1 1 42%; min-width:0; max-width:100%;
+                white-space:normal; overflow-wrap:anywhere; line-height:1.15; }
+        }
 </style>
 </head>
 <body>
@@ -989,7 +1032,6 @@
             <button type="button" id="show-deck-btn" class="mode-button" onclick="setWorkspaceMode('deck')">DECKLIST</button>
           </div>
           <div class="deck-management-actions">
-            <span class="deck-total-inline">TOTAL <b id="deck-total-top">0</b>/60</span>
             <button type="button" id="openDeckTopBtn" onclick="setWorkspaceMode('intake'); toggleCloudList()">ABRIR DECK</button>
             <button id="syncBtn" class="btn-purple" onclick="handleSyncClick()">GUARDAR DECK</button>
             <button id="deleteBtn" class="btn-clear" onclick="handleDeleteClick()">CLEAR DECK</button>
@@ -1032,7 +1074,7 @@
         </section>
         <section class="deck-panel" id="deck-view">
             <div class="deck-panel-heading"><strong id="decklist-title">INSERTE NOMBRE DECK</strong><span class="deck-panel-hint" id="deck-size-display">Main Deck: 0 Cartas</span></div>
-            <div class="decklist-toolbar"><div class="deck-legend"><span><i class="legend-starter"></i>Starter</span><span><i class="legend-extender"></i>Extender</span><span><i class="legend-handtrap"></i>Hand Trap</span><span><i class="legend-boardbreaker"></i>Board Breaker</span><span><i class="legend-brick"></i>Brick</span></div></div>
+            <div class="decklist-toolbar"><div class="deck-legend"><span><i class="legend-starter"></i>Starter: <b id="legend-count-starters">0</b></span><span><i class="legend-extender"></i>Extender: <b id="legend-count-extenders">0</b></span><span><i class="legend-handtrap"></i>Hand Trap: <b id="legend-count-handtraps">0</b></span><span><i class="legend-boardbreaker"></i>Board Breaker: <b id="legend-count-boardbreakers">0</b></span><span><i class="legend-brick"></i>Brick: <b id="legend-count-bricks">0</b></span></div></div>
             <div class="deck-visual-layout">
                 <aside class="card-inspector" id="card-inspector"><div class="inspector-placeholder">Haz clic en una carta para ver su imagen y propiedades.</div></aside>
                 <div class="deck-center-column">
@@ -1100,10 +1142,10 @@
                 <div id="capture-container">
                     <div id="tier-result" class="tier-card">
                         <div class="tier-label">CLASIFICACIÓN</div>
-                        <div id="tier-text" class="tier-value">TIER ERROR</div>
+                        <div id="tier-text" class="tier-value">MANO INJUGABLE</div>
                     </div>
                     <div class="result-card">
-                        <div class="category-title" style="color:var(--ios-text)">Mano Probable: Turno 1 (5 cartas)</div>
+                        <div class="category-title" style="color:var(--ios-text)">Moda individual por clasificación: Turno 1 (5 cartas)</div>
                         <div id="bar-t1" class="hand-bar-container"></div>
                         <div id="cons-t1" class="consistency-list"></div>
                     </div>
@@ -1113,10 +1155,10 @@
             <section id="tab-hand6" class="results-tab-panel">
                 <div id="tier-result-6" class="tier-card">
                     <div class="tier-label">CLASIFICACIÓN</div>
-                    <div id="tier-text-6" class="tier-value">TIER ERROR</div>
+                    <div id="tier-text-6" class="tier-value">MANO INJUGABLE</div>
                 </div>
                 <div class="result-card">
-                    <div class="category-title" style="color:var(--ios-text)">Mano Probable: Turno 2 (6 cartas)</div>
+                    <div class="category-title" style="color:var(--ios-text)">Moda individual por clasificación: Turno 2 (6 cartas)</div>
                     <div id="bar-t2" class="hand-bar-container"></div>
                     <div id="cons-t2" class="consistency-list"></div>
                 </div>
@@ -1827,17 +1869,29 @@
 
     function updateTotal() {
         let t = 0;
+        const legendCountIds = {
+            "Starters": "legend-count-starters",
+            "Extenders": "legend-count-extenders",
+            "Hand Traps": "legend-count-handtraps",
+            "Board Breakers": "legend-count-boardbreakers",
+            "Bricks": "legend-count-bricks"
+        };
         categories.forEach(cat => {
             const catId = `cat-${cat.replace(/\s/g, '')}`;
             let catSum = 0;
-            document.querySelectorAll(`#${catId} .i-qty`).forEach(i => catSum += parseInt(i.value || 0));
+            document.querySelectorAll(`#${catId} .i-qty`).forEach(i => {
+                const qty = Number.parseInt(i.value || 0, 10);
+                if (Number.isFinite(qty)) catSum += qty;
+            });
             t += catSum;
+            const legendCount = document.getElementById(legendCountIds[cat]);
+            if (legendCount) legendCount.textContent = catSum;
         });
         const badge = document.getElementById('deck-total');
-        badge.innerText = t;
-        badge.style.color = (t < 40 || t > 60) ? 'var(--ios-red)' : 'var(--ios-green)';
-        const topTotal = document.getElementById('deck-total-top');
-        if (topTotal) topTotal.textContent = t;
+        if (badge) {
+            badge.innerText = t;
+            badge.style.color = (t < 40 || t > 60) ? 'var(--ios-red)' : 'var(--ios-green)';
+        }
         const deckTitle = document.getElementById('decklist-title');
         const deckSize = document.getElementById('deck-size-display');
         const currentDeckName = (document.getElementById('deck-name')?.value || '').trim();
@@ -2427,11 +2481,30 @@
         return "ERROR";
     }
 
+    // TIER GLOBAL: compara acumulativamente el bloque inferior contra el superior.
+    // El empate (50/50) siempre se asigna al bloque inferior.
+    function calculateGlobalTier(tierCounts) {
+        const count = tier => Number(tierCounts[tier] || 0);
+        const comparisons = [
+            { lower: ["ERROR"], upper: ["D", "C", "B", "A", "S"], result: "ERROR" },
+            { lower: ["ERROR", "D"], upper: ["C", "B", "A", "S"], result: "D" },
+            { lower: ["ERROR", "D", "C"], upper: ["B", "A", "S"], result: "C" },
+            { lower: ["ERROR", "D", "C", "B"], upper: ["A", "S"], result: "B" },
+            { lower: ["ERROR", "D", "C", "B", "A"], upper: ["S"], result: "A" }
+        ];
+        for (const comparison of comparisons) {
+            const lowerTotal = comparison.lower.reduce((sum, tier) => sum + count(tier), 0);
+            const upperTotal = comparison.upper.reduce((sum, tier) => sum + count(tier), 0);
+            if (upperTotal <= lowerTotal) return comparison.result;
+        }
+        return "S";
+    }
+
     function renderTierResult(tier, targetId) {
         const tierDiv = document.getElementById(targetId);
         if (!tierDiv) return;
         tierDiv.className = 'tier-value';
-        tierDiv.innerText = tier === "ERROR" ? "TIER ERROR" : `TIER ${tier}`;
+        tierDiv.innerText = tier === "ERROR" ? "MANO INJUGABLE" : `TIER ${tier}`;
         tierDiv.classList.add(`tier-${tier}`);
     }
 
@@ -2441,9 +2514,6 @@
         const tieOrder = { ERROR:0, D:1, C:2, B:3, A:4, S:5 };
         const ordered = Object.keys(tieOrder).map(tier => ({ tier, count:tierCounts[tier] || 0 }))
             .sort((a, b) => b.count - a.count || tieOrder[a.tier] - tieOrder[b.tier]);
-        const maxCount = Math.max(...ordered.map(item => item.count));
-        const dominant = ordered.find(item => item.count === maxCount)?.tier || "ERROR";
-
         const wrapper = document.createElement('div');
         wrapper.className = 'tier-frequency-summary';
         wrapper.style.cssText = 'font-size:11px; line-height:1.5; margin:0 0 12px; padding:10px; background:var(--ios-card, #F2F2F7); border:1px solid var(--ios-border, rgba(120,120,128,.18)); border-radius:10px; color:var(--ios-text);';
@@ -2460,7 +2530,7 @@
             line.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:3px;';
             const name = document.createElement('span');
             name.style.cssText = `font-weight:800; color:${tierColors[item.tier]}; min-width:54px;`;
-            name.textContent = item.tier === 'ERROR' ? 'ERROR' : `TIER ${item.tier}`;
+            name.textContent = item.tier === 'ERROR' ? 'MANO INJUGABLE' : `TIER ${item.tier}`;
             const metric = document.createElement('span');
             metric.style.cssText = 'font-variant-numeric:tabular-nums; text-align:right;';
             metric.textContent = `${item.count.toLocaleString('es-ES')} manos · ${(item.count / iterations * 100).toFixed(2)}%`;
@@ -2473,12 +2543,8 @@
             row.append(line, track);
             wrapper.appendChild(row);
         });
-        const footer = document.createElement('div');
-        footer.style.cssText = 'margin-top:3px; padding-top:7px; border-top:1px solid var(--ios-border, rgba(120,120,128,.18)); font-weight:800;';
-        footer.textContent = `TIER predominante: ${dominant === 'ERROR' ? 'ERROR' : `TIER ${dominant}`} · ${maxCount.toLocaleString('es-ES')} manos`;
-        wrapper.appendChild(footer);
         consList.appendChild(wrapper);
-        return { dominantTier:dominant, tierCounts:{...tierCounts}, ordered };
+        return { tierCounts:{...tierCounts}, ordered };
     }
 
     function validateCondition(val, min, op1, op2, max) {
@@ -2702,7 +2768,8 @@
             "Board Breakers": 0,
             Bricks: jointMode.Bricks
         });
-        renderTierResult(compositionTier, tierTargetId);
+        const globalTier = calculateGlobalTier(tierCounts);
+        renderTierResult(globalTier, tierTargetId);
         const jointTotal = displayCategories.reduce((sum, cat) => sum + jointMode[cat], 0);
         if (jointTotal !== handSize) {
             throw new Error(`Error en moda conjunta: la suma (${jointTotal}) no coincide con el tamaño de mano (${handSize}).`);
@@ -2747,7 +2814,7 @@
         jointSummary.innerHTML =
             `<div style="font-weight:800; margin-bottom:4px;">Moda conjunta: ${maxJointFrequency.toLocaleString('es-ES')} de ${iterations.toLocaleString('es-ES')} simulaciones (${jointFrequency.toFixed(1)}%)</div>` +
             `<div style="color:var(--ios-secondary);">Composición de la mano: ${displayCategories.map(cat => `${cat}: ${jointMode[cat]}`).join(' · ')}</div>` +
-            `<div style="margin-top:4px; font-weight:800;">TIER de la composición más frecuente: ${compositionTier === 'ERROR' ? 'ERROR' : `TIER ${compositionTier}`}</div>`;
+            `<div style="margin-top:4px; font-weight:800;">TIER de la composición más frecuente: ${compositionTier === 'ERROR' ? 'MANO INJUGABLE' : `TIER ${compositionTier}`}</div>`;
         consList.appendChild(jointSummary);
 
         // Desglose de Bricks plegable: el contenido ocupa espacio en el flujo normal al abrirse.
@@ -2798,13 +2865,21 @@
         // Sustituye el antiguo bloque de moda individual por la recurrencia de TIER de las 10.000 manos.
         const tierSummary = renderTierFrequency(tierCounts, iterations, tierTargetId, consList);
 
-        // Probabilidad de presencia por las cuatro categorías visibles; Hand Traps y Board Breakers se agrupan.
+        // Probabilidad de obtener al menos una copia por categoría; no altera el cálculo original.
+        // Hand Traps y Board Breakers permanecen agrupados como Interrupciones.
         const displaySuccessCounts = {
             Starters: successCount.Starters,
             Extenders: successCount.Extenders,
             Interrupciones: interruptionSuccessCount,
             Bricks: successCount.Bricks
         };
+        const probabilityCard = document.createElement('div');
+        probabilityCard.className = 'probability-at-least-one';
+        probabilityCard.style.cssText = 'font-size:11px; line-height:1.5; margin:0 0 12px; padding:10px; background:var(--ios-card, #F2F2F7); border:1px solid var(--ios-border, rgba(120,120,128,.18)); border-radius:10px; color:var(--ios-text);';
+        const probabilityHeading = document.createElement('div');
+        probabilityHeading.style.cssText = 'font-weight:800; margin-bottom:9px;';
+        probabilityHeading.textContent = 'PROBABILIDAD DE OBTENER AL MENOS 1 COPIA DE:';
+        probabilityCard.appendChild(probabilityHeading);
         displayCategories.forEach(cat => {
             const percent = ((displaySuccessCounts[cat] / iterations) * 100).toFixed(1);
             const wrapper = document.createElement('div');
@@ -2817,8 +2892,9 @@
             label.textContent = `${cat}: ${percent}%`;
             wrapper.appendChild(fill);
             wrapper.appendChild(label);
-            consList.appendChild(wrapper);
+            probabilityCard.appendChild(wrapper);
         });
+        consList.appendChild(probabilityCard);
 
         if (handSize === 5) {
             const prolabProblems = PROLAB_PROBLEM_DEFINITIONS.map(problem => ({
@@ -2832,7 +2908,7 @@
             handSize,
             iterations,
             tierCounts: { ...tierCounts },
-            dominantTier: tierSummary.dominantTier,
+            globalTier,
             compositionTier,
             jointMode: { ...jointMode }
         };
