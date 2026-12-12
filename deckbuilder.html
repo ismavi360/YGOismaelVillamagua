@@ -2839,11 +2839,11 @@
     function calculateConsistencyPower(tierCounts, iterations) {
         const weightedPoints =
             Number(tierCounts.S || 0) * 3 +
-            Number(tierCounts.A || 0) * 2 +
-            Number(tierCounts.B || 0) * 1.5 +
-            Number(tierCounts.C || 0) * 1 +
-            Number(tierCounts.D || 0) * 0.5 +
-            Number(tierCounts.ERROR || 0) * -1.5;
+            Number(tierCounts.A || 0) * 2.7 +
+            Number(tierCounts.B || 0) * 2.4 +
+            Number(tierCounts.C || 0) * 2.1 +
+            Number(tierCounts.D || 0) * 1.8 +
+            Number(tierCounts.ERROR || 0) * 0;
         return (weightedPoints / (iterations * 3)) * 100;
     }
 
