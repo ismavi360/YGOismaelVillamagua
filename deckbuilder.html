@@ -382,6 +382,30 @@
         body.dark-mode .prolab-card { background:var(--ios-card); color:var(--ios-text); }
         body.dark-mode .prolab-track { background:#263548; }
 
+        .deck-panel-heading #decklist-title { min-width:0; flex:1 1 auto; display:flex; align-items:center; flex-wrap:wrap; gap:4px 6px; }
+        .deck-panel-heading #decklist-title .deck-title-name { min-width:0; }
+        .deck-title-name { font-weight:950; overflow-wrap:anywhere; }
+        .deck-title-cp { font-size:10px; font-weight:850; color:var(--ios-secondary); letter-spacing:0; }
+        .cp-status-led { display:inline-block; width:9px; height:9px; flex:0 0 9px; border-radius:50%; background:#64748B; box-shadow:inset 0 0 0 1px rgba(0,0,0,.16); }
+        .cp-status-led.current { background:#22C55E; box-shadow:0 0 7px rgba(34,197,94,.55); }
+        .vs-deck-card { margin-top:12px; padding:12px; border:1px solid var(--ios-gray); border-radius:12px; background:var(--ios-card); color:var(--ios-text); }
+        .vs-deck-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px; }
+        .vs-deck-title { font-size:13px; font-weight:950; letter-spacing:.5px; }
+        .vs-deck-subtitle { color:var(--ios-secondary); font-size:10px; line-height:1.4; margin-bottom:12px; }
+        .vs-deck-list { display:flex; flex-direction:column; gap:10px; }
+        .vs-deck-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; align-items:center; }
+        .vs-deck-name { min-width:0; font-size:11px; font-weight:850; overflow-wrap:anywhere; }
+        .vs-deck-score { font-size:11px; font-weight:950; font-variant-numeric:tabular-nums; white-space:nowrap; }
+        .vs-deck-track { grid-column:1 / -1; height:9px; border-radius:6px; background:#E5E5EA; position:relative; overflow:hidden; }
+        .vs-deck-zero { position:absolute; left:33.333%; top:0; bottom:0; width:1px; background:#64748B; z-index:2; }
+        .vs-deck-fill { position:absolute; top:0; bottom:0; border-radius:6px; }
+        .vs-deck-fill.positive { background:#22C55E; }
+        .vs-deck-fill.negative { background:#EF4444; }
+        .vs-deck-row.current .vs-deck-name, .vs-deck-row.current .vs-deck-score { color:var(--ios-green); }
+        .vs-deck-empty { color:var(--ios-secondary); font-size:11px; line-height:1.5; text-align:center; padding:10px 4px; }
+        body.dark-mode .vs-deck-card { background:var(--ios-card); border-color:#39485D; }
+        body.dark-mode .vs-deck-track { background:#263548; }
+
         #capture-container { max-width:none; }
         .powerup-area { margin-top:0; padding:14px; border-radius:14px; background:white; box-shadow:var(--shadow); font-size:13px; line-height:1.5; }
         #prob-table-container { margin-top:0; overflow-x:auto; scrollbar-width:none; background:white; border-radius:14px; padding:12px; box-shadow:var(--shadow); }
@@ -1192,6 +1216,16 @@
                         <div class="prolab-empty">Ejecuta ANALIZAR DECK para ver la frecuencia de los 11 problemas en manos de 5 cartas.</div>
                     </div>
                 </div>
+                <section class="vs-deck-card" id="vs-deck-section">
+                    <div class="vs-deck-heading">
+                        <span class="vs-deck-title">VS DECK</span>
+                        <span class="prolab-subtitle">CONSISTENCY POWER</span>
+                    </div>
+                    <div class="vs-deck-subtitle">Comparación del deck actual contra los decks guardados en tu biblioteca.</div>
+                    <div id="vs-deck-list" class="vs-deck-list">
+                        <div class="vs-deck-empty">Ejecuta ANALIZAR DECK para calcular el Consistency Power y comparar tus decks.</div>
+                    </div>
+                </section>
             </section>
         </div>
     </div>
@@ -1278,6 +1312,51 @@
             const docSnap = await getDoc(docRef);
             if (docSnap.exists()) { localStorage.setItem('ygo_deck_save', JSON.stringify(docSnap.data())); location.reload(); }
         } catch (e) { alert("Error al cargar."); }
+    };
+
+    window.getSavedDeckScores = async () => {
+        const snapshot = await getDocs(collection(db, "decks"));
+        const scoreCategories = ["Starters", "Extenders", "Hand Traps", "Board Breakers", "Bricks"];
+        const normalizeSavedName = value => String(value || '').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+        const buildSavedFingerprint = data => {
+            const deckSnapshot = {};
+            scoreCategories.forEach(cat => {
+                deckSnapshot[cat] = (Array.isArray(data[cat]) ? data[cat] : [])
+                    .map(card => ({
+                        name: String(card.name || '').trim(),
+                        qty: Number(card.qty) || 0,
+                        hopt: !!card.hopt,
+                        normalSummon: !!card.normalSummon,
+                        searcher: !!card.searcher,
+                        searchTarget: String(card.searchTarget || '')
+                    }))
+                    .filter(card => card.name || card.qty)
+                    .sort((a, b) => {
+                        const ak = `${normalizeSavedName(a.name)}|${a.qty}|${a.hopt}|${a.normalSummon}|${a.searcher}|${a.searchTarget}`;
+                        const bk = `${normalizeSavedName(b.name)}|${b.qty}|${b.hopt}|${b.normalSummon}|${b.searcher}|${b.searchTarget}`;
+                        return ak.localeCompare(bk);
+                    });
+            });
+            const canonicalTierRules = (Array.isArray(data.tierRules) ? data.tierRules : []).map(rule => ({
+                name: String(rule.name || ''),
+                rules: Object.fromEntries(Object.keys(rule.rules || {}).sort().map(key => [key, Array.isArray(rule.rules[key]) ? [...rule.rules[key]] : rule.rules[key]]))
+            }));
+            return JSON.stringify({ deck: deckSnapshot, tierRules: canonicalTierRules });
+        };
+        return snapshot.docs.map(docSnap => {
+            const data = docSnap.data() || {};
+            const score = Number(data.consistencyPower);
+            const hasScore = Number.isFinite(score) && data.consistencyPower !== null && data.consistencyPower !== '';
+            const isCurrent = hasScore && !!data.cpFingerprint && data.cpFingerprint === buildSavedFingerprint(data);
+            return {
+                name: docSnap.id,
+                consistencyPower: isCurrent ? score : null,
+                hasStoredScore: hasScore,
+                cpIsCurrent: isCurrent,
+                cp1: Number.isFinite(Number(data.cp1)) ? Number(data.cp1) : null,
+                cp2: Number.isFinite(Number(data.cp2)) ? Number(data.cp2) : null
+            };
+        });
     };
 
     window.handleCloudDelete = async (name) => {
@@ -1416,6 +1495,7 @@
             rules: { "Starters": [0, "<=", "<=", 5], "Starters + Extenders": [0, "<=", "<=", 10], "Hand Traps + Board Breakers": [0, "<=", "<=", 10], "Bricks": [0, "<=", "<=", 5] } 
         });
         renderTierRules();
+        saveAll();
     }
 
     function renderTierRules() {
@@ -1596,8 +1676,143 @@
         renderDecklistView();
     }
 
+    function getAnalysisFingerprintFromData(data) {
+        const deckSnapshot = {};
+        categories.forEach(cat => {
+            deckSnapshot[cat] = (Array.isArray(data[cat]) ? data[cat] : [])
+                .map(card => ({
+                    name: String(card.name || '').trim(),
+                    qty: Number(card.qty) || 0,
+                    hopt: !!card.hopt,
+                    normalSummon: !!card.normalSummon,
+                    searcher: !!card.searcher,
+                    searchTarget: String(card.searchTarget || '')
+                }))
+                .filter(card => card.name || card.qty)
+                .sort((a, b) => {
+                    const ak = `${normalizeCardName(a.name)}|${a.qty}|${a.hopt}|${a.normalSummon}|${a.searcher}|${a.searchTarget}`;
+                    const bk = `${normalizeCardName(b.name)}|${b.qty}|${b.hopt}|${b.normalSummon}|${b.searcher}|${b.searchTarget}`;
+                    return ak.localeCompare(bk);
+                });
+        });
+        const canonicalTierRules = (Array.isArray(data.tierRules) ? data.tierRules : []).map(rule => ({
+            name: String(rule.name || ''),
+            rules: Object.fromEntries(Object.keys(rule.rules || {}).sort().map(key => [key, Array.isArray(rule.rules[key]) ? [...rule.rules[key]] : rule.rules[key]]))
+        }));
+        return JSON.stringify({ deck: deckSnapshot, tierRules: canonicalTierRules });
+    }
+
+    function updateConsistencyPowerDisplay(dataOverride = null) {
+        const data = dataOverride || JSON.parse(localStorage.getItem('ygo_deck_save') || '{}');
+        const currentFingerprint = getAnalysisFingerprintFromData(data);
+        const hasScore = Number.isFinite(Number(data.consistencyPower)) && data.consistencyPower !== null && data.consistencyPower !== '';
+        const isCurrent = hasScore && !!data.cpFingerprint && data.cpFingerprint === currentFingerprint;
+        const title = document.getElementById('decklist-title');
+        if (title) {
+            title.innerHTML = '';
+            const name = document.createElement('span');
+            name.className = 'deck-title-name';
+            name.textContent = (document.getElementById('deck-name')?.value || data.deckName || '').trim().toLocaleUpperCase('es-ES') || 'INSERTE NOMBRE DECK';
+            const cp = document.createElement('span');
+            cp.className = 'deck-title-cp';
+            cp.textContent = ` (Consistency Power: ${hasScore ? Number(data.consistencyPower).toFixed(2) + '%' : '--'})`;
+            const led = document.createElement('span');
+            led.className = `cp-status-led${isCurrent ? ' current' : ''}`;
+            led.title = isCurrent ? 'Datos actualizados' : 'Datos desactualizados: vuelve a analizar el deck';
+            led.setAttribute('aria-label', led.title);
+            title.append(name, cp, led);
+        }
+        const list = document.getElementById('vs-deck-list');
+        if (list && !hasScore) {
+            list.innerHTML = '<div class="vs-deck-empty">Todavía no existe un Consistency Power calculado para este deck.</div>';
+        } else if (list && hasScore && !isCurrent) {
+            list.innerHTML = '<div class="vs-deck-empty">El Consistency Power mostrado corresponde a una versión anterior del Decklist o de los criterios TIER. Vuelve a analizar para actualizar la comparación.</div>';
+        }
+        return { hasScore, isCurrent, currentFingerprint };
+    }
+
+    function persistConsistencyPower(cp1, cp2) {
+        const data = JSON.parse(localStorage.getItem('ygo_deck_save') || '{}');
+        const cp = (cp1 + cp2) / 2;
+        data.cp1 = cp1;
+        data.cp2 = cp2;
+        data.consistencyPower = cp;
+        data.cpFingerprint = getAnalysisFingerprintFromData(data);
+        data.cpUpdatedAt = new Date().toISOString();
+        localStorage.setItem('ygo_deck_save', JSON.stringify(data));
+        updateConsistencyPowerDisplay(data);
+        return cp;
+    }
+
+    async function refreshVsDeckComparison() {
+        const list = document.getElementById('vs-deck-list');
+        if (!list) return;
+        const currentData = JSON.parse(localStorage.getItem('ygo_deck_save') || '{}');
+        const currentScore = Number(currentData.consistencyPower);
+        if (!Number.isFinite(currentScore) || currentData.consistencyPower === null || currentData.consistencyPower === '') {
+            list.innerHTML = '<div class="vs-deck-empty">Calcula primero el Consistency Power del deck actual.</div>';
+            return;
+        }
+        list.innerHTML = '<div class="vs-deck-empty">Consultando decks guardados...</div>';
+        try {
+            const savedDecks = typeof window.getSavedDeckScores === 'function' ? await window.getSavedDeckScores() : [];
+            const currentName = String(currentData.deckName || '').trim().toLocaleUpperCase('es-ES');
+            const comparisons = [{ name: currentName || 'DECK ACTUAL', consistencyPower: currentScore, current: true }];
+            const otherDecks = savedDecks.filter(deck => String(deck.name || '').trim().toLocaleUpperCase('es-ES') !== currentName);
+            otherDecks
+                .filter(deck => Number.isFinite(deck.consistencyPower))
+                .forEach(deck => comparisons.push({ ...deck, current: false }));
+            const staleSavedCount = otherDecks.filter(deck => deck.hasStoredScore && !deck.cpIsCurrent).length;
+            comparisons.sort((a, b) => Number(b.current) - Number(a.current) || b.consistencyPower - a.consistencyPower);
+            list.innerHTML = '';
+            if (comparisons.length === 1) {
+                const staleNote = staleSavedCount ? ` Hay ${staleSavedCount} deck(s) con puntuación desactualizada; vuelve a analizarlos y guardarlos.` : '';
+                list.innerHTML = `<div class="vs-deck-empty">No hay otros decks guardados con Consistency Power vigente. Guarda otros decks después de analizarlos para compararlos aquí.${staleNote}</div>`;
+            }
+            if (comparisons.length > 1 && staleSavedCount) {
+                const staleNote = document.createElement('div');
+                staleNote.className = 'vs-deck-empty';
+                staleNote.textContent = `${staleSavedCount} deck(s) guardado(s) tienen CP desactualizado y no se incluyen en la comparación.`;
+                list.appendChild(staleNote);
+            }
+            comparisons.forEach(deck => {
+                const row = document.createElement('div');
+                row.className = `vs-deck-row${deck.current ? ' current' : ''}`;
+                const name = document.createElement('span');
+                name.className = 'vs-deck-name';
+                name.textContent = deck.current ? `${deck.name} (ACTUAL)` : deck.name;
+                const score = document.createElement('span');
+                score.className = 'vs-deck-score';
+                score.textContent = `${deck.consistencyPower.toFixed(2)}%`;
+                const track = document.createElement('div');
+                track.className = 'vs-deck-track';
+                const zero = document.createElement('span');
+                zero.className = 'vs-deck-zero';
+                const fill = document.createElement('span');
+                fill.className = `vs-deck-fill ${deck.consistencyPower < 0 ? 'negative' : 'positive'}`;
+                const clamped = Math.max(-50, Math.min(100, deck.consistencyPower));
+                const zeroPct = 100 / 3;
+                const valuePct = ((clamped + 50) / 150) * 100;
+                if (clamped >= 0) {
+                    fill.style.left = `${zeroPct}%`;
+                    fill.style.width = `${Math.max(0, valuePct - zeroPct)}%`;
+                } else {
+                    fill.style.left = `${valuePct}%`;
+                    fill.style.width = `${zeroPct - valuePct}%`;
+                }
+                track.append(zero, fill);
+                row.append(name, score, track);
+                list.appendChild(row);
+            });
+        } catch (error) {
+            list.innerHTML = '<div class="vs-deck-empty">No se pudo consultar la biblioteca de decks. Comprueba la conexión e inténtalo de nuevo.</div>';
+        }
+    }
+
     function saveAll() {
+        const previousData = JSON.parse(localStorage.getItem('ygo_deck_save')) || {};
         const dataToSave = {
+            ...previousData,
             deckName: document.getElementById('deck-name').value,
             deckFormat: document.getElementById('deck-format').value,
             tierRules: customTierRules,
@@ -1627,6 +1842,7 @@
         });
         localStorage.setItem('ygo_deck_save', JSON.stringify(dataToSave));
         updateTotal();
+        updateConsistencyPowerDisplay(dataToSave);
     }
 
     // La imagen de reverso se usa cuando la API no encuentra una carta.
@@ -1895,7 +2111,7 @@
         const deckTitle = document.getElementById('decklist-title');
         const deckSize = document.getElementById('deck-size-display');
         const currentDeckName = (document.getElementById('deck-name')?.value || '').trim();
-        if (deckTitle) deckTitle.textContent = currentDeckName ? currentDeckName.toLocaleUpperCase('es-ES') : 'INSERTE NOMBRE DECK';
+        if (deckTitle) updateConsistencyPowerDisplay();
         if (deckSize) deckSize.textContent = `Main Deck: ${t} Cartas`;
         const sync = document.getElementById('syncBtn');
         const clear = document.getElementById('deleteBtn');
@@ -2294,6 +2510,8 @@
         document.getElementById('results').classList.add('has-analysis');
         const t1Result = runSimulationModa(fullDeck, 5, 'bar-t1', 'cons-t1', 'tier-text');
         const t2Result = runSimulationModa(fullDeck, 6, 'bar-t2', 'cons-t2', 'tier-text-6');
+        persistConsistencyPower(t1Result.consistencyPower, t2Result.consistencyPower);
+        refreshVsDeckComparison();
         // Se conserva la clave histórica para no romper posibles datos guardados por versiones previas.
         localStorage.setItem('last_simulation_moda', JSON.stringify(t1Result));
         calculateProbabilityTable();
@@ -2618,6 +2836,17 @@
         };
     }
 
+    function calculateConsistencyPower(tierCounts, iterations) {
+        const weightedPoints =
+            Number(tierCounts.S || 0) * 3 +
+            Number(tierCounts.A || 0) * 2 +
+            Number(tierCounts.B || 0) * 1.5 +
+            Number(tierCounts.C || 0) * 1 +
+            Number(tierCounts.D || 0) * 0.5 +
+            Number(tierCounts.ERROR || 0) * -1.5;
+        return (weightedPoints / (iterations * 3)) * 100;
+    }
+
     function runSimulationModa(deck, handSize, barId, consId, tierTargetId) {
         const iterations = 10000;
         const successCount = { Starters: 0, Extenders: 0, "Hand Traps": 0, "Board Breakers": 0, Bricks: 0 };
@@ -2910,6 +3139,7 @@
             tierCounts: { ...tierCounts },
             globalTier,
             compositionTier,
+            consistencyPower: calculateConsistencyPower(tierCounts, iterations),
             jointMode: { ...jointMode }
         };
     }
