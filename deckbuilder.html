@@ -397,7 +397,6 @@
         .vs-deck-name { min-width:0; font-size:11px; font-weight:850; overflow-wrap:anywhere; }
         .vs-deck-score { font-size:11px; font-weight:950; font-variant-numeric:tabular-nums; white-space:nowrap; }
         .vs-deck-track { grid-column:1 / -1; height:9px; border-radius:6px; background:#E5E5EA; position:relative; overflow:hidden; }
-        .vs-deck-zero { position:absolute; left:33.333%; top:0; bottom:0; width:1px; background:#64748B; z-index:2; }
         .vs-deck-fill { position:absolute; top:0; bottom:0; border-radius:6px; }
         .vs-deck-fill.positive { background:#22C55E; }
         .vs-deck-fill.negative { background:#EF4444; }
@@ -1786,21 +1785,15 @@
                 score.textContent = `${deck.consistencyPower.toFixed(2)}%`;
                 const track = document.createElement('div');
                 track.className = 'vs-deck-track';
-                const zero = document.createElement('span');
-                zero.className = 'vs-deck-zero';
                 const fill = document.createElement('span');
-                fill.className = `vs-deck-fill ${deck.consistencyPower < 0 ? 'negative' : 'positive'}`;
-                const clamped = Math.max(-50, Math.min(100, deck.consistencyPower));
-                const zeroPct = 100 / 3;
-                const valuePct = ((clamped + 50) / 150) * 100;
-                if (clamped >= 0) {
-                    fill.style.left = `${zeroPct}%`;
-                    fill.style.width = `${Math.max(0, valuePct - zeroPct)}%`;
-                } else {
-                    fill.style.left = `${valuePct}%`;
-                    fill.style.width = `${zeroPct - valuePct}%`;
-                }
-                track.append(zero, fill);
+                fill.className = 'vs-deck-fill positive';
+
+                const clamped = Math.max(0, Math.min(100, deck.consistencyPower));
+
+                fill.style.left = '0%';
+                fill.style.width = `${clamped}%`;
+
+                track.appendChild(fill);
                 row.append(name, score, track);
                 list.appendChild(row);
             });
