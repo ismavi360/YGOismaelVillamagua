@@ -230,7 +230,8 @@
             border-bottom: 0.5px solid var(--ios-gray);
         }
         
-        #tier-config-panel { display: none; margin-bottom: 20px; width: 100%; }
+        #tier-config-panel { display: none; margin-bottom: 20px; width: 100%; box-sizing:border-box; background:var(--ios-card); border-radius:16px; padding:10px; overflow-y:auto; }
+        #cloud-explorer { background:var(--ios-card); }
         .rule-card { background: white; border-radius: 16px; padding: 15px; margin-bottom: 10px; box-shadow: var(--shadow); }
         .rule-row { display: grid; grid-template-columns: 54px 42px minmax(0,1fr) 42px 54px; gap: 5px; align-items: center; margin-bottom: 8px; font-size: 10px; }
         .rule-row span { min-width:0; font-weight: 800; color: var(--ios-blue); text-align: center; line-height: 1.1; overflow-wrap:anywhere; }
@@ -1106,7 +1107,104 @@
             #manual-card-list, .deck-title-cp-value { transition:none; animation:none; }
         }
 
-</style>
+
+        /* Gestión de formatos: elementos separados, legibles y coherentes con el tema. */
+        .formats-manager {
+            margin:10px 0 12px;
+            padding:12px;
+            border:1px solid var(--ios-gray);
+            border-radius:12px;
+            background:var(--ios-card);
+            color:var(--ios-text);
+        }
+        .formats-manager-heading { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:5px 10px; margin-bottom:10px; }
+        .formats-manager-heading strong { font-size:12px; font-weight:950; letter-spacing:.45px; }
+        .formats-manager-heading span { color:var(--ios-secondary); font-size:10px; }
+        .formats-list { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
+        .format-chip { display:inline-flex; align-items:center; gap:7px; min-height:30px; padding:5px 8px; border:1px solid var(--ios-gray); border-radius:9px; background:var(--ios-card); font-size:11px; font-weight:850; }
+        .format-chip small { color:var(--ios-secondary); font-size:8px; font-weight:750; }
+        .format-chip button { width:20px; height:20px; border:0; border-radius:6px; background:#FFE5E5; color:#B42318; font-size:16px; line-height:1; cursor:pointer; }
+        .formats-create-row { display:flex; gap:7px; margin-top:10px; }
+        .formats-create-row input { flex:1 1 auto; min-width:0; padding:8px 9px; border:1px solid var(--ios-gray); border-radius:8px; background:var(--ios-card); color:var(--ios-text); font:inherit; font-size:11px; }
+        .formats-create-button { flex:0 0 auto; border:0; border-radius:8px; padding:8px 12px; background:var(--ios-blue); color:white; font-size:10px; font-weight:900; cursor:pointer; }
+        .cloud-format-group { margin:0 0 10px; padding:0 0 5px; }
+        .cloud-format-heading { margin:7px 0 2px; padding:7px 9px; border-radius:8px; background:var(--ios-gray); color:var(--ios-text); font-size:10px; font-weight:950; letter-spacing:.5px; }
+        .deck-title-format { font:inherit; font-size:inherit; font-weight:950; color:var(--ios-text); text-shadow:none !important; cursor:text; }
+        .deck-title-format-edit { min-width:90px; max-width:100%; width:min(180px,45vw); box-sizing:border-box; padding:3px 6px; border:1px solid var(--ios-blue); border-radius:6px; font:inherit; font-weight:850; }
+        .simulator-current-tier { margin-left:auto; color:var(--ios-secondary); font-size:9px; font-weight:900; white-space:nowrap; }
+        .tier-global-ZERO { color:#FFD700; text-shadow:0 0 15px rgba(255,215,0,.6); }
+        .tier-global-1 { color:var(--ios-green); }
+        .tier-global-1-5 { color:#00CED1; }
+        .tier-global-2 { color:var(--ios-blue); }
+        .tier-global-3 { color:#FF9500; }
+        .tier-global-bad { color:var(--ios-red); }
+        .vs-deck-row.competitor-top .vs-deck-fill { background:#00CED1; }
+        .vs-deck-row.competitor-other .vs-deck-fill { background:#69B7FF; }
+        .vs-deck-row.current .vs-deck-fill { background:#22C55E; box-shadow:0 0 7px rgba(34,197,94,.55); }
+        @media (max-width:520px) {
+            .formats-create-row { flex-wrap:wrap; }
+            .formats-create-row input { flex-basis:100%; }
+            .simulator-current-tier { font-size:8px; }
+        }
+
+    
+        .intake-actions button, .intake-primary, .intake-secondary,
+        .deck-management-actions button, .workspace-mode-actions button,
+        .formats-create-button, .btn-ios {
+            min-width:0;
+            max-width:100%;
+            white-space:normal;
+            overflow-wrap:anywhere;
+            text-align:center;
+            line-height:1.15;
+        }
+        .intake-primary { width:100%; margin-top:2px; }
+        #intake-queue { min-height:0; }
+
+
+        /* Correcciones puntuales: botón eliminar en TUS DECKBOX, botón CARGAR CARTAS INGRESADAS y aura en MANO ACTUAL TIER */
+        .btn-delete-cloud {
+            flex: 0 0 auto;
+            border: 0;
+            border-radius: 8px;
+            min-width: 26px;
+            height: 26px;
+            padding: 0 7px;
+            background: var(--ios-blue);
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 900;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.1s ease;
+        }
+        .btn-delete-cloud:active { transform: scale(0.95); }
+        .intake-card .intake-primary {
+            border: 0;
+            border-radius: 10px;
+            padding: 11px 8px;
+            background: var(--ios-blue);
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: opacity 0.15s ease, transform 0.1s ease;
+        }
+        .intake-card .intake-primary:active { transform: scale(0.99); opacity: 0.9; }
+        @media (orientation:landscape) and (min-width:560px) {
+            .intake-card .intake-primary { padding: 9px 8px; font-size: 10px; }
+        }
+        .simulator-current-tier {
+            text-shadow: 0 0 4px rgba(255,255,255,.75), 0 0 9px rgba(255,255,255,.4);
+        }
+        body.dark-mode .simulator-current-tier {
+            color: #EAF0F8;
+            text-shadow: 0 0 5px rgba(255,255,255,.8), 0 0 11px rgba(255,255,255,.42);
+        }
+    </style>
 </head>
 <body>
 
@@ -1124,7 +1222,7 @@
             <button type="button" id="show-deck-btn" class="mode-button" onclick="setWorkspaceMode('deck')">DECKLIST</button>
           </div>
           <div class="deck-management-actions">
-            <button type="button" id="openDeckTopBtn" onclick="setWorkspaceMode('intake'); toggleCloudList()">ABRIR DECK</button>
+            <button type="button" id="openDeckTopBtn" onclick="openDeckLibrary()">ABRIR DECK</button>
             <button id="syncBtn" class="btn-purple" onclick="handleSyncClick()">GUARDAR DECK</button>
             <button id="deleteBtn" class="btn-clear" onclick="handleDeleteClick()">CLEAR DECK</button>
             <button id="mainBtn" class="btn-ios btn-blue" onclick="handleAnalyzeClick()">ANALIZAR DECK</button>
@@ -1135,7 +1233,8 @@
         <section class="left-top-panel" id="intake-view">
             <div class="deck-header-info">
                 <input type="text" id="deck-name" placeholder="Nombre del Deck" oninput="saveAll()">
-                <input type="text" id="deck-format" placeholder="Formato" oninput="saveAll()">
+                <input type="text" id="deck-format" placeholder="Formato" list="deck-format-options" oninput="saveAll()" onchange="commitDeckFormat(this.value)" onblur="commitDeckFormat(this.value)">
+                <datalist id="deck-format-options"></datalist>
                 <button id="configBtn" class="btn-gear" onclick="handleConfigClick()">⚙️</button>
             </div>
             <div id="tier-config-panel">
@@ -1143,25 +1242,36 @@
                     <div><strong>APARIENCIA</strong><p>Personaliza el tema visual del programa.</p></div>
                     <label class="dark-mode-control" for="dark-mode-toggle"><input type="checkbox" id="dark-mode-toggle" onchange="setDarkMode(this.checked)"><span>Dark Mode</span></label>
                 </div>
+                <section class="formats-manager" aria-label="Gestión de formatos">
+                    <div class="formats-manager-heading"><strong>FORMATOS</strong><span>Predeterminados y personalizados</span></div>
+                    <div id="formats-list" class="formats-list"></div>
+                    <div class="formats-create-row">
+                        <input id="new-format-name" type="text" maxlength="40" placeholder="Nombre del nuevo formato">
+                        <button type="button" class="formats-create-button" onclick="createCustomFormat()">CREAR</button>
+                    </div>
+                </section>
                 <div id="rules-container"></div>
                 <div style="display:flex; gap:10px;">
                     <button class="btn-ios btn-blue" onclick="addTierDefinition()" style="flex:1; font-size:13px; padding:10px; background:var(--ios-gray); color:var(--ios-text)">+ TIER</button>
                     <button id="defaultBtn" class="btn-ios btn-green" onclick="handleDefaultClick()" style="flex:1; font-size:13px; padding:10px; background:var(--ios-green); color:white">TIER DEFAULT</button>
                 </div>
             </div>
+            <div id="cloud-explorer" class="cloud-list"><div style="font-weight:bold; margin-bottom:10px; color:var(--ios-secondary); text-align:left; padding-left:10px;">TUS DECKBOX</div><div id="cloud-items-container"></div></div>
             <section class="intake-card">
                 <div class="intake-title">INGRESO DE CARTAS</div>
-                <p class="intake-help">Escribe nombres (uno por línea) o importa un archivo .YDK. Después clasifica cada carta con uno de los cinco botones. En el texto manual puedes indicar cantidades como <b>Ash Blossom x3</b>.</p>
-                <textarea id="manual-card-list" placeholder="Ejemplo:\nAsh Blossom & Joyous Spring x3\nEffect Veiler x2\nCalled by the Grave"></textarea>
                 <div class="intake-actions">
-                    <button class="intake-primary" onclick="addManualCards()">AGREGAR TEXTO</button>
+                    <button class="intake-secondary" onclick="openDeckLibrary()">ABRIR DECK</button>
                     <button class="intake-secondary" onclick="document.getElementById('ydk-file').click()">IMPORTAR .YDK</button>
-                    <button class="intake-secondary" onclick="toggleCloudList()">ABRIR DECK</button>
                 </div>
+                <p class="intake-help">Escribe nombres de cartas (uno por línea). En el texto manual puedes indicar cantidades como <b>Dark Magician of Chaos x1</b>.</p>
+                <textarea id="manual-card-list" placeholder="Ejemplo:
+Ash Blossom & Joyous Spring x3
+Effect Veiler x2
+Called by the Grave"></textarea>
+                <button class="intake-primary" onclick="addManualCards()">CARGAR CARTAS INGRESADAS</button>
                 <input id="ydk-file" type="file" accept=".ydk,text/plain" onchange="importYDK(event)">
                 <div id="intake-status" class="intake-status"></div>
                 <div id="intake-queue"></div>
-                <div id="cloud-explorer" class="cloud-list"><div style="font-weight:bold; margin-bottom:10px; color:var(--ios-secondary); text-align:left; padding-left:10px;">TUS DECKBOX</div><div id="cloud-items-container"></div></div>
             </section>
         </section>
         <section class="deck-panel" id="deck-view">
@@ -1172,7 +1282,7 @@
                 <div class="deck-center-column">
                     <div class="deck-categories-view" id="deck-categories-view" aria-label="Decklist de hasta 60 cartas"></div>
                     <section class="hand-simulator" aria-label="Simulador de mano inicial">
-                        <div class="hand-simulator-heading"><strong>SIMULADOR DE MANO</strong></div>
+                        <div class="hand-simulator-heading"><strong>SIMULADOR DE MANO</strong><span id="simulator-current-tier" class="simulator-current-tier">MANO ACTUAL TIER —</span></div>
                         <div class="hand-simulator-cards" id="hand-simulator-cards"></div>
                     </section>
                 </div>
@@ -1212,11 +1322,11 @@
                     </li>
                     <li>
                         <span class="guide-number">5</span>
-                        <div><strong>Configura los TIER y guarda tu deck</strong><p>Si lo necesitas, ajusta las reglas de TIER en el panel de configuración. Puedes guardar tu deck para recuperarlo después. La configuración de TIER influye en la clasificación y en las recomendaciones del análisis.</p></div>
+                        <div><strong>Configura los TIER y asigna un formato antes de guardar tu deck</strong><p>Si lo necesitas, ajusta las reglas de TIER en el panel de configuración. Puedes guardar tu deck para recuperarlo después. La configuración de TIER influye en la clasificación y en la interpretación de los resultados.</p></div>
                     </li>
                     <li>
                         <span class="guide-number">6</span>
-                        <div><strong>Pulsa ANALIZAR DECK</strong><p>El simulador genera manos aleatorias y evalúa la composición del deck. Revisa las pestañas <b>MANO 5 CARTAS</b>, <b>MANO 6 CARTAS</b> y <b>RECOMENDACIONES</b> para interpretar los resultados y detectar posibles mejoras.</p></div>
+                        <div><strong>Pulsa ANALIZAR DECK</strong><p>El simulador genera manos aleatorias y evalúa la composición del deck. Revisa <b>GOING FIRST</b>, <b>GOING SECOND</b>, <b>YGO ProLAB</b> y <b>V.S. DECK</b> para interpretar los resultados.</p></div>
                     </li>
                 </ol>
                 <div class="guide-note"><strong>Objetivo del programa:</strong> estimar la consistencia de tu deck, identificar manos frecuentes y cartas que pueden convertirse en bricks por redundancia, y ofrecer información para decidir qué cantidades o cartas conviene revisar. El resultado es una simulación estadística basada en las categorías y propiedades que configures; no reproduce todas las decisiones ni interacciones de un duelo real.</div>
@@ -1224,17 +1334,17 @@
             </section>
 
             <div class="results-tabs" role="tablist" aria-label="Resultados del análisis">
-                <button class="results-tab active" type="button" data-tab="hand5" onclick="showResultsTab('hand5')">MANO 5 CARTAS</button>
-                <button class="results-tab" type="button" data-tab="hand6" onclick="showResultsTab('hand6')">MANO 6 CARTAS</button>
+                <button class="results-tab active" type="button" data-tab="hand5" onclick="showResultsTab('hand5')">GOING FIRST</button>
+                <button class="results-tab" type="button" data-tab="hand6" onclick="showResultsTab('hand6')">GOING SECOND</button>
                 <button class="results-tab" type="button" data-tab="prolab" onclick="showResultsTab('prolab')">YGO ProLAB</button>
-                <button class="results-tab" type="button" data-tab="recommendations" onclick="showResultsTab('recommendations')">RECOMENDACIONES</button>
+                <button class="results-tab" type="button" data-tab="vsdeck" onclick="showResultsTab('vsdeck')">V.S. DECK</button>
             </div>
 
             <section id="tab-hand5" class="results-tab-panel active">
                 <div id="capture-container">
                     <div id="tier-result" class="tier-card">
-                        <div class="tier-label">CLASIFICACIÓN</div>
-                        <div id="tier-text" class="tier-value">MANO INJUGABLE</div>
+                        <div class="tier-label" id="tier-comment">LEGENDARY DECK</div>
+                        <div id="tier-text" class="tier-value">TIER ZERO</div>
                     </div>
                     <div class="result-card">
                         <div class="category-title" style="color:var(--ios-text)">Moda individual por clasificación: Turno 1 (5 cartas)</div>
@@ -1246,8 +1356,8 @@
 
             <section id="tab-hand6" class="results-tab-panel">
                 <div id="tier-result-6" class="tier-card">
-                    <div class="tier-label">CLASIFICACIÓN</div>
-                    <div id="tier-text-6" class="tier-value">MANO INJUGABLE</div>
+                    <div class="tier-label" id="tier-comment-6">LEGENDARY DECK</div>
+                    <div id="tier-text-6" class="tier-value">TIER ZERO</div>
                 </div>
                 <div class="result-card">
                     <div class="category-title" style="color:var(--ios-text)">Moda individual por clasificación: Turno 2 (6 cartas)</div>
@@ -1256,22 +1366,17 @@
                 </div>
             </section>
 
-            <section id="tab-recommendations" class="results-tab-panel">
-                <div class="recommendations-section-title">PLAN DE ACCIÓN</div>
-                <div id="powerup-results" class="powerup-area"></div>
-                <div class="recommendations-section-title matrix-section-title">MATRIZ DE PROBABILIDADES</div>
-                <div id="prob-table-container">
-                    <div class="prob-table-heading">
-                        <h3>Matriz de Probabilidad</h3>
-                        <label>Umbral <input type="number" id="prob-threshold" value="60" min="1" max="99" oninput="actualizarTodo()">%</label>
+            <section id="tab-vsdeck" class="results-tab-panel">
+                <section class="vs-deck-card" id="vs-deck-section">
+                    <div class="vs-deck-heading">
+                        <span class="vs-deck-title">V.S. DECK</span>
+                        <span class="prolab-subtitle">CONSISTENCY POWER</span>
                     </div>
-                    <table id="prob-table">
-                        <thead><tr>
-                            <th>DECK</th><th>STARTERS</th><th>EXTENDERS</th><th>INTERRUPCIÓN</th><th>OTHERS</th>
-                        </tr></thead>
-                        <tbody id="prob-table-body"></tbody>
-                    </table>
-                </div>
+                    <div class="vs-deck-subtitle">Consistencia de decks guardados en la plataforma, dentro del mismo formato.</div>
+                    <div id="vs-deck-list" class="vs-deck-list">
+                        <div class="vs-deck-empty">Ejecuta ANALIZAR DECK para comparar tus decks.</div>
+                    </div>
+                </section>
             </section>
 
             <section id="tab-prolab" class="results-tab-panel">
@@ -1284,17 +1389,12 @@
                         <div class="prolab-empty">Ejecuta ANALIZAR DECK para ver la frecuencia de los 11 problemas en manos de 5 cartas.</div>
                     </div>
                 </div>
-                <section class="vs-deck-card" id="vs-deck-section">
-                    <div class="vs-deck-heading">
-                        <span class="vs-deck-title">VS DECK</span>
-                        <span class="prolab-subtitle">CONSISTENCY POWER</span>
-                    </div>
-                    <div class="vs-deck-subtitle">Comparación del deck actual contra los decks guardados en tu biblioteca.</div>
-                    <div id="vs-deck-list" class="vs-deck-list">
-                        <div class="vs-deck-empty">Ejecuta ANALIZAR DECK para calcular el Consistency Power y comparar tus decks.</div>
-                    </div>
-                </section>
+ 
             </section>
+            <div id="legacy-analysis-output" hidden>
+                <div id="powerup-results"></div>
+                <div id="prob-table-container"><div class="prob-table-heading"><h3>Matriz de Probabilidad</h3><label>Umbral <input type="number" id="prob-threshold" value="60" min="1" max="99" oninput="actualizarTodo()">%</label></div><table id="prob-table"><tbody id="prob-table-body"></tbody></table></div>
+            </div>
         </div>
     </div>
     </div>
@@ -1327,7 +1427,11 @@
     window.handleSyncClick = async () => {
         const btn = document.getElementById('syncBtn');
         const deckNameInput = document.getElementById('deck-name').value.trim().toUpperCase();
-        if (!deckNameInput) { alert("Por favor, ingresa un NOMBRE DEL DECK."); return; }
+        const deckFormatInput = document.getElementById('deck-format').value.trim().toUpperCase();
+        const missing = [];
+        if (!deckNameInput) missing.push("Falta especificar el NOMBRE del deck.");
+        if (!deckFormatInput) missing.push("Falta especificar el FORMATO del deck.");
+        if (missing.length) { alert(missing.join("\n")); return; }
         if (!syncConfirm.active) {
             syncConfirm.active = true;
             btn.innerText = "CONFIRMAR GUARDADO";
@@ -1340,10 +1444,68 @@
             btn.innerText = "CONECTANDO...";
             try {
                 const docRef = doc(db, "decks", deckNameInput);
-                const currentData = JSON.parse(localStorage.getItem('ygo_deck_save'));
-                if (currentData) { await setDoc(docRef, currentData); alert(`¡Deck "${deckNameInput}" guardado!`); }
-            } catch (error) { alert("Error de conexión con Firebase."); }
+                const currentData = JSON.parse(localStorage.getItem('ygo_deck_save') || '{}');
+                if (currentData) {
+                    currentData.deckName = deckNameInput;
+                    currentData.deckFormat = deckFormatInput;
+                    currentData.customDeckFormats = window.customDeckFormats || [];
+                    currentData.createdAt = currentData.createdAt || new Date().toISOString();
+                    currentData.updatedAt = new Date().toISOString();
+                    await setDoc(docRef, currentData);
+                    window.invalidateSavedDeckScoresCache();
+                    localStorage.setItem('ygo_deck_save', JSON.stringify(currentData));
+                    alert(`¡Deck "${deckNameInput}" guardado!`);
+                }
+            } catch (error) { console.error(error); alert("Error de conexión con Firebase."); }
             syncConfirm.active = false; btn.innerText = "GUARDAR DECK"; btn.classList.remove('confirm-sync');
+        }
+    };
+
+    const normalizeFormatValue = value => String(value || '').trim().replace(/\s+/g, ' ').toLocaleUpperCase('es-ES').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const DEFAULT_FORMAT_ORDER = ['META', 'GENESYS', 'GOAT', 'EDISON'];
+
+    window.loadCloudFormatRegistry = async () => {
+        try {
+            const snap = await getDoc(doc(db, "settings", "deckFormats"));
+            if (!snap.exists()) return null;
+            const formats = snap.data()?.customFormats;
+            return Array.isArray(formats) ? formats : null;
+        } catch (error) {
+            console.warn('No se pudo leer el registro de formatos:', error);
+            return null;
+        }
+    };
+
+    window.saveCloudFormatRegistry = async formats => {
+        try {
+            await setDoc(doc(db, "settings", "deckFormats"), {
+                customFormats: formats,
+                updatedAt: new Date().toISOString()
+            }, { merge: true });
+            return true;
+        } catch (error) {
+            console.error('No se pudo guardar el registro de formatos:', error);
+            return false;
+        }
+    };
+
+    window.clearFormatFromSavedDecks = async formatName => {
+        const target = normalizeFormatValue(formatName);
+        const snapshot = await getDocs(collection(db, "decks"));
+        const affected = snapshot.docs.filter(item => normalizeFormatValue(item.data()?.deckFormat) === target);
+        for (const item of affected) {
+            await updateDoc(doc(db, "decks", item.id), { deckFormat: '' });
+        }
+        if (affected.length) window.invalidateSavedDeckScoresCache();
+        return affected.length;
+    };
+
+    window.closeCloudList = () => {
+        const container = document.getElementById('cloud-explorer');
+        const actionsPanel = document.querySelector('.actions-panel');
+        if (container && container.style.display === 'block') {
+            container.style.display = 'none';
+            actionsPanel?.classList.remove('browsing');
         }
     };
 
@@ -1352,8 +1514,7 @@
         const list = document.getElementById('cloud-items-container');
         const actionsPanel = document.querySelector('.actions-panel');
         if (container.style.display === 'block') {
-            container.style.display = 'none';
-            actionsPanel?.classList.remove('browsing');
+            window.closeCloudList();
             return;
         }
         actionsPanel?.classList.add('browsing');
@@ -1362,16 +1523,62 @@
         try {
             const querySnapshot = await getDocs(collection(db, "decks"));
             list.innerHTML = "";
-            if(querySnapshot.empty) { list.innerHTML = "<p style='padding:10px; font-size:12px;'>La biblioteca está vacía.</p>"; return; }
-            querySnapshot.forEach((docSnap) => {
-                const name = docSnap.id;
-                const row = document.createElement('div');
-                row.className = 'cloud-item';
-                // AQUI SE APLICA LA CLASE .cloud-item-name PARA LA ANIMACIÓN
-                row.innerHTML = `<span class="cloud-item-name" onclick="loadFromCloud('${name}')">${name}</span><button class="btn-delete-cloud" id="del-${name}" style="background:var(--ios-blue); color:white; border:none; border-radius:8px; padding:8px 12px; font-size:11px; font-weight:bold;" onclick="handleCloudDelete('${name}')">BORRAR</button>`;
-                list.appendChild(row);
+            if (querySnapshot.empty) {
+                list.innerHTML = "<p style='padding:10px; font-size:12px;'>La biblioteca está vacía.</p>";
+                return;
+            }
+
+            const customFormats = (window.customDeckFormats || []).map(item => typeof item === 'string' ? item : item.name);
+            const formatOrder = [...DEFAULT_FORMAT_ORDER, ...customFormats];
+            const groups = new Map();
+            querySnapshot.forEach(docSnap => {
+                const data = docSnap.data() || {};
+                const format = String(data.deckFormat || '').trim();
+                const key = normalizeFormatValue(format) || '__NO_FORMAT__';
+                if (!groups.has(key)) groups.set(key, { label: format || 'SIN FORMATO', docs: [] });
+                groups.get(key).docs.push({ id: docSnap.id, data });
             });
-        } catch (e) { alert("Error al acceder a la nube."); }
+            const groupEntries = Array.from(groups.entries()).sort((a, b) => {
+                const ai = a[0] === '__NO_FORMAT__' ? 9999 : formatOrder.findIndex(name => normalizeFormatValue(name) === a[0]);
+                const bi = b[0] === '__NO_FORMAT__' ? 9999 : formatOrder.findIndex(name => normalizeFormatValue(name) === b[0]);
+                return (ai < 0 ? 9000 : ai) - (bi < 0 ? 9000 : bi);
+            });
+
+            groupEntries.forEach(([key, group]) => {
+                const section = document.createElement('section');
+                section.className = 'cloud-format-group';
+                const heading = document.createElement('div');
+                heading.className = 'cloud-format-heading';
+                heading.textContent = group.label;
+                section.appendChild(heading);
+                group.docs.sort((a, b) => {
+                    const aCreated = Date.parse(a.data?.createdAt || '') || 0;
+                    const bCreated = Date.parse(b.data?.createdAt || '') || 0;
+                    return aCreated && bCreated ? aCreated - bCreated : 0;
+                });
+                group.docs.forEach(({ id: name }) => {
+                    const row = document.createElement('div');
+                    row.className = 'cloud-item';
+                    const title = document.createElement('span');
+                    title.className = 'cloud-item-name';
+                    title.textContent = name;
+                    title.addEventListener('click', () => window.loadFromCloud(name));
+                    const del = document.createElement('button');
+                    del.className = 'btn-delete-cloud';
+                    del.id = `del-${name}`;
+                    del.textContent = '×';
+                    del.title = `Eliminar ${name}`;
+                    del.setAttribute('aria-label', `Eliminar ${name}`);
+                    del.addEventListener('click', (event) => { event.stopPropagation(); window.handleCloudDelete(name); });
+                    row.append(title, del);
+                    section.appendChild(row);
+                });
+                list.appendChild(section);
+            });
+        } catch (e) {
+            console.error(e);
+            alert("Error al acceder a la nube.");
+        }
     };
 
     window.loadFromCloud = async (name) => {
@@ -1382,7 +1589,13 @@
         } catch (e) { alert("Error al cargar."); }
     };
 
-    window.getSavedDeckScores = async () => {
+    let savedDeckScoresCache = null;
+    window.invalidateSavedDeckScoresCache = () => { savedDeckScoresCache = null; };
+
+    window.getSavedDeckScores = async (forceRefresh = false) => {
+        if (!forceRefresh && Array.isArray(savedDeckScoresCache)) {
+            return savedDeckScoresCache;
+        }
         const snapshot = await getDocs(collection(db, "decks"));
         const scoreCategories = ["Starters", "Extenders", "Hand Traps", "Board Breakers", "Bricks"];
         const normalizeSavedName = value => String(value || '').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
@@ -1411,13 +1624,14 @@
             }));
             return JSON.stringify({ deck: deckSnapshot, tierRules: canonicalTierRules });
         };
-        return snapshot.docs.map(docSnap => {
+        savedDeckScoresCache = snapshot.docs.map(docSnap => {
             const data = docSnap.data() || {};
             const score = Number(data.consistencyPower);
             const hasScore = Number.isFinite(score) && data.consistencyPower !== null && data.consistencyPower !== '';
             const isCurrent = hasScore && !!data.cpFingerprint && data.cpFingerprint === buildSavedFingerprint(data);
             return {
                 name: docSnap.id,
+                deckFormat: String(data.deckFormat || '').trim(),
                 consistencyPower: isCurrent ? score : null,
                 hasStoredScore: hasScore,
                 cpIsCurrent: isCurrent,
@@ -1425,6 +1639,7 @@
                 cp2: Number.isFinite(Number(data.cp2)) ? Number(data.cp2) : null
             };
         });
+        return savedDeckScoresCache;
     };
 
     window.deleteSavedDeckCP = async (name) => {
@@ -1439,7 +1654,8 @@
                 cpFingerprint: deleteField(),
                 cpUpdatedAt: deleteField()
             });
-            await refreshVsDeckComparison();
+            window.invalidateSavedDeckScoresCache();
+            await refreshVsDeckComparison(true);
         } catch (error) {
             console.error('No se pudo eliminar el CP del deck:', error);
             alert('No se pudo eliminar el Consistency Power. El deck guardado no fue eliminado.');
@@ -1450,14 +1666,29 @@
         const btn = document.getElementById(`del-${name}`);
         if (delCloudConfirm.id !== name) {
             delCloudConfirm.id = name;
-            btn.innerText = "CONFIRMAR"; btn.style.background = "var(--ios-red)";
-            delCloudConfirm.timeout = setTimeout(() => { delCloudConfirm.id = null; btn.innerText = "BORRAR"; btn.style.background = "var(--ios-blue)"; }, 2000);
+            btn.textContent = "CONFIRMAR"; btn.style.background = "var(--ios-red)";
+            delCloudConfirm.timeout = setTimeout(() => { delCloudConfirm.id = null; if (btn) { btn.textContent = "×"; btn.style.background = "var(--ios-blue)"; } }, 2000);
         } else {
             clearTimeout(delCloudConfirm.timeout);
-            try { await deleteDoc(doc(db, "decks", name)); window.toggleCloudList(); } catch (e) { alert("Error al eliminar."); }
+            try { await deleteDoc(doc(db, "decks", name)); window.invalidateSavedDeckScoresCache(); window.closeCloudList(); window.toggleCloudList(); } catch (e) { alert("Error al eliminar."); }
             delCloudConfirm.id = null;
         }
     };
+    const cloudExplorerEl = document.getElementById('cloud-explorer');
+    if (cloudExplorerEl) {
+        cloudExplorerEl.addEventListener('mouseleave', () => {
+            window.closeCloudList();
+        });
+    }
+    document.addEventListener('click', (event) => {
+        const container = document.getElementById('cloud-explorer');
+        if (!container || container.style.display !== 'block') return;
+        const target = event.target;
+        if (container.contains(target)) return;
+        if (target.closest('#openDeckTopBtn, #viewCloudBtn, [onclick*="openDeckLibrary"], [onclick*="toggleCloudList"]')) return;
+        window.closeCloudList();
+    });
+
 </script>
 
 <script>
@@ -1475,13 +1706,165 @@
     let deckCardGroups = [];
     let selectedDeckGroupKey = null;
     let handSimulatorCards = null;
+    const DEFAULT_DECK_FORMATS = ['META', 'GENESYS', 'GOAT', 'EDISON'];
+    let customDeckFormats = [];
 
-    window.onload = () => {
+    function normalizeFormatName(value) {
+        return String(value || '').trim().replace(/\s+/g, ' ').toLocaleUpperCase('es-ES').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function getFormatNames() {
+        return [...DEFAULT_DECK_FORMATS, ...customDeckFormats.map(item => typeof item === 'string' ? item : item.name)];
+    }
+
+    function persistCustomDeckFormats() {
+        localStorage.setItem('ygo_custom_deck_formats', JSON.stringify(customDeckFormats));
+        window.customDeckFormats = customDeckFormats;
+    }
+
+    function renderFormatManager() {
+        const list = document.getElementById('formats-list');
+        const datalist = document.getElementById('deck-format-options');
+        if (!list || !datalist) return;
+        list.innerHTML = '';
+        datalist.innerHTML = '';
+        getFormatNames().forEach(format => {
+            const option = document.createElement('option');
+            option.value = format;
+            datalist.appendChild(option);
+            const chip = document.createElement('div');
+            chip.className = 'format-chip';
+            const label = document.createElement('span');
+            label.textContent = format;
+            chip.appendChild(label);
+            const isDefault = DEFAULT_DECK_FORMATS.some(item => normalizeFormatName(item) === normalizeFormatName(format));
+            if (isDefault) {
+                const tag = document.createElement('small');
+                tag.textContent = 'PREDETERMINADO';
+                chip.appendChild(tag);
+            } else {
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.textContent = '×';
+                remove.title = `Eliminar formato ${format}`;
+                remove.addEventListener('click', () => deleteCustomFormat(format));
+                chip.appendChild(remove);
+            }
+            list.appendChild(chip);
+        });
+        window.customDeckFormats = customDeckFormats;
+    }
+
+    function commitDeckFormat(value) {
+        const input = document.getElementById('deck-format');
+        const typed = String(value || '').trim();
+        if (!typed) {
+            if (input) input.value = '';
+            saveAll();
+            updateConsistencyPowerDisplay();
+            return;
+        }
+        const match = getFormatNames().find(name => normalizeFormatName(name) === normalizeFormatName(typed));
+        const canonical = match || typed.toLocaleUpperCase('es-ES');
+        if (!match && !DEFAULT_DECK_FORMATS.some(name => normalizeFormatName(name) === normalizeFormatName(canonical))) {
+            customDeckFormats.push({ name: canonical, createdAt: new Date().toISOString() });
+            persistCustomDeckFormats();
+            if (typeof window.saveCloudFormatRegistry === 'function') {
+                window.saveCloudFormatRegistry(customDeckFormats).then(ok => {
+                    if (!ok) alert('El formato se creó localmente, pero no se pudo sincronizar con Firebase.');
+                });
+            }
+            renderFormatManager();
+        }
+        if (input) input.value = canonical;
+        saveAll();
+        updateConsistencyPowerDisplay();
+    }
+
+    function createCustomFormat() {
+        const input = document.getElementById('new-format-name');
+        const name = String(input?.value || '').trim().toLocaleUpperCase('es-ES');
+        if (!name) { alert('Escribe el nombre del formato que deseas crear.'); return; }
+        if (getFormatNames().some(item => normalizeFormatName(item) === normalizeFormatName(name))) {
+            alert('Ese formato ya existe.');
+            return;
+        }
+        customDeckFormats.push({ name, createdAt: new Date().toISOString() });
+        persistCustomDeckFormats();
+        if (typeof window.saveCloudFormatRegistry === 'function') {
+            window.saveCloudFormatRegistry(customDeckFormats).then(ok => {
+                if (!ok) alert('El formato se creó localmente, pero no se pudo sincronizar con Firebase.');
+            });
+        }
+        renderFormatManager();
+        if (input) input.value = '';
+        const formatInput = document.getElementById('deck-format');
+        if (formatInput) formatInput.value = name;
+        saveAll();
+        updateConsistencyPowerDisplay();
+    }
+
+    async function deleteCustomFormat(formatName) {
+        const format = String(formatName || '').trim();
+        if (!format || DEFAULT_DECK_FORMATS.some(item => normalizeFormatName(item) === normalizeFormatName(format))) return;
+        if (!window.confirm(`¿Eliminar el formato personalizado "${format}"?\n\nLos decks que lo tengan asignado quedarán sin formato. Sus cartas y demás datos se conservarán.`)) return;
+        try {
+            if (typeof window.clearFormatFromSavedDecks === 'function') {
+                await window.clearFormatFromSavedDecks(format);
+            }
+            customDeckFormats = customDeckFormats.filter(item =>
+                normalizeFormatName(typeof item === 'string' ? item : item.name) !== normalizeFormatName(format)
+            );
+            persistCustomDeckFormats();
+            if (typeof window.saveCloudFormatRegistry === 'function') {
+                const registrySaved = await window.saveCloudFormatRegistry(customDeckFormats);
+                if (!registrySaved) throw new Error('No se pudo actualizar el registro remoto de formatos.');
+            }
+            renderFormatManager();
+            const formatInput = document.getElementById('deck-format');
+            if (normalizeFormatName(formatInput?.value) === normalizeFormatName(format)) {
+                formatInput.value = '';
+                saveAll();
+            }
+            updateConsistencyPowerDisplay();
+            if (document.getElementById('cloud-explorer')?.style.display === 'block') {
+                document.getElementById('cloud-explorer').style.display = 'none';
+                window.toggleCloudList();
+            }
+        } catch (error) {
+            console.error(error);
+            alert('No se pudo completar la sincronización del formato. Revisa la biblioteca antes de volver a intentarlo.');
+        }
+    }
+
+    function openDeckLibrary() {
+        setWorkspaceMode('intake');
+        const container = document.getElementById('cloud-explorer');
+        if (container && container.style.display !== 'block') window.toggleCloudList();
+    }
+
+    window.onload = async () => {
+        const storedFormats = JSON.parse(localStorage.getItem('ygo_custom_deck_formats') || '[]');
+        customDeckFormats = Array.isArray(storedFormats) ? storedFormats.map(item =>
+            typeof item === 'string' ? { name: item, createdAt: '' } : item
+        ) : [];
         const mainContainer = document.getElementById('categories-main');
         const savedData = JSON.parse(localStorage.getItem('ygo_deck_save')) || {};
         if (savedData.probThreshold && document.getElementById('prob-threshold')) document.getElementById('prob-threshold').value = savedData.probThreshold;
         document.getElementById('deck-name').value = savedData.deckName || "";
         document.getElementById('deck-format').value = savedData.deckFormat || "";
+        renderFormatManager();
+        window.addEventListener('resize', syncConfigPanelHeight);
+        if (typeof window.loadCloudFormatRegistry === 'function') {
+            window.loadCloudFormatRegistry().then(remoteFormats => {
+                if (Array.isArray(remoteFormats)) {
+                    customDeckFormats = remoteFormats.map(item => typeof item === 'string' ? { name: item, createdAt: '' } : item);
+                    localStorage.setItem('ygo_custom_deck_formats', JSON.stringify(customDeckFormats));
+                    window.customDeckFormats = customDeckFormats;
+                    renderFormatManager();
+                }
+            });
+        }
         const darkModeEnabled = !!savedData.darkMode;
         document.getElementById('dark-mode-toggle').checked = darkModeEnabled;
         document.body.classList.toggle('dark-mode', darkModeEnabled);
@@ -1562,6 +1945,17 @@
         saveAll();
     }
 
+    function syncConfigPanelHeight() {
+        const panel = document.getElementById('tier-config-panel');
+        const intake = document.querySelector('.intake-card');
+        if (!panel || !intake || panel.style.display !== 'block') return;
+        const height = intake.getBoundingClientRect().height;
+        if (height > 0) {
+            panel.style.height = `${height}px`;
+            panel.style.maxHeight = `${height}px`;
+        }
+    }
+
     function handleConfigClick() {
         const btn = document.getElementById('configBtn');
         const panel = document.getElementById('tier-config-panel');
@@ -1571,6 +1965,7 @@
         } else {
             clearTimeout(configConfirm.timeout);
             panel.style.display = (panel.style.display === 'block') ? 'none' : 'block';
+            if (panel.style.display === 'block') syncConfigPanelHeight();
             configConfirm.active = false; btn.classList.remove('confirm-config');
             saveAll();
         }
@@ -1828,19 +2223,25 @@
                 });
                 nameInput.addEventListener('blur', () => finish(true));
             });
+            const format = document.createElement('span');
+            format.className = 'deck-title-format';
+            const currentFormat = String(document.getElementById('deck-format')?.value || data.deckFormat || '').trim();
+            format.textContent = currentFormat ? `(${currentFormat.toLocaleUpperCase('es-ES')})` : '(INSERTE FORMATO)';
+            format.title = 'Doble clic para asignar o cambiar el formato';
+            format.addEventListener('dblclick', () => editDeckFormatInTitle(title, format));
             const cp = document.createElement('span');
             cp.className = 'deck-title-cp';
             const cpLabel = document.createElement('span');
             cpLabel.textContent = 'Consistency Power:';
             const cpValue = document.createElement('strong');
             cpValue.className = 'deck-title-cp-value';
-            cpValue.textContent = `CP= ${hasScore ? Number(data.consistencyPower).toFixed(2) + '%' : '--'}`;
+            cpValue.textContent = `${hasScore ? Number(data.consistencyPower).toFixed(2) + '%' : '--'}`;
             cp.append(cpLabel, cpValue);
             const led = document.createElement('span');
             led.className = `cp-status-led${isCurrent ? ' current' : ''}`;
             led.title = isCurrent ? 'Datos actualizados' : 'Datos desactualizados: vuelve a analizar el deck';
             led.setAttribute('aria-label', led.title);
-            title.append(name, cp, led);
+            title.append(name, format, cp, led);
         }
         const list = document.getElementById('vs-deck-list');
         if (list && !hasScore) {
@@ -1849,6 +2250,31 @@
             list.innerHTML = '<div class="vs-deck-empty">El Consistency Power mostrado corresponde a una versión anterior del Decklist o de los criterios TIER. Vuelve a analizar para actualizar la comparación.</div>';
         }
         return { hasScore, isCurrent, currentFingerprint };
+    }
+
+    function editDeckFormatInTitle(title, formatSpan) {
+        if (title.querySelector('.deck-title-format-edit')) return;
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'deck-title-format-edit';
+        input.setAttribute('list', 'deck-format-options');
+        input.placeholder = 'Formato';
+        input.value = document.getElementById('deck-format')?.value || '';
+        formatSpan.replaceWith(input);
+        input.focus();
+        input.select();
+        let finished = false;
+        const finish = commit => {
+            if (finished) return;
+            finished = true;
+            if (commit) commitDeckFormat(input.value);
+            else updateConsistencyPowerDisplay();
+        };
+        input.addEventListener('keydown', event => {
+            if (event.key === 'Enter') { event.preventDefault(); finish(true); }
+            if (event.key === 'Escape') { event.preventDefault(); finish(false); }
+        });
+        input.addEventListener('blur', () => finish(true));
     }
 
     function persistConsistencyPower(cp1, cp2) {
@@ -1864,25 +2290,38 @@
         return cp;
     }
 
-    async function refreshVsDeckComparison() {
+    async function refreshVsDeckComparison(forceRefresh = false) {
         const list = document.getElementById('vs-deck-list');
         if (!list) return;
         const currentData = JSON.parse(localStorage.getItem('ygo_deck_save') || '{}');
         const currentScore = Number(currentData.consistencyPower);
+        const currentFormat = String(currentData.deckFormat || '').trim();
+        const normalizeFormat = value => String(value || '').trim().replace(/\s+/g, ' ').toLocaleUpperCase('es-ES').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if (!currentFormat) {
+            list.innerHTML = '<div class="vs-deck-empty">Asigna un formato al deck actual para habilitar V.S. DECK.</div>';
+            return;
+        }
         if (!Number.isFinite(currentScore) || currentData.consistencyPower === null || currentData.consistencyPower === '') {
             list.innerHTML = '<div class="vs-deck-empty">Calcula primero el Consistency Power del deck actual.</div>';
             return;
         }
-        list.innerHTML = '<div class="vs-deck-empty">Consultando decks guardados...</div>';
+        if (forceRefresh || !list.children.length) {
+            list.innerHTML = '<div class="vs-deck-empty">Consultando decks guardados...</div>';
+        }
         try {
-            const savedDecks = typeof window.getSavedDeckScores === 'function' ? await window.getSavedDeckScores() : [];
+            const savedDecks = typeof window.getSavedDeckScores === 'function' ? await window.getSavedDeckScores(forceRefresh) : [];
             const currentName = String(currentData.deckName || '').trim().toLocaleUpperCase('es-ES');
+            const currentFormatKey = normalizeFormat(currentFormat);
             const comparisons = [{ name: currentName || 'DECK ACTUAL', consistencyPower: currentScore, current: true }];
-            const otherDecks = savedDecks.filter(deck => String(deck.name || '').trim().toLocaleUpperCase('es-ES') !== currentName);
+            const otherDecks = savedDecks.filter(deck =>
+                String(deck.name || '').trim().toLocaleUpperCase('es-ES') !== currentName &&
+                normalizeFormat(deck.deckFormat) === currentFormatKey
+            );
             otherDecks
                 .filter(deck => Number.isFinite(deck.consistencyPower))
+                .sort((a, b) => b.consistencyPower - a.consistencyPower)
                 .forEach(deck => comparisons.push({ ...deck, current: false }));
-            const staleSavedCount = otherDecks.filter(deck => deck.hasStoredScore && !deck.cpIsCurrent).length;
+            const staleSavedCount = otherDecks.filter(deck => normalizeFormat(deck.deckFormat) === currentFormatKey && deck.hasStoredScore && !deck.cpIsCurrent).length;
             comparisons.sort((a, b) => Number(b.current) - Number(a.current) || b.consistencyPower - a.consistencyPower);
             list.innerHTML = '';
             if (comparisons.length === 1) {
@@ -2244,7 +2683,7 @@
     });
 
     function showResultsTab(tabName) {
-        const allowed = ['hand5', 'hand6', 'recommendations', 'prolab'];
+        const allowed = ['hand5', 'hand6', 'prolab', 'vsdeck'];
         if (!allowed.includes(tabName)) return;
         document.querySelectorAll('.results-tab').forEach(button => {
             button.classList.toggle('active', button.dataset.tab === tabName);
@@ -2252,6 +2691,9 @@
         document.querySelectorAll('.results-tab-panel').forEach(panel => {
             panel.classList.toggle('active', panel.id === `tab-${tabName}`);
         });
+        if (tabName === 'vsdeck' && typeof refreshVsDeckComparison === 'function') {
+            refreshVsDeckComparison(false);
+        }
     }
 
     function updateTotal() {
@@ -2289,7 +2731,7 @@
         const analyze = document.getElementById('mainBtn');
         if (sync) sync.style.display = t > 0 ? '' : 'none';
         if (clear) clear.style.display = t > 0 ? '' : 'none';
-        if (analyze) analyze.style.display = (t >= 40 && t <= 60) ? '' : 'none';
+        if (analyze) analyze.style.display = '';
     }
 
 
@@ -2425,8 +2867,8 @@
         effectWrap.append(effectTitle, effect);
 
         const actions = document.createElement('div'); actions.className = 'inspector-copy-actions';
-        const addButton = document.createElement('button'); addButton.type = 'button'; addButton.className = 'inspector-add-copy'; addButton.textContent = 'AGREGAR COPIA +1';
-        const removeButton = document.createElement('button'); removeButton.type = 'button'; removeButton.className = 'inspector-remove-copy'; removeButton.textContent = 'ELIMINAR COPIA -1';
+        const addButton = document.createElement('button'); addButton.type = 'button'; addButton.className = 'inspector-add-copy'; addButton.textContent = 'AGREGAR +1';
+        const removeButton = document.createElement('button'); removeButton.type = 'button'; removeButton.className = 'inspector-remove-copy'; removeButton.textContent = 'ELIMINAR -1';
         const deleteCardButton = document.createElement('button'); deleteCardButton.type = 'button'; deleteCardButton.className = 'inspector-delete-card'; deleteCardButton.textContent = 'ELIMINAR CARTA';
 
         const sameNameRows = getRowsForCardName(group.name);
@@ -2606,6 +3048,57 @@
         newHandButton.onclick = newSimulatorHand;
         future.appendChild(newHandButton);
         container.append(mainHand, future);
+        updateSimulatorCurrentTier();
+    }
+
+    function updateSimulatorCurrentTier() {
+        const label = document.getElementById('simulator-current-tier');
+        if (!label) return;
+        const hand = (handSimulatorCards || []).slice(0, 5);
+        if (hand.length < 5) {
+            label.textContent = 'MANO ACTUAL —';
+            return;
+        }
+        const fullDeck = buildPhysicalDeckForSimulator();
+        const isBrick = new Array(hand.length).fill(false);
+
+        const seenHopt = new Set();
+        hand.forEach((card, index) => {
+            if (card.cat === 'Bricks' || !card.hopt) return;
+            const key = normalizeCardName(card.name);
+            if (seenHopt.has(key)) isBrick[index] = true;
+            else seenHopt.add(key);
+        });
+
+        const nsCandidates = hand.map((card, index) => ({ card, index }))
+            .filter(item => !isBrick[item.index] && item.card.cat !== 'Bricks' && item.card.ns);
+        nsCandidates.slice(1).forEach(item => { isBrick[item.index] = true; });
+
+        const cardsInHand = new Set(hand.map(card => normalizeCardName(card.name)));
+        hand.forEach((card, index) => {
+            if (isBrick[index] || card.cat === 'Bricks' || !card.searcher || !card.target) return;
+            const target = normalizeCardName(card.target);
+            const restrictedTargetExists = fullDeck.some(deckCard =>
+                normalizeCardName(deckCard.name) === target &&
+                deckCard.cat === 'Starters' && (deckCard.hopt || deckCard.ns)
+            );
+            if (cardsInHand.has(target) && restrictedTargetExists) isBrick[index] = true;
+        });
+
+        const hasOriginalStarter = hand.some(card => card.cat === 'Starters');
+        if (!hasOriginalStarter) {
+            hand.forEach((card, index) => {
+                if (card.cat === 'Extenders' && !isBrick[index]) isBrick[index] = true;
+            });
+        }
+
+        const counts = { Starters: 0, Extenders: 0, 'Hand Traps': 0, 'Board Breakers': 0, Bricks: 0 };
+        hand.forEach((card, index) => {
+            if (card.cat === 'Bricks' || isBrick[index]) counts.Bricks++;
+            else if (counts[card.cat] !== undefined) counts[card.cat]++;
+        });
+        const tier = classifyHandTier(counts);
+        label.textContent = tier === 'ERROR' ? 'MANO ACTUAL INJUGABLE' : `MANO ACTUAL TIER ${tier}`;
     }
 
     function createSimulatorCardElement(card) {
@@ -2628,16 +3121,14 @@
     }
 
     function handleAnalyzeClick() {
-        const btn = document.getElementById('mainBtn');
-        const t = parseInt(document.getElementById('deck-total').innerText);
-        if (t < 40 || t > 60) { alert(`Ajusta el deck entre 40 y 60 cartas.`); return; }
-        if (!analyzeConfirm.active) {
-            analyzeConfirm.active = true; btn.innerText = "CONFIRMAR ANÁLISIS"; btn.classList.add('confirm-analyze');
-            analyzeConfirm.timeout = setTimeout(() => { analyzeConfirm.active = false; btn.innerText = "ANALIZAR DECK"; btn.classList.remove('confirm-analyze'); }, 2000);
-        } else {
-            clearTimeout(analyzeConfirm.timeout); executeAnalysis(); analyzeConfirm.active = false;
-            btn.innerText = "ANALIZAR DECK"; btn.classList.remove('confirm-analyze');
-        }
+        const total = Number.parseInt(document.getElementById('deck-total')?.innerText || '0', 10) || 0;
+        const format = String(document.getElementById('deck-format')?.value || '').trim();
+        const errors = [];
+        if (!format) errors.push('No se puede analizar sin antes especificar un formato (META, GENESYS, GOAT, EDISON, etc)');
+        if (total < 40) errors.push('No se puede analizar ya que el deck no cumple la cantidad minima de cartas (40 Cartas)');
+        if (total > 60) errors.push('No se puede analizar ya que el deck supera la cantidad maxima de cartas (60 Cartas)');
+        if (errors.length) { alert(errors.join('\n\n')); return; }
+        executeAnalysis();
     }
 
 
@@ -2681,8 +3172,16 @@
         document.getElementById('results').classList.add('has-analysis');
         const t1Result = runSimulationModa(fullDeck, 5, 'bar-t1', 'cons-t1', 'tier-text');
         const t2Result = runSimulationModa(fullDeck, 6, 'bar-t2', 'cons-t2', 'tier-text-6');
+        const cpGlobal = (t1Result.consistencyPower + t2Result.consistencyPower) / 2;
+        const globalCpTier = tierFromGlobalCP(cpGlobal);
+        t1Result.globalTier = globalCpTier;
+        t2Result.globalTier = globalCpTier;
+        t1Result.cpGlobal = cpGlobal;
+        t2Result.cpGlobal = cpGlobal;
+        renderTierResult(globalCpTier, 'tier-text');
+        renderTierResult(globalCpTier, 'tier-text-6');
         persistConsistencyPower(t1Result.consistencyPower, t2Result.consistencyPower);
-        refreshVsDeckComparison();
+        refreshVsDeckComparison(true);
         // Se conserva la clave histórica para no romper posibles datos guardados por versiones previas.
         localStorage.setItem('last_simulation_moda', JSON.stringify(t1Result));
         calculateProbabilityTable();
@@ -2889,12 +3388,35 @@
         return "S";
     }
 
+    const GLOBAL_TIER_COMMENTS = {
+        ZERO: 'LEGENDARY DECK',
+        '1': 'META BEST DECK',
+        '1.5': 'META DECK',
+        '2': 'CASUAL DECK',
+        '3': 'FUN DECK',
+        '?': 'BAD DECK'
+    };
+
+    function tierFromGlobalCP(cp) {
+        if (cp >= 90) return 'ZERO';
+        if (cp >= 80) return '1';
+        if (cp >= 70) return '1.5';
+        if (cp >= 60) return '2';
+        if (cp >= 50) return '3';
+        return '?';
+    }
+
     function renderTierResult(tier, targetId) {
         const tierDiv = document.getElementById(targetId);
         if (!tierDiv) return;
+        const tierCard = tierDiv.closest('.tier-card');
+        const comment = tierCard?.querySelector('.tier-label');
+        const normalizedTier = String(tier);
+        if (comment) comment.textContent = GLOBAL_TIER_COMMENTS[normalizedTier] || 'BAD DECK';
         tierDiv.className = 'tier-value';
-        tierDiv.innerText = tier === "ERROR" ? "MANO INJUGABLE" : `TIER ${tier}`;
-        tierDiv.classList.add(`tier-${tier}`);
+        tierDiv.textContent = normalizedTier === 'ZERO' ? 'TIER ZERO' : `TIER ${normalizedTier}`;
+        const tierClass = normalizedTier === '?' ? 'bad' : normalizedTier.replace('.', '-');
+        tierDiv.classList.add(`tier-global-${tierClass}`);
     }
 
     function renderTierFrequency(tierCounts, iterations, targetId, consList) {
@@ -3169,7 +3691,6 @@
             Bricks: jointMode.Bricks
         });
         const globalTier = calculateGlobalTier(tierCounts);
-        renderTierResult(globalTier, tierTargetId);
         const jointTotal = displayCategories.reduce((sum, cat) => sum + jointMode[cat], 0);
         if (jointTotal !== handSize) {
             throw new Error(`Error en moda conjunta: la suma (${jointTotal}) no coincide con el tamaño de mano (${handSize}).`);
