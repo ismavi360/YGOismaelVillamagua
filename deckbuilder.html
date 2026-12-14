@@ -1037,6 +1037,75 @@
             .results-tabs .results-tab { flex:1 1 42%; min-width:0; max-width:100%;
                 white-space:normal; overflow-wrap:anywhere; line-height:1.15; }
         }
+
+
+        /* ACTUALIZACIONES: ingreso compacto, barras y contenedores con scroll interno. */
+        #manual-card-list {
+            box-sizing:border-box;
+            flex:0 0 36px !important;
+            height:36px !important;
+            min-height:36px !important;
+            max-height:36px;
+            overflow:hidden;
+            resize:none !important;
+            padding:9px 12px;
+            line-height:18px;
+            transition:height .18s ease, flex-basis .18s ease, min-height .18s ease;
+        }
+        #manual-card-list:hover,
+        #manual-card-list:focus {
+            flex-basis:clamp(120px, 22vh, 190px) !important;
+            height:clamp(120px, 22vh, 190px) !important;
+            min-height:clamp(120px, 22vh, 190px) !important;
+            max-height:38vh;
+            overflow-y:auto;
+        }
+        .prolab-track, .vs-deck-track { height:9px !important; }
+        #cloud-explorer {
+            box-sizing:border-box;
+            flex:0 1 auto;
+            min-height:0;
+            max-height:min(42vh, 320px);
+            overflow-y:auto;
+            overflow-x:hidden;
+            overscroll-behavior:contain;
+            -webkit-overflow-scrolling:touch;
+            scrollbar-width:thin;
+        }
+        #cloud-explorer::-webkit-scrollbar { width:7px; }
+        #cloud-explorer::-webkit-scrollbar-thumb { background:rgba(142,142,147,.55); border-radius:8px; }
+        .deck-title-name { text-shadow:0 0 4px rgba(255,255,255,.9), 0 0 9px rgba(255,255,255,.45); cursor:text; }
+        .deck-title-name:hover { text-shadow:0 0 5px rgba(255,255,255,1), 0 0 12px rgba(255,255,255,.65); }
+        .deck-title-edit { min-width:100px; max-width:100%; width:min(260px, 65vw); box-sizing:border-box; padding:3px 6px; border:1px solid var(--ios-blue); border-radius:6px; font:inherit; font-weight:900; }
+        .deck-title-cp { display:inline-flex; align-items:baseline; gap:4px; font-size:10px; font-weight:850; color:var(--ios-secondary); letter-spacing:0; }
+        .deck-title-cp-value {
+            display:inline-block;
+            color:#00CED1;
+            font-size:14px;
+            font-weight:1000;
+            letter-spacing:.15px;
+            text-shadow:0 0 4px rgba(0,206,209,.55), 0 0 9px rgba(0,206,209,.28);
+            animation:cp-cyan-pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes cp-cyan-pulse {
+            0%,100% { text-shadow:0 0 3px rgba(0,206,209,.35), 0 0 6px rgba(0,206,209,.18); }
+            50% { text-shadow:0 0 6px rgba(0,206,209,.95), 0 0 14px rgba(0,206,209,.72), 0 0 20px rgba(0,206,209,.35); }
+        }
+        .vs-deck-row.current .vs-deck-fill { background:#22C55E; box-shadow:0 0 8px rgba(34,197,94,.48); }
+        .vs-deck-row.competitor-top .vs-deck-fill { background:#00CED1; }
+        .vs-deck-row.competitor-other .vs-deck-fill { background:#60A5FA; }
+        .vs-deck-name-wrap { min-width:0; display:flex; align-items:center; gap:5px; }
+        .vs-deck-name { min-width:0; }
+        .vs-deck-delete-cp {
+            flex:0 0 auto; border:0; padding:0 2px; margin:0;
+            background:transparent; color:var(--ios-red); font:inherit; font-size:12px;
+            line-height:1; font-weight:950; cursor:pointer; border-radius:4px;
+        }
+        .vs-deck-delete-cp:hover { background:rgba(255,59,48,.12); }
+        @media (prefers-reduced-motion:reduce) {
+            #manual-card-list, .deck-title-cp-value { transition:none; animation:none; }
+        }
+
 </style>
 </head>
 <body>
@@ -1237,7 +1306,7 @@
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, doc, setDoc, getDoc, getDocs, collection, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, getDoc, getDocs, collection, deleteDoc, updateDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyC58tN_1MeVoc32t1C3liGrQIFqpjryqW8",
@@ -1356,6 +1425,25 @@
                 cp2: Number.isFinite(Number(data.cp2)) ? Number(data.cp2) : null
             };
         });
+    };
+
+    window.deleteSavedDeckCP = async (name) => {
+        if (!name) return;
+        const confirmed = window.confirm(`¿Eliminar únicamente el Consistency Power guardado de "${name}"?\n\nEl deck y sus cartas permanecerán en DECKBOX. Para recuperar su CP tendrás que analizarlo y guardarlo nuevamente.`);
+        if (!confirmed) return;
+        try {
+            await updateDoc(doc(db, "decks", name), {
+                cp1: deleteField(),
+                cp2: deleteField(),
+                consistencyPower: deleteField(),
+                cpFingerprint: deleteField(),
+                cpUpdatedAt: deleteField()
+            });
+            await refreshVsDeckComparison();
+        } catch (error) {
+            console.error('No se pudo eliminar el CP del deck:', error);
+            alert('No se pudo eliminar el Consistency Power. El deck guardado no fue eliminado.');
+        }
     };
 
     window.handleCloudDelete = async (name) => {
@@ -1712,9 +1800,42 @@
             const name = document.createElement('span');
             name.className = 'deck-title-name';
             name.textContent = (document.getElementById('deck-name')?.value || data.deckName || '').trim().toLocaleUpperCase('es-ES') || 'INSERTE NOMBRE DECK';
+            name.title = 'Doble clic para cambiar el nombre del deck';
+            name.addEventListener('dblclick', () => {
+                if (title.querySelector('.deck-title-edit')) return;
+                const nameInput = document.createElement('input');
+                nameInput.type = 'text';
+                nameInput.className = 'deck-title-edit';
+                nameInput.maxLength = 80;
+                nameInput.value = document.getElementById('deck-name')?.value || data.deckName || '';
+                name.replaceWith(nameInput);
+                nameInput.focus();
+                nameInput.select();
+                let committed = false;
+                const finish = (commit) => {
+                    if (committed) return;
+                    committed = true;
+                    if (commit) {
+                        document.getElementById('deck-name').value = nameInput.value.trim();
+                        saveAll();
+                    } else {
+                        updateConsistencyPowerDisplay();
+                    }
+                };
+                nameInput.addEventListener('keydown', event => {
+                    if (event.key === 'Enter') { event.preventDefault(); finish(true); }
+                    if (event.key === 'Escape') { event.preventDefault(); finish(false); }
+                });
+                nameInput.addEventListener('blur', () => finish(true));
+            });
             const cp = document.createElement('span');
             cp.className = 'deck-title-cp';
-            cp.textContent = ` (Consistency Power: ${hasScore ? Number(data.consistencyPower).toFixed(2) + '%' : '--'})`;
+            const cpLabel = document.createElement('span');
+            cpLabel.textContent = 'Consistency Power:';
+            const cpValue = document.createElement('strong');
+            cpValue.className = 'deck-title-cp-value';
+            cpValue.textContent = `CP= ${hasScore ? Number(data.consistencyPower).toFixed(2) + '%' : '--'}`;
+            cp.append(cpLabel, cpValue);
             const led = document.createElement('span');
             led.className = `cp-status-led${isCurrent ? ' current' : ''}`;
             led.title = isCurrent ? 'Datos actualizados' : 'Datos desactualizados: vuelve a analizar el deck';
@@ -1774,12 +1895,26 @@
                 staleNote.textContent = `${staleSavedCount} deck(s) guardado(s) tienen CP desactualizado y no se incluyen en la comparación.`;
                 list.appendChild(staleNote);
             }
-            comparisons.forEach(deck => {
+            comparisons.forEach((deck, comparisonIndex) => {
                 const row = document.createElement('div');
-                row.className = `vs-deck-row${deck.current ? ' current' : ''}`;
+                const competitorRank = comparisonIndex; // índice 0 = deck actual
+                row.className = `vs-deck-row${deck.current ? ' current' : (competitorRank <= 2 ? ' competitor-top' : ' competitor-other')}`;
+                const nameWrap = document.createElement('div');
+                nameWrap.className = 'vs-deck-name-wrap';
+                if (!deck.current) {
+                    const removeCp = document.createElement('button');
+                    removeCp.type = 'button';
+                    removeCp.className = 'vs-deck-delete-cp';
+                    removeCp.textContent = '×';
+                    removeCp.title = `Eliminar únicamente el CP guardado de ${deck.name}`;
+                    removeCp.setAttribute('aria-label', `Eliminar CP de ${deck.name}`);
+                    removeCp.addEventListener('click', () => window.deleteSavedDeckCP(deck.name));
+                    nameWrap.appendChild(removeCp);
+                }
                 const name = document.createElement('span');
                 name.className = 'vs-deck-name';
                 name.textContent = deck.current ? `${deck.name} (ACTUAL)` : deck.name;
+                nameWrap.appendChild(name);
                 const score = document.createElement('span');
                 score.className = 'vs-deck-score';
                 score.textContent = `${deck.consistencyPower.toFixed(2)}%`;
@@ -1789,12 +1924,10 @@
                 fill.className = 'vs-deck-fill positive';
 
                 const clamped = Math.max(0, Math.min(100, deck.consistencyPower));
-
                 fill.style.left = '0%';
                 fill.style.width = `${clamped}%`;
-
                 track.appendChild(fill);
-                row.append(name, score, track);
+                row.append(nameWrap, score, track);
                 list.appendChild(row);
             });
         } catch (error) {
@@ -1978,12 +2111,48 @@
         setIntakeStatus(`${added} línea(s) agregada(s). Clasifica cada carta con un botón.`);
     }
 
+    function clearCurrentDeckForYDKImport() {
+        const saved = JSON.parse(localStorage.getItem('ygo_deck_save') || '{}');
+        const preserved = {
+            deckName: saved.deckName || '',
+            deckFormat: saved.deckFormat || '',
+            tierRules: saved.tierRules || customTierRules,
+            probThreshold: saved.probThreshold || 60,
+            darkMode: !!saved.darkMode
+        };
+        ['cp1', 'cp2', 'consistencyPower', 'cpFingerprint', 'cpUpdatedAt'].forEach(key => delete saved[key]);
+        intakeQueue = [];
+        renderIntakeQueue();
+        categories.forEach(cat => {
+            const catId = `cat-${cat.replace(/\s/g, '')}`;
+            const rows = document.querySelector(`#${catId} .rows-container`);
+            if (rows) rows.innerHTML = '';
+            const singleCat = cat.endsWith('s') ? cat.slice(0, -1) : cat;
+            addRow(catId, '', '', false, `Nombre ${singleCat}`);
+        });
+        Object.assign(saved, preserved);
+        categories.forEach(cat => { saved[cat] = []; });
+        ['cp1', 'cp2', 'consistencyPower', 'cpFingerprint', 'cpUpdatedAt'].forEach(key => delete saved[key]);
+        localStorage.setItem('ygo_deck_save', JSON.stringify(saved));
+        localStorage.removeItem('last_simulation_moda');
+        localStorage.removeItem('probability_matrix');
+        const probabilityTable = document.getElementById('prob-table-container');
+        if (probabilityTable) probabilityTable.style.display = 'none';
+        const powerupResults = document.getElementById('powerup-results');
+        if (powerupResults) { powerupResults.style.display = 'none'; powerupResults.innerHTML = ''; }
+        const results = document.getElementById('results');
+        if (results) { results.style.display = 'none'; results.classList.remove('has-analysis'); }
+        updateTotal();
+        refreshSearcherTargetOptions();
+        renderDecklistView();
+        updateConsistencyPowerDisplay(saved);
+    }
+
     async function importYDK(event) {
-        setWorkspaceMode('intake');
         const file = event.target.files?.[0];
         if (!file) return;
-        setIntakeStatus('Leyendo archivo YDK...');
         try {
+            setIntakeStatus('Validando archivo YDK...');
             const content = await file.text();
             const mainSection = content.split(/^#main\s*$/im)[1]?.split(/^#(?:extra|side)\s*$/im)[0];
             if (mainSection === undefined) throw new Error('El archivo no contiene la sección #main.');
@@ -1992,8 +2161,15 @@
             const counts = new Map();
             ids.forEach(id => counts.set(id, (counts.get(id) || 0) + 1));
             const unique = Array.from(counts.entries());
-            let loaded = 0, failed = 0;
+            const confirmed = window.confirm('Vas a importar un nuevo deck YDK.\n\nSe vaciará el decklist actual y se eliminarán sus datos de análisis/Consistency Power locales. Las configuraciones globales y los demás decks guardados no se modificarán.\n\n¿Deseas continuar?');
+            if (!confirmed) {
+                setIntakeStatus('Importación cancelada. El deck actual no fue modificado.');
+                return;
+            }
+            clearCurrentDeckForYDKImport();
+            setWorkspaceMode('intake');
             setIntakeStatus(`Consultando ${unique.length} carta(s) en la base de datos...`);
+            let loaded = 0, failed = 0;
             // Limita concurrencia para evitar saturar la API.
             for (let i = 0; i < unique.length; i += 6) {
                 const batch = unique.slice(i, i + 6);
@@ -2010,7 +2186,9 @@
             setIntakeStatus(`Importación terminada: ${loaded} carta(s) reconocida(s), ${failed} ID(s) no encontrados. Se importó únicamente el Main Deck.`);
         } catch (error) {
             setIntakeStatus(error.message || 'No se pudo leer el archivo YDK.');
-        } finally { event.target.value = ''; }
+        } finally {
+            event.target.value = '';
+        }
     }
 
     function renderIntakeQueue() {
