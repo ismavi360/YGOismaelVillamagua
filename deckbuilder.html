@@ -8,18 +8,18 @@
     
     <style>
         :root {
-            --ios-bg: #F2F2F7;
+            --ios-bg: #F2F6F7;
             --ios-card: #FFFFFF;
-            --ios-blue: #007AFF;
-            --ios-green: #34C759;
-            --ios-red: #FF3B30;
-            --ios-gray: #D1D1D6;
+            --ios-blue: #5B66D6;
+            --ios-green: #00A991;
+            --ios-red: #D4485F;
+            --ios-gray: #D9E3E6;
             --ios-white: #FFFFFF;
-            --ios-text: #1C1C1E;
-            --ios-secondary: #8E8E93;
+            --ios-text: #28364D;
+            --ios-secondary: #5B6B7F;
             --shadow: 0 4px 16px rgba(0,0,0,0.06);
-            --aqua-strong: #00CED1; 
-            --purple-strong: #9370DB; 
+            --aqua-strong: #38BDF8; 
+            --purple-strong: #C0529E; 
         }
 
         /* ANIMACIÓN DE PULSACIÓN PARA EL NOMBRE DEL DECK */
@@ -72,7 +72,7 @@
         .deck-header-info input { width: 100%; box-sizing: border-box; padding: 10px; font-size: 14px; }
 
         .btn-gear {
-            background: #E5E5EA;
+            background: #E3ECEE;
             border: none;
             border-radius: 10px;
             width: 40px;
@@ -102,7 +102,7 @@
             align-items: center;
             margin-bottom: 12px;
             padding-bottom: 8px;
-            border-bottom: 0.5px solid #E5E5EA;
+            border-bottom: 0.5px solid #E3ECEE;
         }
 
         .category-title { font-weight: 700; font-size: 17px; color: var(--ios-blue); }
@@ -110,7 +110,7 @@
         .category-footer {
             margin-top: 10px;
             padding-top: 8px;
-            border-top: 0.5px dashed #E5E5EA;
+            border-top: 0.5px dashed #E3ECEE;
             font-size: 12px;
             font-weight: 600;
             color: var(--ios-secondary);
@@ -118,7 +118,7 @@
         }
 
         .add-btn {
-            background: #F2F2F7; border: none; border-radius: 50%; width: 28px; height: 28px;
+            background: #F2F6F7; border: none; border-radius: 50%; width: 28px; height: 28px;
             font-size: 18px; color: var(--ios-blue); cursor: pointer; display: flex; align-items: center; justify-content: center;
         }
 
@@ -127,7 +127,7 @@
         }
 
         input, select {
-            background: #F2F2F7; border: none; border-radius: 10px; padding: 12px; font-size: 15px; outline: none; user-select: text;
+            background: #F2F6F7; border: none; border-radius: 10px; padding: 12px; font-size: 15px; outline: none; user-select: text;
         }
 
         .hopt-checkbox { width: 20px; height: 20px; accent-color: var(--ios-blue); }
@@ -138,21 +138,14 @@
             margin-bottom: 10px;
         }
 
-        .btn-blue { background: var(--ios-blue); color: white; box-shadow: 0 4px 12px rgba(0, 122, 255, 0.2); }
-        .btn-purple { background: var(--purple-strong); color: white; box-shadow: 0 4px 12px rgba(147, 112, 219, 0.2); }
+        .btn-blue { background: var(--ios-blue); color: white; box-shadow: 0 4px 12px rgba(0,96,108, 0.2); }
+        .btn-purple { background: var(--purple-strong); color: white; box-shadow: 0 4px 12px rgba(192,82,158, 0.2); }
         
-        .btn-ios.confirm-analyze, .btn-ios.confirm-sync { background: var(--ios-green); transform: scale(1.02); color: white;}
+        .btn-ios.confirm-sync { background: var(--ios-green); transform: scale(1.02); color: white;}
         .btn-ios.confirm-clear { background: var(--ios-red) !important; transform: scale(1.02); color: white; }
         
 
-        .total-section { 
-            text-align: center; 
-            margin: 20px 0; 
-            display: flex; 
-            flex-direction: column; 
-            align-items: center; 
-            width: 100%;
-        }
+
 
         .total-badge { 
             display: block; 
@@ -166,7 +159,7 @@
 
         .results-area { display: none; margin-top: 10px; width: 100%; box-sizing: border-box; }
         #capture-container { 
-            background-color: #F2F2F7; 
+            background-color: #F2F6F7; 
             padding: 15px; 
             width: 100%; 
             max-width: 480px; 
@@ -178,21 +171,21 @@
         .result-card { background: white; border-radius: 16px; padding: 16px; margin-bottom: 15px; box-shadow: var(--shadow); }
 
         .tier-card {
-            background: linear-gradient(135deg, #1C1C1E 0%, #3A3A3C 100%);
+            background: #28364D;
             color: white; text-align: center; padding: 25px; border-radius: 18px; margin-bottom: 15px;
         }
         .tier-label { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; opacity: 0.8; margin-bottom: 5px; }
         .tier-value { font-size: 30px; font-weight: 900; letter-spacing: -1px; }
-        .tier-S { color: #FFD700; text-shadow: 0 0 15px rgba(255,215,0,0.6); }
-        .tier-A { color: var(--ios-green); }
-        .tier-B { color: var(--ios-blue); }
-        .tier-C { color: #FF9500; }
-        .tier-D { color: #FF7A45; }
-        .tier-ERROR { color: var(--ios-red); opacity: 0.8; }
+
+
+
+
+
+
 
         .hand-bar-container {
-            height: 60px; width: 100%; background: #E5E5EA; border-radius: 12px;
-            display: flex; overflow: hidden; margin: 15px 0; border: 0.5px solid #D1D1D6;
+            height: 60px; width: 100%; background: #E3ECEE; border-radius: 12px;
+            display: flex; overflow: hidden; margin: 15px 0; border: 0.5px solid #D9E3E6;
         }
         .bar-segment {
             height: 100%; display: flex; align-items: center; justify-content: center;
@@ -201,7 +194,7 @@
         }
 
         .cons-bar-wrapper {
-            height: 32px; width: 100%; background: #E5E5EA; border-radius: 8px;
+            height: 32px; width: 100%; background: #E3ECEE; border-radius: 8px;
             margin-bottom: 10px; overflow: hidden; position: relative;
             display: flex; align-items: center;
         }
@@ -216,7 +209,7 @@
         .segment-Extenders, .fill-Extenders { background-color: var(--aqua-strong); } 
         .segment-HandTraps, .fill-HandTraps { background-color: var(--ios-blue); }
         .segment-BoardBreakers, .fill-BoardBreakers { background-color: var(--purple-strong); }
-        .segment-Interrupciones, .fill-Interrupciones { background:linear-gradient(90deg, var(--ios-blue), var(--purple-strong)); }
+        .segment-Interrupciones, .fill-Interrupciones { background:#5F6794; }
         .segment-Bricks, .fill-Bricks { background-color: var(--ios-red); }
 
         .text-light { color: white; text-shadow: 0px 1px 2px rgba(0,0,0,0.3); }
@@ -242,15 +235,15 @@
         .intake-card { background: var(--ios-card); border-radius: 16px; padding: 16px; margin: 0 0 15px; box-shadow: var(--shadow); }
         .intake-title { font-size: 17px; font-weight: 800; margin-bottom: 10px; }
         .intake-help { color: var(--ios-secondary); font-size: 12px; line-height: 1.4; margin: 0 0 12px; }
-        #manual-card-list { width: 100%; min-height: 86px; box-sizing: border-box; resize: vertical; font: inherit; background: #F2F2F7; border: 0; border-radius: 10px; padding: 12px; user-select: text; }
+        #manual-card-list { width: 100%; min-height: 86px; box-sizing: border-box; resize: vertical; font: inherit; background: #F2F6F7; border: 0; border-radius: 10px; padding: 12px; user-select: text; }
         .intake-actions { display: flex; gap: 8px; margin-top: 9px; }
         .intake-actions button { flex: 1; border: 0; border-radius: 10px; padding: 11px 8px; font-size: 12px; font-weight: 800; cursor: pointer; }
         .intake-primary { background: var(--ios-blue); color: white; }
-        .intake-secondary { background: #E5E5EA; color: var(--ios-text); }
+        .intake-secondary { background: #E3ECEE; color: var(--ios-text); }
         #ydk-file { display: none; }
         #intake-queue { margin-top: 14px; }
-        .queue-card { display: grid; grid-template-columns: 42px minmax(0,1fr); gap: 9px; padding: 10px 0; border-top: 1px solid #E5E5EA; }
-        .queue-thumb, .card-thumb { width: 42px; height: 61px; object-fit: cover; border-radius: 4px; background: #E5E5EA; cursor: zoom-in; }
+        .queue-card { display: grid; grid-template-columns: 42px minmax(0,1fr); gap: 9px; padding: 10px 0; border-top: 1px solid #E3ECEE; }
+        .queue-thumb, .card-thumb { width: 42px; height: 61px; object-fit: cover; border-radius: 4px; background: #E3ECEE; cursor: zoom-in; }
         .queue-main { min-width: 0; }
         .queue-name { font-size: 13px; font-weight: 700; overflow-wrap: anywhere; margin: 2px 0 7px; }
         .queue-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
@@ -294,17 +287,17 @@
 
         /* Paleta oscura: azul grafito, superficies profundas y acentos suaves. */
         body.dark-mode {
-            --ios-bg:#101722;
-            --ios-card:#1B2635;
-            --ios-blue:#69A7FF;
-            --ios-green:#42C995;
-            --ios-red:#FF7185;
-            --ios-gray:#39485D;
-            --ios-white:#EAF0F8;
-            --ios-text:#E8EEF7;
-            --ios-secondary:#A1AEC0;
-            --aqua-strong:#43C7C8;
-            --purple-strong:#A78BFA;
+            --ios-bg:#0D1320;
+            --ios-card:#151E30;
+            --ios-blue:#00DFC3;
+            --ios-green:#2FD3B5;
+            --ios-red:#E58C93;
+            --ios-gray:#2D3A55;
+            --ios-white:#E3ECEE;
+            --ios-text:#F2F7F8;
+            --ios-secondary:#A9B8C9;
+            --aqua-strong:#7DD3FC;
+            --purple-strong:#DD7BBE;
             --shadow:0 5px 18px rgba(0,0,0,.22);
             background-color:var(--ios-bg);
             color:var(--ios-text);
@@ -315,38 +308,36 @@
         body.dark-mode .actions-panel,
         body.dark-mode .cloud-list,
         body.dark-mode .rule-card,
-        body.dark-mode .powerup-area,
-        body.dark-mode #prob-table-container,
         body.dark-mode .guide-intro,
         body.dark-mode .guide-steps li,
         body.dark-mode .settings-appearance { background:var(--ios-card); color:var(--ios-text); }
-        body.dark-mode .deck-panel { background:#151F2D; border-color:#334257; }
-        body.dark-mode .results-area { background:#172231; }
+        body.dark-mode .deck-panel { background:#101828; border-color:#2D3A55; }
+        body.dark-mode .results-area { background:#101828; }
         body.dark-mode #capture-container { background:transparent !important; }
         body.dark-mode .result-card { background:var(--ios-card); color:var(--ios-text); }
         body.dark-mode .hand-bar-container,
-        body.dark-mode .cons-bar-wrapper { background:#263548; border-color:#39485D; }
+        body.dark-mode .cons-bar-wrapper { background:#202B41; border-color:#2D3A55; }
         body.dark-mode .brick-summary { background:#3A252D !important; border-color:#70404B !important; color:var(--ios-text); }
         body.dark-mode .result-card .category-title { color:var(--ios-text) !important; }
         body.dark-mode input,
         body.dark-mode select,
         body.dark-mode textarea,
-        body.dark-mode #manual-card-list { background:#263548; color:var(--ios-text); }
+        body.dark-mode #manual-card-list { background:#202B41; color:var(--ios-text); }
         body.dark-mode input::placeholder,
-        body.dark-mode textarea::placeholder { color:#91A0B4; }
+        body.dark-mode textarea::placeholder { color:#A9B8C9; }
         body.dark-mode .btn-gear,
         body.dark-mode .add-btn,
         body.dark-mode .intake-secondary,
-        body.dark-mode .results-tab { background:#334257; color:#E8EEF7; }
-        body.dark-mode .results-tab.active { background:var(--ios-blue); color:#101722; }
+        body.dark-mode .results-tab { background:#2D3A55; color:#E3ECEE; }
+        body.dark-mode .results-tab.active { background:var(--ios-blue); color:#151E30; }
         body.dark-mode .category-header,
         body.dark-mode .category-footer,
-        body.dark-mode .queue-card { border-color:#39485D; }
-        body.dark-mode .guide-note { background:#203A59; color:#D5E8FF; }
-        body.dark-mode .guide-reminder { background:#493B20; color:#FFE6A8; }
-        body.dark-mode .prob-table-heading h3 { color:var(--ios-text); }
-        body.dark-mode #prob-table td { color:var(--ios-text); }
-        body.dark-mode .cloud-item { border-color:#39485D; }
+        body.dark-mode .queue-card { border-color:#2D3A55; }
+        body.dark-mode .guide-note { background:#123039; color:#D5F5F0; }
+        body.dark-mode .guide-reminder { background:#2A3158; color:#C7D2FE; }
+
+
+        body.dark-mode .cloud-item { border-color:#2D3A55; }
         body.dark-mode .intake-help,
         body.dark-mode .settings-appearance p { color:var(--ios-secondary); }
 
@@ -359,7 +350,7 @@
         .deck-panel-hint { color:var(--ios-secondary); font-size:10px; font-weight:600; }
         .action-total { margin:4px 0 12px; }
         .results-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; margin:0 0 10px; }
-        .results-tab { border:0; border-radius:9px; padding:10px 5px; background:#E5E5EA; color:#48484A; font-size:10px; font-weight:900; cursor:pointer; }
+        .results-tab { border:0; border-radius:9px; padding:10px 5px; background:#E3ECEE; color:#41536F; font-size:10px; font-weight:900; cursor:pointer; }
         .results-tab.active { background:var(--ios-blue); color:white; }
         .results-tab-panel { display:none; min-width:0; }
         .results-tab-panel.active { display:block; }
@@ -377,18 +368,18 @@
         .prolab-metric { font-weight:800; font-variant-numeric:tabular-nums; color:var(--ios-secondary); white-space:nowrap; font-size:10px; }
         .prolab-metric b { color:var(--ios-text); }
         .prolab-description { color:var(--ios-secondary); font-size:10px; line-height:1.25; }
-        .prolab-track { width:100%; height:15px; background:#E5E5EA; border-radius:7px; overflow:hidden; position:relative; }
+        .prolab-track { width:100%; height:15px; background:#E3ECEE; border-radius:7px; overflow:hidden; position:relative; }
         .prolab-fill { height:100%; border-radius:7px; transition:width 0.45s ease-out; display:flex; align-items:center; justify-content:flex-end; padding-right:5px; box-sizing:border-box; min-width:0; }
         .prolab-empty { font-size:11px; color:var(--ios-secondary); padding:10px 4px; text-align:center; }
         body.dark-mode .prolab-card { background:var(--ios-card); color:var(--ios-text); }
-        body.dark-mode .prolab-track { background:#263548; }
+        body.dark-mode .prolab-track { background:#202B41; }
 
         .deck-panel-heading #decklist-title { min-width:0; flex:1 1 auto; display:flex; align-items:center; flex-wrap:wrap; gap:4px 6px; }
         .deck-panel-heading #decklist-title .deck-title-name { min-width:0; }
         .deck-title-name { font-weight:950; overflow-wrap:anywhere; }
         .deck-title-cp { font-size:10px; font-weight:850; color:var(--ios-secondary); letter-spacing:0; }
         .cp-status-led { display:inline-block; width:9px; height:9px; flex:0 0 9px; border-radius:50%; background:#64748B; box-shadow:inset 0 0 0 1px rgba(0,0,0,.16); }
-        .cp-status-led.current { background:#22C55E; box-shadow:0 0 7px rgba(34,197,94,.55); }
+        .cp-status-led.current { background:#00A991; box-shadow:0 0 7px rgba(0,169,145,.55); }
         .vs-deck-card { margin-top:12px; padding:12px; border:1px solid var(--ios-gray); border-radius:12px; background:var(--ios-card); color:var(--ios-text); }
         .vs-deck-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px; }
         .vs-deck-title { font-size:13px; font-weight:950; letter-spacing:.5px; }
@@ -397,25 +388,25 @@
         .vs-deck-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; align-items:center; }
         .vs-deck-name { min-width:0; font-size:11px; font-weight:850; overflow-wrap:anywhere; }
         .vs-deck-score { font-size:11px; font-weight:950; font-variant-numeric:tabular-nums; white-space:nowrap; }
-        .vs-deck-track { grid-column:1 / -1; height:9px; border-radius:6px; background:#E5E5EA; position:relative; overflow:hidden; }
+        .vs-deck-track { grid-column:1 / -1; height:9px; border-radius:6px; background:#E3ECEE; position:relative; overflow:hidden; }
         .vs-deck-fill { position:absolute; top:0; bottom:0; border-radius:6px; }
-        .vs-deck-fill.positive { background:#22C55E; }
-        .vs-deck-fill.negative { background:#EF4444; }
+        .vs-deck-fill.positive { background:#00A991; }
+
         .vs-deck-row.current .vs-deck-name, .vs-deck-row.current .vs-deck-score { color:var(--ios-green); }
         .vs-deck-empty { color:var(--ios-secondary); font-size:11px; line-height:1.5; text-align:center; padding:10px 4px; }
-        body.dark-mode .vs-deck-card { background:var(--ios-card); border-color:#39485D; }
-        body.dark-mode .vs-deck-track { background:#263548; }
+        body.dark-mode .vs-deck-card { background:var(--ios-card); border-color:#2D3A55; }
+        body.dark-mode .vs-deck-track { background:#202B41; }
 
         #capture-container { max-width:none; }
-        .powerup-area { margin-top:0; padding:14px; border-radius:14px; background:white; box-shadow:var(--shadow); font-size:13px; line-height:1.5; }
-        #prob-table-container { margin-top:0; overflow-x:auto; scrollbar-width:none; background:white; border-radius:14px; padding:12px; box-shadow:var(--shadow); }
-        .prob-table-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
-        .prob-table-heading h3 { font-size:15px; color:var(--ios-text); margin:0; }
-        .prob-table-heading label { font-size:11px; white-space:nowrap; }
-        .prob-table-heading input { width:48px; padding:5px; text-align:center; }
-        #prob-table { width:100%; border-collapse:collapse; font-size:11px; text-align:center; }
-        #prob-table th { background:var(--ios-blue); color:white; padding:8px 4px; }
-        #prob-table td { padding:7px 3px; }
+
+
+
+
+
+
+
+
+
         .total-badge { margin-bottom:0; }
         .deck-panel { background:rgba(255,255,255,.42); border:1px solid rgba(209,209,214,.7); border-radius:16px; padding:12px; }
         .deck-panel #categories-main { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; align-content:start; }
@@ -455,10 +446,10 @@
         .guide-number { width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--ios-blue); color:white; font-size:11px; font-weight:900; }
         .guide-steps strong { display:block; font-size:11px; margin:1px 0 3px; }
         .guide-steps p { margin:0; color:var(--ios-secondary); font-size:10px; line-height:1.38; }
-        .guide-note, .guide-reminder { margin-top:8px; padding:10px; border-radius:10px; background:#EAF2FF; color:#24436D; font-size:10px; line-height:1.4; }
-        .guide-reminder { background:#FFF4D6; color:#6D4B00; }
-        .recommendations-section-title { font-size:11px; font-weight:900; letter-spacing:.5px; margin:0 0 6px; }
-        .matrix-section-title { margin-top:12px; }
+        .guide-note, .guide-reminder { margin-top:8px; padding:10px; border-radius:10px; background:#E6F4F3; color:#00606C; font-size:10px; line-height:1.4; }
+        .guide-reminder { background:#EEF1FC; color:#3A3F8F; }
+
+
 
         /* Nuevo decklist visual: las filas originales permanecen como modelo de datos oculto. */
         .deck-data-model { display:none !important; }
@@ -467,7 +458,7 @@
         .workspace-topbar { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
         .workspace-mode-actions, .deck-management-actions { display:flex; align-items:center; gap:6px; }
         .workspace-mode-actions button, .deck-management-actions button { border:0; border-radius:9px; padding:8px 12px; font-size:11px; font-weight:900; cursor:pointer; }
-        .mode-button { background:#E5E5EA; color:#48484A; }
+        .mode-button { background:#E3ECEE; color:#41536F; }
         .mode-button.active { background:var(--ios-blue); color:#fff; }
         .deck-management-actions .btn-purple { background:var(--purple-strong); color:white; }
         .deck-management-actions .btn-clear { background:var(--ios-red); color:white; }
@@ -485,19 +476,19 @@
         .inspector-image { width:min(100%, 178px); aspect-ratio: 168 / 240; object-fit:contain; border-radius:7px; background:#20242b; box-shadow:0 5px 16px rgba(0,0,0,.22); }
         .inspector-name { width:100%; font-size:12px; line-height:1.25; font-weight:900; text-align:center; overflow-wrap:anywhere; }
         .inspector-count { color:var(--ios-secondary); font-size:10px; font-weight:800; }
-        .inspector-card-data { width:100%; min-width:0; display:flex; flex-direction:column; gap:5px; }
-        .inspector-type { width:100%; color:var(--ios-secondary); font-size:9px; font-weight:800; text-align:center; overflow-wrap:anywhere; }
-        .inspector-stats { width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
-        .inspector-stat { min-width:0; padding:5px 4px; border-radius:6px; background:rgba(142,142,147,.12); text-align:center; }
-        .inspector-stat b { display:block; color:var(--ios-secondary); font-size:8px; letter-spacing:.3px; }
-        .inspector-stat span { display:block; margin-top:2px; font-size:10px; font-weight:900; overflow-wrap:anywhere; }
+
+
+
+
+
+
         .inspector-effect-wrap { width:100%; min-width:0; display:flex; flex-direction:column; gap:4px; }
         .inspector-effect-title { width:100%; color:var(--ios-secondary); font-size:9px; font-weight:950; letter-spacing:.4px; }
         .inspector-effect { width:100%; max-height:118px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; padding:7px; box-sizing:border-box; border-radius:7px; background:rgba(142,142,147,.12); color:var(--ios-text); font-size:9px; line-height:1.4; user-select:text; scrollbar-width:thin; }
         .inspector-copy-actions { width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; flex:0 0 auto; }
         .inspector-copy-actions button { min-width:0; min-height:30px; border:0; border-radius:7px; padding:6px 3px; color:#fff; font-size:8px; line-height:1.15; font-weight:950; cursor:pointer; }
-        .inspector-add-copy { background:#16834D; }
-        .inspector-remove-copy, .inspector-delete-card { background:#B93843; }
+        .inspector-add-copy { background:#00606C; }
+        .inspector-remove-copy, .inspector-delete-card { background:#9A3B43; }
         .inspector-delete-card { grid-column:1 / -1; width:100%; }
         .inspector-copy-actions button:disabled { opacity:.38; cursor:not-allowed; }
         .inspector-properties { width:100%; display:flex; flex-direction:column; gap:7px; margin-top:3px; }
@@ -506,19 +497,19 @@
         .inspector-properties .search-target-select { width:100%; min-width:0; flex:none; font-size:10px; }
         .inspector-placeholder { margin:auto; color:var(--ios-secondary); font-size:11px; line-height:1.5; text-align:center; }
         .deck-categories-view { min-width:0; min-height:0; overflow:auto; scrollbar-width:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; gap:9px; }
-        .deck-category-block { min-width:0; padding:9px; border-radius:12px; background:var(--ios-card); box-shadow:var(--shadow); border-top:3px solid var(--category-accent); }
-        .deck-category-heading { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:7px; font-size:11px; font-weight:950; letter-spacing:.35px; color:var(--category-accent); }
-        .deck-category-heading span:last-child { padding:2px 7px; border-radius:20px; background:color-mix(in srgb, var(--category-accent) 14%, transparent); }
-        .deck-card-list { display:flex; flex-direction:column; gap:4px; }
-        .deck-card-entry { min-width:0; display:flex; align-items:center; gap:7px; padding:6px 7px; border-radius:8px; border-left:3px solid var(--category-accent); background:color-mix(in srgb, var(--category-accent) 9%, var(--ios-card)); cursor:pointer; transition:background .12s, transform .12s, box-shadow .12s; }
-        .deck-card-entry:hover, .deck-card-entry.selected { background:color-mix(in srgb, var(--category-accent) 19%, var(--ios-card)); box-shadow:0 2px 9px color-mix(in srgb, var(--category-accent) 20%, transparent); transform:translateX(2px); }
-        .deck-card-entry img { width:24px; height:35px; object-fit:cover; border-radius:3px; flex:0 0 auto; }
-        .deck-card-name { min-width:0; flex:1 1 auto; font-size:10px; font-weight:750; line-height:1.2; overflow-wrap:anywhere; }
-        .deck-card-qty { flex:0 0 auto; min-width:25px; text-align:center; font-size:10px; font-weight:950; padding:4px 5px; border-radius:6px; color:var(--category-accent); background:var(--ios-card); }
-        .deck-empty { color:var(--ios-secondary); font-size:10px; font-style:italic; padding:5px 2px; }
+
+
+
+
+
+
+
+
+
+
         .decklist-toolbar { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 8px; }
-        .deck-total-inline { font-size:11px; font-weight:900; color:var(--ios-secondary); }
-        .deck-total-inline b { color:var(--ios-text); }
+
+
         .intake-card { min-height:0; flex:1 1 auto; overflow:auto; }
         .intake-title { font-size:16px; }
         .intake-help { font-size:12px; }
@@ -535,23 +526,23 @@
         .left-top-panel .actions-panel #mainBtn { display:none !important; }
         .left-top-panel .actions-panel.browsing #cloud-explorer { display:block !important; flex-basis:100%; }
         .deck-panel #categories-main { display:none !important; }
-        .deck-panel .deck-analyze-row { display:flex; justify-content:flex-end; margin-top:8px; flex:0 0 auto; }
-        .deck-panel .deck-analyze-row .btn-ios { width:auto; margin:0; padding:9px 20px; font-size:11px; }
-        .deck-panel .deck-analyze-row .btn-ios:disabled { opacity:.38; cursor:not-allowed; }
-        body.dark-mode .workspace-mode-actions .mode-button { background:#334257; color:#E8EEF7; }
-        body.dark-mode .workspace-mode-actions .mode-button.active { background:var(--ios-blue); color:#101722; }
+
+
+
+        body.dark-mode .workspace-mode-actions .mode-button { background:#2D3A55; color:#E3ECEE; }
+        body.dark-mode .workspace-mode-actions .mode-button.active { background:var(--ios-blue); color:#151E30; }
         body.dark-mode .left-top-panel .actions-panel { background:var(--ios-card); }
-        body.dark-mode .deck-panel { background:#151F2D; border-color:#334257; }
-        body.dark-mode .deck-category-block { background:var(--ios-card); }
-        body.dark-mode .deck-card-entry { background:color-mix(in srgb, var(--category-accent) 12%, var(--ios-card)); }
-        body.dark-mode .deck-card-entry:hover, body.dark-mode .deck-card-entry.selected { background:color-mix(in srgb, var(--category-accent) 25%, var(--ios-card)); }
-        body.dark-mode .deck-card-qty { background:#263548; }
+        body.dark-mode .deck-panel { background:#101828; border-color:#2D3A55; }
+
+
+
+
         @media (max-width:700px) {
             .deck-visual-layout { grid-template-columns:112px minmax(0,1fr); gap:7px; }
             .card-inspector { padding:6px; }
             .inspector-image { width:100%; }
             .deck-categories-view { grid-template-columns:minmax(0,1fr); }
-            .deck-category-block { padding:7px; }
+
         }
 
         /* Dashboard horizontal responsive: área principal adaptable + resultados permanentes. */
@@ -603,13 +594,13 @@
             .card-inspector { padding:8px; }
             .inspector-image { width:min(100%,175px); }
             .deck-categories-view { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-            .deck-category-block { padding:8px; }
-            .deck-category-heading { font-size:11px; }
-            .deck-card-entry { padding:5px 6px; gap:6px; }
-            .deck-card-entry img { width:23px; height:33px; }
-            .deck-card-name { font-size:10px; }
-            .deck-card-qty { font-size:10px; }
-            .results-area { grid-area:results; display:block; min-height:0; height:100%; overflow:auto; scrollbar-width:none; margin:0; padding:10px; border-radius:13px; background:#E8E8ED; }
+
+
+
+
+
+
+            .results-area { grid-area:results; display:block; min-height:0; height:100%; overflow:auto; scrollbar-width:none; margin:0; padding:10px; border-radius:13px; background:#EAF1F3; }
             .results-area::-webkit-scrollbar { display:none; }
             #results:not(.has-analysis) .welcome-guide { display:block; }
             #results:not(.has-analysis) .results-tabs, #results:not(.has-analysis) .results-tab-panel { display:none; }
@@ -627,7 +618,7 @@
             .guide-steps strong { font-size:12px; }
             .guide-steps p, .guide-note, .guide-reminder { font-size:9px; line-height:1.3; }
             .guide-note, .guide-reminder { padding:7px; margin-top:6px; }
-            .recommendations-section-title { font-size:10px; }
+
             #capture-container { padding:0; background:transparent; border-radius:0; }
             .tier-card { margin-bottom:7px; padding:9px; border-radius:11px; }
             .tier-label { font-size:11px; margin-bottom:2px; }
@@ -640,13 +631,13 @@
             .cons-bar-text { font-size:10px; }
             #cons-t1, #cons-t2 { font-size:9px; }
             #cons-t1 > div, #cons-t2 > div { font-size:10px !important; }
-            .powerup-area { padding:10px; font-size:11px; line-height:1.4; }
-            #prob-table-container { padding:8px; }
-            .prob-table-heading h3 { font-size:12px; }
-            .prob-table-heading label { font-size:9px; }
-            #prob-table { font-size:10px; }
-            #prob-table th, #prob-table td { padding:5px 2px; }
-            .total-section { margin:0; }
+
+
+
+
+
+
+
         }
         @media (orientation:landscape) and (min-width:560px) and (max-height:520px) {
             header { flex-basis:26px; }
@@ -656,10 +647,10 @@
             .primary-workspace { gap:5px; }
             .deck-panel, .results-area { padding:7px; }
             .deck-visual-layout { grid-template-columns:125px minmax(0,2fr); gap:7px; }
-            .deck-category-block { padding:6px; }
-            .deck-card-entry { padding:3px 5px; }
-            .deck-card-entry img { width:19px; height:28px; }
-            .deck-card-name, .deck-card-qty { font-size:9px; }
+
+
+
+
             .inspector-image { width:min(100%,135px); }
             .intake-card { padding:7px; }
             #manual-card-list { height:65px; min-height:48px; }
@@ -677,12 +668,12 @@
         .deck-card-slot img { display:block; width:100%; height:100%; object-fit:contain; border-radius:3px; }
         .deck-card-slot.filled { filter:drop-shadow(0 0 4px color-mix(in srgb, var(--category-accent) 100%, transparent)) drop-shadow(0 0 8px color-mix(in srgb, var(--category-accent) 72%, transparent)); }
         .deck-card-slot.filled:hover { filter:drop-shadow(0 0 5px color-mix(in srgb, var(--category-accent) 100%, transparent)) drop-shadow(0 0 11px color-mix(in srgb, var(--category-accent) 82%, transparent)); }
-        .deck-card-slot.selected { outline:2px solid var(--ios-blue); outline-offset:1px; z-index:2; }
+        .deck-card-slot.selected { outline:2px solid var(--ios-text); outline-offset:3px; z-index:2; }
         .deck-card-slot.empty { border:1px dashed rgba(142,142,147,.28); background:rgba(142,142,147,.035); cursor:default; }
         .deck-legend { flex:0 0 auto; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:7px 12px; padding:3px 0 0; color:var(--ios-secondary); font-size:9px; font-weight:800; }
         .deck-legend span { display:inline-flex; align-items:center; gap:4px; }
         .deck-legend i { display:inline-block; width:8px; height:8px; border-radius:50%; }
-        .legend-starter { background:#34C759; } .legend-extender { background:#00CED1; } .legend-handtrap { background:#168BFF; } .legend-boardbreaker { background:#9370DB; } .legend-brick { background:#FF3B30; }
+        .legend-starter { background:#00A991; } .legend-extender { background:#38BDF8; } .legend-handtrap { background:#5B66D6; } .legend-boardbreaker { background:#C0529E; } .legend-brick { background:#D4485F; }
         .card-inspector { overflow-y:auto; overflow-x:hidden; justify-content:flex-start; align-items:center; }
         .inspector-image { width:min(100%,150px); max-height:30%; object-fit:contain; flex:0 0 auto; }
         .inspector-effect { max-height:clamp(72px, 15vh, 118px); }
@@ -690,7 +681,7 @@
         .inspector-field-label { width:100%; font-size:9px; font-weight:900; color:var(--ios-secondary); }
         .inspector-properties { gap:5px; }
         .inspector-properties .property-toggle { display:flex; align-items:center; gap:6px; }
-        .inspector-delete-copy { width:100%; flex:0 0 auto; border:0; border-radius:8px; padding:7px 5px; background:#FFE5E5; color:#B42318; font-size:9px; font-weight:900; cursor:pointer; }
+
         .hand-simulator { flex:0 0 94px; min-height:0; display:flex; flex-direction:column; gap:3px; padding:4px 6px; border-radius:9px; background:var(--ios-card); box-shadow:var(--shadow); }
         .hand-simulator-heading { display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:9px; font-weight:900; }
         .hand-simulator-heading button { border:0; border-radius:6px; padding:4px 8px; background:var(--ios-blue); color:white; font-size:8px; font-weight:900; cursor:pointer; }
@@ -795,10 +786,10 @@
             .simulator-future-draw>span:first-child { font-size:7px; }
         }
         body.dark-mode .hand-simulator { background:var(--ios-card); }
-        body.dark-mode .inspector-stat, body.dark-mode .inspector-effect { background:rgba(145,160,180,.14); }
-        body.dark-mode .inspector-add-copy { background:#176B43; }
-        body.dark-mode .inspector-remove-copy, body.dark-mode .inspector-delete-card { background:#873640; }
-        body.dark-mode .inspector-delete-copy { background:#512B32; color:#FFB4B4; }
+        body.dark-mode .inspector-effect { background:rgba(145,160,180,.14); }
+        body.dark-mode .inspector-add-copy { background:#00606C; }
+        body.dark-mode .inspector-remove-copy, body.dark-mode .inspector-delete-card { background:#9A3B43; }
+
         @media (orientation:landscape) and (min-width:560px) {
             .deck-visual-layout { grid-template-columns:minmax(118px,.27fr) minmax(0,1fr); }
             .deck-categories-view { grid-template-columns:repeat(10,minmax(0,1fr)); grid-template-rows:repeat(6,minmax(0,1fr)); }
@@ -814,10 +805,10 @@
             .deck-visual-layout { grid-template-columns:minmax(105px,.23fr) minmax(0,1fr); gap:5px; }
             .card-inspector { padding:5px; gap:4px; }
             .inspector-image { width:min(100%,92px); max-height:25%; }
-            .inspector-type { font-size:7px; }
-            .inspector-stat { padding:3px 2px; }
-            .inspector-stat b { font-size:7px; }
-            .inspector-stat span { font-size:8px; }
+
+
+
+
             .inspector-effect { max-height:68px; padding:5px; font-size:7px; }
             .inspector-copy-actions { gap:3px; }
             .inspector-copy-actions button { min-height:25px; padding:4px 2px; font-size:7px; }
@@ -826,7 +817,7 @@
             .inspector-properties { gap:3px; }
             .inspector-properties .property-toggle { font-size:8px; }
             .inspector-category-select,.inspector-properties select { padding:4px; font-size:8px; }
-            .inspector-delete-copy { padding:5px 3px; font-size:8px; }
+
             .hand-simulator { flex-basis:76px; }
             .deck-panel-heading { padding-bottom:4px; }
             .decklist-toolbar { margin-bottom:4px; }
@@ -850,7 +841,7 @@
             background:var(--ios-blue); color:#fff; cursor:pointer;
         }
         .deck-management-actions #mainBtn:disabled { opacity:.38; cursor:not-allowed; }
-        .deck-management-actions #openDeckTopBtn { display:inline-flex; align-items:center; justify-content:center; width:auto; margin:0; padding:8px 11px; border:0; border-radius:9px; background:#287A61; color:#fff; font-size:10px; line-height:1.1; font-weight:900; white-space:nowrap; cursor:pointer; }
+        .deck-management-actions #openDeckTopBtn { display:inline-flex; align-items:center; justify-content:center; width:auto; margin:0; padding:8px 11px; border:0; border-radius:9px; background:#00606C; color:#fff; font-size:10px; line-height:1.1; font-weight:900; white-space:nowrap; cursor:pointer; }
         .primary-workspace.mode-intake #openDeckTopBtn { display:none; }
         @media (orientation:landscape) and (min-width:560px) {
             .deck-management-actions { gap:5px; }
@@ -1028,12 +1019,12 @@
             .queue-controls button { flex:0 1 auto; min-width:0; max-width:100%;
                 white-space:normal; overflow-wrap:anywhere; line-height:1.15; }
             .inspector-copy-actions { min-width:0; grid-template-columns:repeat(2,minmax(0,1fr)); }
-            .inspector-copy-actions button, .inspector-delete-copy {
+            .inspector-copy-actions button {
                 min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere;
                 line-height:1.2; padding:6px 3px;
             }
-            .deck-analyze-row { min-width:0; flex-wrap:wrap; }
-            .deck-analyze-row .btn-ios { min-width:0; max-width:100%; white-space:normal; }
+
+
             .results-tabs { min-width:0; max-width:100%; flex-wrap:wrap; }
             .results-tabs .results-tab { flex:1 1 42%; min-width:0; max-width:100%;
                 white-space:normal; overflow-wrap:anywhere; line-height:1.15; }
@@ -1081,20 +1072,20 @@
         .deck-title-cp { display:inline-flex; align-items:baseline; gap:4px; font-size:10px; font-weight:850; color:var(--ios-secondary); letter-spacing:0; }
         .deck-title-cp-value {
             display:inline-block;
-            color:#00CED1;
+            color:#00606C;
             font-size:14px;
             font-weight:1000;
             letter-spacing:.15px;
-            text-shadow:0 0 4px rgba(0,206,209,.55), 0 0 9px rgba(0,206,209,.28);
+            text-shadow:0 0 4px rgba(0,96,108,.55), 0 0 9px rgba(0,96,108,.28);
             animation:cp-cyan-pulse 1.5s ease-in-out infinite;
         }
         @keyframes cp-cyan-pulse {
-            0%,100% { text-shadow:0 0 3px rgba(0,206,209,.35), 0 0 6px rgba(0,206,209,.18); }
-            50% { text-shadow:0 0 6px rgba(0,206,209,.95), 0 0 14px rgba(0,206,209,.72), 0 0 20px rgba(0,206,209,.35); }
+            0%,100% { text-shadow:0 0 3px rgba(0,96,108,.35), 0 0 6px rgba(0,96,108,.18); }
+            50% { text-shadow:0 0 6px rgba(0,96,108,.95), 0 0 14px rgba(0,96,108,.72), 0 0 20px rgba(0,96,108,.35); }
         }
-        .vs-deck-row.current .vs-deck-fill { background:#22C55E; box-shadow:0 0 8px rgba(34,197,94,.48); }
-        .vs-deck-row.competitor-top .vs-deck-fill { background:#00CED1; }
-        .vs-deck-row.competitor-other .vs-deck-fill { background:#60A5FA; }
+        .vs-deck-row.current .vs-deck-fill { background:#00A991; box-shadow:0 0 8px rgba(0,169,145,.48); }
+        .vs-deck-row.competitor-top .vs-deck-fill { background:#38BDF8; }
+        .vs-deck-row.competitor-other .vs-deck-fill { background:#A9B8C9; }
         .vs-deck-name-wrap { min-width:0; display:flex; align-items:center; gap:5px; }
         .vs-deck-name { min-width:0; }
         .vs-deck-delete-cp {
@@ -1123,7 +1114,7 @@
         .formats-list { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
         .format-chip { display:inline-flex; align-items:center; gap:7px; min-height:30px; padding:5px 8px; border:1px solid var(--ios-gray); border-radius:9px; background:var(--ios-card); font-size:11px; font-weight:850; }
         .format-chip small { color:var(--ios-secondary); font-size:8px; font-weight:750; }
-        .format-chip button { width:20px; height:20px; border:0; border-radius:6px; background:#FFE5E5; color:#B42318; font-size:16px; line-height:1; cursor:pointer; }
+        .format-chip button { width:20px; height:20px; border:0; border-radius:6px; background:#F7ECED; color:#9A3B43; font-size:16px; line-height:1; cursor:pointer; }
         .formats-create-row { display:flex; gap:7px; margin-top:10px; }
         .formats-create-row input { flex:1 1 auto; min-width:0; padding:8px 9px; border:1px solid var(--ios-gray); border-radius:8px; background:var(--ios-card); color:var(--ios-text); font:inherit; font-size:11px; }
         .formats-create-button { flex:0 0 auto; border:0; border-radius:8px; padding:8px 12px; background:var(--ios-blue); color:white; font-size:10px; font-weight:900; cursor:pointer; }
@@ -1132,15 +1123,15 @@
         .deck-title-format { font:inherit; font-size:inherit; font-weight:950; color:var(--ios-text); text-shadow:none !important; cursor:text; }
         .deck-title-format-edit { min-width:90px; max-width:100%; width:min(180px,45vw); box-sizing:border-box; padding:3px 6px; border:1px solid var(--ios-blue); border-radius:6px; font:inherit; font-weight:850; }
         .simulator-current-tier { margin-left:auto; color:var(--ios-secondary); font-size:9px; font-weight:900; white-space:nowrap; }
-        .tier-global-ZERO { color:#FFD700; text-shadow:0 0 15px rgba(255,215,0,.6); }
+        .tier-global-ZERO { color:#38BDF8; text-shadow:0 0 15px rgba(0,223,195,.6); }
         .tier-global-1 { color:var(--ios-green); }
-        .tier-global-1-5 { color:#00CED1; }
+        .tier-global-1-5 { color:#38BDF8; }
         .tier-global-2 { color:var(--ios-blue); }
-        .tier-global-3 { color:#FF9500; }
+        .tier-global-3 { color:#38BDF8; }
         .tier-global-bad { color:var(--ios-red); }
-        .vs-deck-row.competitor-top .vs-deck-fill { background:#00CED1; }
-        .vs-deck-row.competitor-other .vs-deck-fill { background:#69B7FF; }
-        .vs-deck-row.current .vs-deck-fill { background:#22C55E; box-shadow:0 0 7px rgba(34,197,94,.55); }
+        .vs-deck-row.competitor-top .vs-deck-fill { background:#38BDF8; }
+        .vs-deck-row.competitor-other .vs-deck-fill { background:#A9B8C9; }
+        .vs-deck-row.current .vs-deck-fill { background:#00A991; box-shadow:0 0 7px rgba(0,169,145,.55); }
         @media (max-width:520px) {
             .formats-create-row { flex-wrap:wrap; }
             .formats-create-row input { flex-basis:100%; }
@@ -1201,8 +1192,75 @@
             text-shadow: 0 0 4px rgba(255,255,255,.75), 0 0 9px rgba(255,255,255,.4);
         }
         body.dark-mode .simulator-current-tier {
-            color: #EAF0F8;
+            color: #E3ECEE;
             text-shadow: 0 0 5px rgba(255,255,255,.8), 0 0 11px rgba(255,255,255,.42);
+        }
+
+        /* Botones sobrios: un solo color para la acción principal, el resto neutros. */
+        :root { --btn-bg:#FFFFFF; --btn-border:#D9E3E6; --btn-text:#5B66D6; --btn-danger:#D4485F; --on-accent:#FFFFFF; }
+        body.dark-mode { --btn-bg:#202B41; --btn-border:#5B6B7F; --btn-text:#00DFC3; --btn-danger:#E58C93; --on-accent:#151E30; }
+        #openDeckTopBtn, #syncBtn:not(.confirm-sync), #deleteBtn:not(.confirm-clear),
+        .intake-actions .intake-secondary, .queue-controls button:not([class^="cat-pick-"]), .inspector-copy-actions button,
+        .hand-simulator-heading button, .simulator-new-hand, .btn-delete-tier:not([style*="background"]), .btn-delete-cloud:not([style*="background"]), .format-chip button {
+            background:var(--btn-bg) !important; color:var(--btn-text) !important; border:1px solid var(--btn-border) !important; box-shadow:none;
+        }
+        /* Los botones de confirmación fijan su color en línea y deben verse. */
+        .btn-delete-tier[style*="background"], .btn-delete-cloud[style*="background"] { background:var(--ios-red) !important; color:#fff !important; }
+        .btn-delete-tier { border-radius:8px; padding:6px 12px; font-size:11px; font-weight:bold; cursor:pointer; }
+        #deleteBtn:not(.confirm-clear), .inspector-copy-actions .inspector-delete-card { color:var(--btn-danger) !important; }
+        #syncBtn.confirm-sync { background:var(--ios-green); color:#fff; }
+        #deleteBtn.confirm-clear { color:#fff; }
+        #defaultBtn { background:var(--ios-blue); color:#fff; }
+        /* Un color fijo por categoría: botones, leyenda, barras y auras. */
+        .queue-controls .cat-pick-Starters, .segment-Starters, .fill-Starters, .legend-starter { background:#00A991; }
+        .queue-controls .cat-pick-Extenders, .segment-Extenders, .fill-Extenders, .legend-extender { background:#38BDF8; }
+        .queue-controls .cat-pick-HandTraps, .segment-HandTraps, .fill-HandTraps, .legend-handtrap { background:#5B66D6; }
+        .queue-controls .cat-pick-BoardBreakers, .segment-BoardBreakers, .fill-BoardBreakers, .legend-boardbreaker { background:#C0529E; }
+        .queue-controls .cat-pick-Bricks, .segment-Bricks, .fill-Bricks, .legend-brick { background:#D4485F; }
+        .segment-Interrupciones, .fill-Interrupciones { background:#5F65AE; }
+        .inspector-copy-actions .inspector-add-copy { color:#00606C !important; }
+        body.dark-mode .inspector-copy-actions .inspector-add-copy { color:#2FD3B5 !important; }
+        .inspector-copy-actions .inspector-remove-copy { color:var(--btn-danger) !important; }
+        body.dark-mode .mode-button.active, body.dark-mode .results-tab.active, body.dark-mode #mainBtn,
+        body.dark-mode .intake-primary, body.dark-mode .formats-create-button, body.dark-mode .guide-number,
+        body.dark-mode #defaultBtn, body.dark-mode #syncBtn.confirm-sync, body.dark-mode #deleteBtn.confirm-clear { color:var(--on-accent) !important; }
+                .tier-card .tier-global-ZERO { color:#7DD3FC; } .tier-card .tier-global-1 { color:#2FD3B5; }
+        .tier-card .tier-global-1-5 { color:#7DD3FC; } .tier-card .tier-global-2 { color:#00DFC3; }
+        .tier-card .tier-global-3 { color:#7DD3FC; } .tier-card .tier-global-bad { color:#E58C93; }
+
+        /* Acabado sobrio: marca en azul tinta, botones neutros, color solo para datos. */
+        :root { --ios-blue:#00606C; --btn-text:#28364D; --shadow:0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.05); }
+        body.dark-mode { --ios-blue:#00DFC3; --btn-text:#F2F7F8; }
+        .category-title, .guide-kicker { color:var(--ios-blue); }
+        .queue-controls button[class^="cat-pick-"] { background:var(--btn-bg) !important; color:var(--ios-text) !important; border:1px solid var(--btn-border) !important; border-left:4px solid !important; }
+        .queue-controls .cat-pick-Starters { border-left-color:#00A991 !important; }
+        .queue-controls .cat-pick-Extenders { border-left-color:#38BDF8 !important; }
+        .queue-controls .cat-pick-HandTraps { border-left-color:#5B66D6 !important; }
+        .queue-controls .cat-pick-BoardBreakers { border-left-color:#C0529E !important; }
+        .queue-controls .cat-pick-Bricks { border-left-color:#D4485F !important; }
+
+        /* Paleta Sattis: #00606C, #019391, #00DFC3 y blanco sobre azul noche. */
+        :root { --ios-blue:#00606C; --btn-text:#00606C; --on-accent:#FFFFFF;
+                --tier-s:#00606C; --tier-a:#019391; --tier-b:#3B7DD8; --tier-c:#8B63C7; --tier-d:#C0529E; --tier-error:#C23B55; }
+        body.dark-mode { --ios-blue:#00DFC3; --btn-text:#00DFC3; --on-accent:#0F2A33;
+                --tier-s:#00DFC3; --tier-a:#019391; --tier-b:#6FA4F0; --tier-c:#A98AE0; --tier-d:#DD7BBE; --tier-error:#F06C80; }
+        .tier-card { background:#151E30; }
+        body.dark-mode .tier-card { background:#00606C; }
+        .tier-card .tier-global-ZERO, .tier-card .tier-global-1 { color:#00DFC3; } .tier-card .tier-global-1-5 { color:#7CEBDD; }
+        .tier-card .tier-global-2 { color:#FFFFFF; }
+        body.dark-mode .tier-card .tier-global-ZERO, body.dark-mode .tier-card .tier-global-1 { color:#FFFFFF; }
+
+        /* Consistency Power en modo oscuro: turquesa claro para que se lea sobre el azul noche. */
+        body.dark-mode .deck-title-cp-value { color:#00DFC3; animation-name:cp-pulse-dark; }
+        @keyframes cp-pulse-dark { 0%,100% { text-shadow:0 0 3px rgba(0,223,195,.35); } 50% { text-shadow:0 0 6px rgba(0,223,195,.95), 0 0 14px rgba(0,223,195,.6); } }
+
+        /* Decklist: cartas a medida, centradas, con franja de categoría además del aura. */
+        .deck-center-column .deck-categories-view { gap:5px; padding:8px; justify-content:center; align-content:center; }
+        @media (orientation:landscape) and (min-width:560px) { .deck-center-column .deck-categories-view { flex:1 1 0; } }
+        .deck-categories-view .deck-card-slot.filled::after {
+            content:attr(data-label); position:absolute; left:1px; right:1px; bottom:1px; padding:2px 0;
+            background:var(--category-accent); color:#fff; border-radius:0 0 3px 3px; overflow:hidden; white-space:nowrap;
+            font-size:var(--label-size, 8px); font-weight:900; line-height:1.2; text-align:center; text-shadow:0 1px 2px rgba(0,0,0,.6);
         }
     </style>
 </head>
@@ -1252,8 +1310,7 @@
                 </section>
                 <div id="rules-container"></div>
                 <div style="display:flex; gap:10px;">
-                    <button class="btn-ios btn-blue" onclick="addTierDefinition()" style="flex:1; font-size:13px; padding:10px; background:var(--ios-gray); color:var(--ios-text)">+ TIER</button>
-                    <button id="defaultBtn" class="btn-ios btn-green" onclick="handleDefaultClick()" style="flex:1; font-size:13px; padding:10px; background:var(--ios-green); color:white">TIER DEFAULT</button>
+                    <button id="defaultBtn" class="btn-ios btn-green" onclick="handleDefaultClick()" style="flex:1; font-size:13px; padding:10px">TIER DEFAULT</button>
                 </div>
             </div>
             <div id="cloud-explorer" class="cloud-list"><div style="font-weight:bold; margin-bottom:10px; color:var(--ios-secondary); text-align:left; padding-left:10px;">TUS DECKBOX</div><div id="cloud-items-container"></div></div>
@@ -1391,10 +1448,6 @@ Called by the Grave"></textarea>
                 </div>
  
             </section>
-            <div id="legacy-analysis-output" hidden>
-                <div id="powerup-results"></div>
-                <div id="prob-table-container"><div class="prob-table-heading"><h3>Matriz de Probabilidad</h3><label>Umbral <input type="number" id="prob-threshold" value="60" min="1" max="99" oninput="actualizarTodo()">%</label></div><table id="prob-table"><tbody id="prob-table-body"></tbody></table></div>
-            </div>
         </div>
     </div>
     </div>
@@ -1666,8 +1719,8 @@ Called by the Grave"></textarea>
         const btn = document.getElementById(`del-${name}`);
         if (delCloudConfirm.id !== name) {
             delCloudConfirm.id = name;
-            btn.textContent = "CONFIRMAR"; btn.style.background = "var(--ios-red)";
-            delCloudConfirm.timeout = setTimeout(() => { delCloudConfirm.id = null; if (btn) { btn.textContent = "×"; btn.style.background = "var(--ios-blue)"; } }, 2000);
+            btn.textContent = "CONFIRMAR"; btn.style.background = "var(--ios-red)"; btn.style.color = "#fff";
+            delCloudConfirm.timeout = setTimeout(() => { delCloudConfirm.id = null; if (btn) { btn.textContent = "×"; btn.style.background = ""; btn.style.color = ""; } }, 2000);
         } else {
             clearTimeout(delCloudConfirm.timeout);
             try { await deleteDoc(doc(db, "decks", name)); window.invalidateSavedDeckScoresCache(); window.closeCloudList(); window.toggleCloudList(); } catch (e) { alert("Error al eliminar."); }
@@ -1850,7 +1903,6 @@ Called by the Grave"></textarea>
         ) : [];
         const mainContainer = document.getElementById('categories-main');
         const savedData = JSON.parse(localStorage.getItem('ygo_deck_save')) || {};
-        if (savedData.probThreshold && document.getElementById('prob-threshold')) document.getElementById('prob-threshold').value = savedData.probThreshold;
         document.getElementById('deck-name').value = savedData.deckName || "";
         document.getElementById('deck-format').value = savedData.deckFormat || "";
         renderFormatManager();
@@ -1909,18 +1961,18 @@ Called by the Grave"></textarea>
         if (!defaultConfirm.active) {
             defaultConfirm.active = true;
             btn.innerText = "CONFIRMAR DEFAULT";
-            btn.style.background = "var(--ios-blue)";
+            btn.style.background = "var(--ios-green)";
             defaultConfirm.timeout = setTimeout(() => {
                 defaultConfirm.active = false;
                 btn.innerText = "TIER DEFAULT";
-                btn.style.background = "var(--ios-green)";
+                btn.style.background = "";
             }, 2500);
         } else {
             clearTimeout(defaultConfirm.timeout);
             setDefaults();
             defaultConfirm.active = false;
             btn.innerText = "TIER DEFAULT";
-            btn.style.background = "var(--ios-green)";
+            btn.style.background = "";
         }
     }
 
@@ -1971,15 +2023,6 @@ Called by the Grave"></textarea>
         }
     }
 
-    function addTierDefinition() {
-        customTierRules.push({ 
-            name: "NEW", 
-            rules: { "Starters": [0, "<=", "<=", 5], "Starters + Extenders": [0, "<=", "<=", 10], "Hand Traps + Board Breakers": [0, "<=", "<=", 10], "Bricks": [0, "<=", "<=", 5] } 
-        });
-        renderTierRules();
-        saveAll();
-    }
-
     function renderTierRules() {
         const container = document.getElementById('rules-container');
         container.innerHTML = "";
@@ -1993,7 +2036,7 @@ Called by the Grave"></textarea>
                     <span style="font-weight:900; font-size:14px; color:var(--ios-text)">TIER:</span>
                     <input type="text" value="${tr.name}" oninput="updateTierRuleName(${idx}, this.value)" style="width:60px; font-weight:900; background:var(--ios-gray); padding:5px;">
                 </div>
-                <button class="btn-delete-tier" id="del-tier-${idx}" style="background:var(--ios-blue); color:white; border:none; border-radius:8px; padding:6px 12px; font-size:11px; font-weight:bold;" onclick="handleTierDelete(${idx})">BORRAR</button>
+                <button class="btn-delete-tier" id="del-tier-${idx}" onclick="handleTierDelete(${idx})">BORRAR</button>
             </div>`;
             
             visibleRuleKeys.forEach(key => {
@@ -2030,8 +2073,8 @@ Called by the Grave"></textarea>
         const btn = document.getElementById(`del-tier-${idx}`);
         if (delTierConfirm.idx !== idx) {
             delTierConfirm.idx = idx;
-            btn.innerText = "CONFIRMAR"; btn.style.background = "var(--ios-red)";
-            delTierConfirm.timeout = setTimeout(() => { delTierConfirm.idx = null; btn.innerText = "BORRAR"; btn.style.background = "var(--ios-blue)"; }, 2000);
+            btn.innerText = "CONFIRMAR"; btn.style.background = "var(--ios-red)"; btn.style.color = "#fff";
+            delTierConfirm.timeout = setTimeout(() => { delTierConfirm.idx = null; btn.innerText = "BORRAR"; btn.style.background = ""; btn.style.color = ""; }, 2000);
         } else {
             clearTimeout(delTierConfirm.timeout);
             customTierRules.splice(idx, 1);
@@ -2381,7 +2424,6 @@ Called by the Grave"></textarea>
             deckName: document.getElementById('deck-name').value,
             deckFormat: document.getElementById('deck-format').value,
             tierRules: customTierRules,
-            probThreshold: document.getElementById('prob-threshold')?.value || 60,
             darkMode: document.getElementById('dark-mode-toggle')?.checked || false
         };
         categories.forEach(cat => {
@@ -2411,7 +2453,7 @@ Called by the Grave"></textarea>
     }
 
     // La imagen de reverso se usa cuando la API no encuentra una carta.
-    const CARD_BACK_IMAGE = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="168" height="240" viewBox="0 0 168 240"><rect width="168" height="240" rx="8" fill="#252525"/><rect x="7" y="7" width="154" height="226" rx="5" fill="#8b542d" stroke="#d6a45c" stroke-width="4"/><circle cx="84" cy="120" r="48" fill="#3b2419" stroke="#d6a45c" stroke-width="5"/><text x="84" y="127" font-size="19" text-anchor="middle" fill="#f2d39b" font-family="Arial" font-weight="bold">YGO</text></svg>');
+    const CARD_BACK_IMAGE = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="168" height="240" viewBox="0 0 168 240"><rect width="168" height="240" rx="8" fill="#252525"/><rect x="7" y="7" width="154" height="226" rx="5" fill="#00606C" stroke="#00DFC3" stroke-width="4"/><circle cx="84" cy="120" r="48" fill="#28364D" stroke="#00DFC3" stroke-width="5"/><text x="84" y="127" font-size="19" text-anchor="middle" fill="#FFFFFF" font-family="Arial" font-weight="bold">YGO</text></svg>');
 
     const cardLookupCache = new Map();
     function extractCardData(card) {
@@ -2556,7 +2598,6 @@ Called by the Grave"></textarea>
             deckName: saved.deckName || '',
             deckFormat: saved.deckFormat || '',
             tierRules: saved.tierRules || customTierRules,
-            probThreshold: saved.probThreshold || 60,
             darkMode: !!saved.darkMode
         };
         ['cp1', 'cp2', 'consistencyPower', 'cpFingerprint', 'cpUpdatedAt'].forEach(key => delete saved[key]);
@@ -2573,12 +2614,6 @@ Called by the Grave"></textarea>
         categories.forEach(cat => { saved[cat] = []; });
         ['cp1', 'cp2', 'consistencyPower', 'cpFingerprint', 'cpUpdatedAt'].forEach(key => delete saved[key]);
         localStorage.setItem('ygo_deck_save', JSON.stringify(saved));
-        localStorage.removeItem('last_simulation_moda');
-        localStorage.removeItem('probability_matrix');
-        const probabilityTable = document.getElementById('prob-table-container');
-        if (probabilityTable) probabilityTable.style.display = 'none';
-        const powerupResults = document.getElementById('powerup-results');
-        if (powerupResults) { powerupResults.style.display = 'none'; powerupResults.innerHTML = ''; }
         const results = document.getElementById('results');
         if (results) { results.style.display = 'none'; results.classList.remove('has-analysis'); }
         updateTotal();
@@ -2653,7 +2688,7 @@ Called by the Grave"></textarea>
                 button.onclick = () => classifyIntakeCard(card.key, cat);
                 controls.appendChild(button);
             });
-            const remove = document.createElement('button'); remove.textContent = '×'; remove.style.background = '#8E8E93'; remove.title = 'Quitar';
+            const remove = document.createElement('button'); remove.textContent = '×'; remove.style.background = '#5B6B7F'; remove.title = 'Quitar';
             remove.onclick = () => { intakeQueue = intakeQueue.filter(item => item.key !== card.key); renderIntakeQueue(); };
             controls.appendChild(remove);
             main.appendChild(name); main.appendChild(controls); row.appendChild(img); row.appendChild(main); container.appendChild(row);
@@ -2778,8 +2813,8 @@ Called by the Grave"></textarea>
         deckCardGroups = getDeckCardGroups();
         container.innerHTML = '';
         const styleMap = {
-            'Starters':'#34C759', 'Extenders':'#00CED1', 'Hand Traps':'#168BFF',
-            'Board Breakers':'#9370DB', 'Bricks':'#FF3B30'
+            'Starters':'#00A991', 'Extenders':'#38BDF8', 'Hand Traps':'#5B66D6',
+            'Board Breakers':'#C0529E', 'Bricks':'#D4485F'
         };
         const physicalCards = [];
         categories.forEach(cat => {
@@ -2787,7 +2822,7 @@ Called by the Grave"></textarea>
                 for (let copy = 0; copy < group.qty; copy++) physicalCards.push({ group, copy });
             });
         });
-        for (let slot = 0; slot < 60; slot++) {
+        for (let slot = 0; slot < physicalCards.length; slot++) {
             const physical = physicalCards[slot];
             const cell = document.createElement('button');
             cell.type = 'button';
@@ -2798,6 +2833,7 @@ Called by the Grave"></textarea>
                 cell.classList.add('filled');
                 cell.style.setProperty('--category-accent', styleMap[group.cat]);
                 cell.dataset.groupKey = group.key;
+                cell.dataset.label = {'Starters':'STARTER','Extenders':'EXTENDER','Hand Traps':'H. TRAP','Board Breakers':'BREAKER','Bricks':'BRICK'}[group.cat];
                 if (group.key === selectedDeckGroupKey) cell.classList.add('selected');
                 const img = document.createElement('img');
                 img.src = group.image || CARD_BACK_IMAGE;
@@ -2812,6 +2848,7 @@ Called by the Grave"></textarea>
             }
             container.appendChild(cell);
         }
+        fitDeckGrid();
         const selected = deckCardGroups.find(group => group.key === selectedDeckGroupKey);
         if (selected) renderCardInspector(selected);
         else if (deckCardGroups.length) {
@@ -2824,6 +2861,32 @@ Called by the Grave"></textarea>
         }
         renderHandSimulator();
     }
+
+    // Elige columnas y filas para que las cartas sean lo más grandes posible sin salirse del contenedor.
+    function fitDeckGrid() {
+        const box = document.getElementById('deck-categories-view');
+        const total = box ? box.children.length : 0;
+        if (!total || !box.clientWidth) return;
+        const style = getComputedStyle(box);
+        const width = box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        const height = box.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+        const gap = 5, ratio = 168 / 240;
+        const landscape = window.matchMedia('(orientation:landscape) and (min-width:560px)').matches;
+        let best = { cols: 7, size: (width - gap * 6) / 7 };
+        if (landscape) {
+            best = { cols: 1, size: 0 };
+            for (let cols = 1; cols <= total; cols++) {
+                const rows = Math.ceil(total / cols);
+                const size = Math.min((width - gap * (cols - 1)) / cols, (height - gap * (rows - 1)) / rows * ratio);
+                if (size > best.size) best = { cols, size };
+            }
+        }
+        const size = Math.floor(best.size);
+        box.style.gridTemplateColumns = `repeat(${best.cols}, ${size}px)`;
+        box.style.gridTemplateRows = `repeat(${Math.ceil(total / best.cols)}, ${Math.floor(size / ratio)}px)`;
+        box.style.setProperty('--label-size', `${Math.max(6, Math.min(12, size * 0.14))}px`);
+    }
+    new ResizeObserver(() => requestAnimationFrame(fitDeckGrid)).observe(document.getElementById('deck-categories-view'));
 
     function selectDeckCard(key) {
         selectedDeckGroupKey = key;
@@ -3148,8 +3211,7 @@ Called by the Grave"></textarea>
             const currentSave = JSON.parse(localStorage.getItem('ygo_deck_save')) || {};
             const preservedTierRules = currentSave.tierRules;
             const preservedDarkMode = !!currentSave.darkMode;
-            const preservedProbThreshold = currentSave.probThreshold || 60;
-            localStorage.setItem('ygo_deck_save', JSON.stringify({ deckName: "", deckFormat: "", tierRules: preservedTierRules, darkMode: preservedDarkMode, probThreshold: preservedProbThreshold }));
+            localStorage.setItem('ygo_deck_save', JSON.stringify({ deckName: "", deckFormat: "", tierRules: preservedTierRules, darkMode: preservedDarkMode }));
             location.reload();
         }
     }
@@ -3174,175 +3236,14 @@ Called by the Grave"></textarea>
         const t2Result = runSimulationModa(fullDeck, 6, 'bar-t2', 'cons-t2', 'tier-text-6');
         const cpGlobal = (t1Result.consistencyPower + t2Result.consistencyPower) / 2;
         const globalCpTier = tierFromGlobalCP(cpGlobal);
-        t1Result.globalTier = globalCpTier;
-        t2Result.globalTier = globalCpTier;
-        t1Result.cpGlobal = cpGlobal;
-        t2Result.cpGlobal = cpGlobal;
         renderTierResult(globalCpTier, 'tier-text');
         renderTierResult(globalCpTier, 'tier-text-6');
         persistConsistencyPower(t1Result.consistencyPower, t2Result.consistencyPower);
         refreshVsDeckComparison(true);
-        // Se conserva la clave histórica para no romper posibles datos guardados por versiones previas.
-        localStorage.setItem('last_simulation_moda', JSON.stringify(t1Result));
-        calculateProbabilityTable();
-        executePowerUp();
         if (!window.matchMedia('(orientation:landscape) and (min-width:560px)').matches) {
             window.scrollTo({ top: document.getElementById('results').offsetTop - 20, behavior: 'smooth' });
         }
         showResultsTab('hand5');
-        return t1Result;
-    }
-
-    // Probabilidad hipergeométrica: P(X >= k), equivalente a la lógica del original.
-    function combinations(n, k) {
-        if (k < 0 || k > n) return 0;
-        if (k === 0 || k === n) return 1;
-        if (k > n / 2) k = n - k;
-        let result = 1;
-        for (let i = 1; i <= k; i++) result = result * (n - i + 1) / i;
-        return result;
-    }
-
-    function calculateHypergeometricProb(N, K, n, k) {
-        if (k > n || k > K) return 0;
-        let probability = 0;
-        for (let i = k; i <= Math.min(n, K); i++) {
-            probability += (combinations(K, i) * combinations(N - K, n - i)) / combinations(N, n);
-        }
-        return probability;
-    }
-
-    function calculateProbabilityTable() {
-        const thresholdInput = document.getElementById('prob-threshold');
-        let threshold = (parseFloat(thresholdInput?.value) || 60) / 100;
-        threshold = Math.max(0.01, Math.min(0.99, threshold));
-
-        const tierS = customTierRules.find(rule => String(rule.name).toUpperCase() === 'S');
-        if (!tierS || !tierS.rules) {
-            document.getElementById('prob-table-container').style.display = 'none';
-            document.getElementById('powerup-results').innerHTML = '⚠️ Configura un TIER S para generar la matriz y el plan de acción.';
-            return;
-        }
-
-        const startersRule = tierS.rules['Starters'] || [0, '<=', '<=', 5];
-        const motorRule = tierS.rules['Starters + Extenders'] || [0, '<=', '<=', 5];
-        const interruptionRule = tierS.rules['Hand Traps + Board Breakers'] || [0, '<=', '<=', 5];
-        const minStarters = Math.max(0, parseInt(startersRule[0]) || 0);
-        const minMotor = Math.max(0, parseInt(motorRule[0]) || 0);
-        const minInterruption = Math.max(0, parseInt(interruptionRule[0]) || 0);
-        const minExtenders = Math.max(0, minMotor - minStarters);
-
-        const matrix = [];
-        const handSize = 5;
-        for (let N = 40; N <= 60; N++) {
-            let startersNeeded = 0;
-            for (let K = 0; K <= N; K++) {
-                if (calculateHypergeometricProb(N, K, handSize, minStarters) >= threshold) { startersNeeded = K; break; }
-            }
-
-            let extendersNeeded = 0;
-            if (minExtenders === 0) {
-                for (let K = 0; K <= N; K++) {
-                    const probabilityZero = combinations(N - K, handSize) / combinations(N, handSize);
-                    if (probabilityZero >= threshold) extendersNeeded = K;
-                    else break;
-                }
-            } else {
-                for (let K = 0; K <= N; K++) {
-                    if (calculateHypergeometricProb(N, K, handSize, minExtenders) >= threshold) { extendersNeeded = K; break; }
-                }
-            }
-
-            let interruptionNeeded = 0;
-            for (let K = 0; K <= N; K++) {
-                if (calculateHypergeometricProb(N, K, handSize, minInterruption) >= threshold) { interruptionNeeded = K; break; }
-            }
-
-            matrix.push({
-                totalDeck: N,
-                starters: startersNeeded,
-                extenders: extendersNeeded,
-                inter: interruptionNeeded,
-                others: N - startersNeeded - extendersNeeded - interruptionNeeded
-            });
-        }
-
-        localStorage.setItem('probability_matrix', JSON.stringify(matrix));
-        renderProbabilityTable(matrix);
-    }
-
-    function renderProbabilityTable(matrixArg) {
-        const matrix = matrixArg || JSON.parse(localStorage.getItem('probability_matrix') || 'null');
-        const tbody = document.getElementById('prob-table-body');
-        if (!matrix || !tbody) return;
-        document.getElementById('prob-table-container').style.display = 'block';
-        tbody.innerHTML = '';
-        matrix.forEach(row => {
-            const tr = document.createElement('tr');
-            tr.style.borderBottom = '0.5px solid var(--ios-gray)';
-            tr.innerHTML = `<td style="padding:10px;font-weight:bold;">${row.totalDeck}</td><td>${row.starters}</td><td>${row.extenders}</td><td>${row.inter}</td><td>${row.others}</td>`;
-            tbody.appendChild(tr);
-        });
-    }
-
-    function executePowerUp() {
-        const display = document.getElementById('powerup-results');
-        if (!display) return;
-        display.style.display = 'block';
-        const matrix = JSON.parse(localStorage.getItem('probability_matrix') || 'null');
-        const savedData = JSON.parse(localStorage.getItem('ygo_deck_save') || 'null');
-        if (!matrix || !savedData) { display.innerHTML = '⚠️ Falta información para calcular el plan.'; return; }
-
-        const currentTotal = parseInt(document.getElementById('deck-total').innerText, 10) || 0;
-        const sum = category => (savedData[category] || []).reduce((total, card) => total + (parseInt(card.qty, 10) || 0), 0);
-        const totalStarters = sum('Starters');
-        const totalExtenders = sum('Extenders');
-        const totalInterruption = sum('Hand Traps') + sum('Board Breakers');
-        const totalBricks = sum('Bricks');
-
-        let suggestedSize = currentTotal;
-        let foundSize = false;
-        for (let size = currentTotal; size <= 60; size++) {
-            const row = matrix.find(item => item.totalDeck === size);
-            if (row && row.others >= totalBricks) { suggestedSize = size; foundSize = true; break; }
-        }
-
-        const plan = [];
-        if (foundSize && suggestedSize > currentTotal) {
-            plan.push(`📈 <b>Diluir Bricks:</b> aumentar el tamaño del deck a <b>${suggestedSize}</b> cartas para disponer de espacio suficiente para los ${totalBricks} Bricks.`);
-        } else if (!foundSize) {
-            plan.push('⚠️ <b>Atención:</b> la matriz no permite acomodar la cantidad actual de Bricks hasta llegar a 60 cartas. Considera reducirlos.');
-        }
-
-        const target = matrix.find(row => row.totalDeck === suggestedSize);
-        if (!target) { display.innerHTML = '⚠️ El tamaño actual del mazo está fuera del rango de la matriz (40–60).'; return; }
-        const compare = (actual, desired, label) => {
-            const difference = desired - actual;
-            if (difference > 0) return `➕ <b>Añadir:</b> ${difference} ${label}.`;
-            if (difference < 0) return `➖ <b>Retirar:</b> ${Math.abs(difference)} ${label}.`;
-            return null;
-        };
-
-        const starterAdvice = compare(totalStarters, target.starters, 'Starters');
-        const extenderAdvice = compare(totalExtenders, target.extenders, 'Extenders');
-        const interruptionAdvice = compare(totalInterruption, target.inter, 'cartas de Interrupción (Hand Traps + Board Breakers)');
-        [starterAdvice, extenderAdvice, interruptionAdvice].filter(Boolean).forEach(item => plan.push(item));
-
-        display.innerHTML = plan.length
-            ? `<div style="border-left:4px solid var(--ios-blue);padding-left:10px;"><b>Plan de Acción (para ${suggestedSize} cartas):</b><br>${plan.join('<br>')}</div>`
-            : '<div style="color:var(--ios-green);font-weight:bold;text-align:center;">✅ ¡Deck óptimo!</div>';
-    }
-
-    function actualizarTodo() {
-        const threshold = document.getElementById('prob-threshold');
-        let value = parseFloat(threshold.value);
-        if (!Number.isFinite(value)) value = 60;
-        value = Math.max(1, Math.min(99, value));
-        threshold.value = value;
-        saveAll();
-        if (document.getElementById('results').style.display !== 'block') return;
-        calculateProbabilityTable();
-        executePowerUp();
     }
 
     // Clasifica UNA mano ya procesada. Las reglas configuradas por el usuario
@@ -3367,25 +3268,6 @@ Called by the Grave"></textarea>
             if (matches) return tierName;
         }
         return "ERROR";
-    }
-
-    // TIER GLOBAL: compara acumulativamente el bloque inferior contra el superior.
-    // El empate (50/50) siempre se asigna al bloque inferior.
-    function calculateGlobalTier(tierCounts) {
-        const count = tier => Number(tierCounts[tier] || 0);
-        const comparisons = [
-            { lower: ["ERROR"], upper: ["D", "C", "B", "A", "S"], result: "ERROR" },
-            { lower: ["ERROR", "D"], upper: ["C", "B", "A", "S"], result: "D" },
-            { lower: ["ERROR", "D", "C"], upper: ["B", "A", "S"], result: "C" },
-            { lower: ["ERROR", "D", "C", "B"], upper: ["A", "S"], result: "B" },
-            { lower: ["ERROR", "D", "C", "B", "A"], upper: ["S"], result: "A" }
-        ];
-        for (const comparison of comparisons) {
-            const lowerTotal = comparison.lower.reduce((sum, tier) => sum + count(tier), 0);
-            const upperTotal = comparison.upper.reduce((sum, tier) => sum + count(tier), 0);
-            if (upperTotal <= lowerTotal) return comparison.result;
-        }
-        return "S";
     }
 
     const GLOBAL_TIER_COMMENTS = {
@@ -3427,13 +3309,13 @@ Called by the Grave"></textarea>
             .sort((a, b) => b.count - a.count || tieOrder[a.tier] - tieOrder[b.tier]);
         const wrapper = document.createElement('div');
         wrapper.className = 'tier-frequency-summary';
-        wrapper.style.cssText = 'font-size:11px; line-height:1.5; margin:0 0 12px; padding:10px; background:var(--ios-card, #F2F2F7); border:1px solid var(--ios-border, rgba(120,120,128,.18)); border-radius:10px; color:var(--ios-text);';
+        wrapper.style.cssText = 'font-size:11px; line-height:1.5; margin:0 0 12px; padding:10px; background:var(--ios-card, #F2F6F7); border:1px solid var(--ios-border, rgba(120,120,128,.18)); border-radius:10px; color:var(--ios-text);';
         const heading = document.createElement('div');
         heading.style.cssText = 'font-weight:800; margin-bottom:9px;';
         heading.textContent = `Distribución TIER de ${iterations.toLocaleString('es-ES')} manos`;
         wrapper.appendChild(heading);
 
-        const tierColors = { S:'#D6A600', A:'#34A853', B:'#168BFF', C:'#FF9500', D:'#E36A3D', ERROR:'#E5484D' };
+        const tierColors = { S:'var(--tier-s)', A:'var(--tier-a)', B:'var(--tier-b)', C:'var(--tier-c)', D:'var(--tier-d)', ERROR:'var(--tier-error)' };
         ordered.forEach(item => {
             const row = document.createElement('div');
             row.style.cssText = 'margin:0 0 8px;';
@@ -3455,7 +3337,6 @@ Called by the Grave"></textarea>
             wrapper.appendChild(row);
         });
         consList.appendChild(wrapper);
-        return { tierCounts:{...tierCounts}, ordered };
     }
 
     function validateCondition(val, min, op1, op2, max) {
@@ -3471,17 +3352,17 @@ Called by the Grave"></textarea>
     }
 
     const PROLAB_PROBLEM_DEFINITIONS = [
-        { id:'brick-natural', label:'1. Brick natural', description:'1+ carta clasificada como Brick.', color:'#FF3B30' },
-        { id:'hopt-duplicate', label:'2. Redundancia HOPT', description:'2+ copias del mismo nombre con HOPT.', color:'#FF6B4A' },
-        { id:'starter-redundancy', label:'3. Redundancia Starters', description:'Starter HOPT repetido o Searcher con objetivo Starter HOPT en mano.', color:'#9370DB' },
-        { id:'normal-summon-excess', label:'4. Exceso Normal Summon', description:'2+ cartas que requieren Normal Summon.', color:'#FF9500' },
-        { id:'extenders-no-starter', label:'5. Extenders sin Starter', description:'Hay Extenders, pero no hay ninguna carta clasificada como Starter en la mano original.', color:'#00A6A8' },
-        { id:'no-starter', label:'6. Mano sin Starter', description:'No hay Starter ni acceso mediante Searcher.', color:'#E5484D' },
-        { id:'no-interruptions', label:'7. Sin interrupciones', description:'0 Hand Traps y Board Breakers.', color:'#007AFF' },
-        { id:'starters-excess', label:'8. Exceso Starters', description:'4+ Starters, incluidos Searchers de Starter.', color:'#34C759' },
-        { id:'extenders-excess', label:'9. Exceso Extenders', description:'3+ Extenders.', color:'#00CED1' },
-        { id:'interruptions-excess', label:'10. Exceso interrupciones', description:'4+ Hand Traps y Board Breakers combinados.', color:'#9370DB' },
-        { id:'bricks-excess', label:'11. Exceso Bricks', description:'2+ Bricks totales: naturales y generados por redundancia.', color:'#B42318' }
+        { id:'brick-natural', label:'1. Brick natural', description:'1+ carta clasificada como Brick.', color:'#D4485F' },
+        { id:'hopt-duplicate', label:'2. Redundancia HOPT', description:'2+ copias del mismo nombre con HOPT.', color:'#8B63C7' },
+        { id:'starter-redundancy', label:'3. Redundancia Starters', description:'Starter HOPT repetido o Searcher con objetivo Starter HOPT en mano.', color:'#2E9E5B' },
+        { id:'normal-summon-excess', label:'4. Exceso Normal Summon', description:'2+ cartas que requieren Normal Summon.', color:'#C0529E' },
+        { id:'extenders-no-starter', label:'5. Extenders sin Starter', description:'Hay Extenders, pero no hay ninguna carta clasificada como Starter en la mano original.', color:'#7C8CA5' },
+        { id:'no-starter', label:'6. Mano sin Starter', description:'No hay Starter ni acceso mediante Searcher.', color:'#9B3D6B' },
+        { id:'no-interruptions', label:'7. Sin interrupciones', description:'0 Hand Traps y Board Breakers.', color:'#3B82F6' },
+        { id:'starters-excess', label:'8. Exceso Starters', description:'4+ Starters, incluidos Searchers de Starter.', color:'#00BFA6' },
+        { id:'extenders-excess', label:'9. Exceso Extenders', description:'3+ Extenders.', color:'#38BDF8' },
+        { id:'interruptions-excess', label:'10. Exceso interrupciones', description:'4+ Hand Traps y Board Breakers combinados.', color:'#5B66D6' },
+        { id:'bricks-excess', label:'11. Exceso Bricks', description:'2+ Bricks totales: naturales y generados por redundancia.', color:'#8C2F39' }
     ];
 
     function evaluateProLABHand(hand, starterNamesInDeck, targetHoptNames, redundancyFlags) {
@@ -3690,7 +3571,6 @@ Called by the Grave"></textarea>
             "Board Breakers": 0,
             Bricks: jointMode.Bricks
         });
-        const globalTier = calculateGlobalTier(tierCounts);
         const jointTotal = displayCategories.reduce((sum, cat) => sum + jointMode[cat], 0);
         if (jointTotal !== handSize) {
             throw new Error(`Error en moda conjunta: la suma (${jointTotal}) no coincide con el tamaño de mano (${handSize}).`);
@@ -3741,7 +3621,7 @@ Called by the Grave"></textarea>
         // Desglose de Bricks plegable: el contenido ocupa espacio en el flujo normal al abrirse.
         const brickSummary = document.createElement('div');
         brickSummary.className = 'brick-summary brick-disclosure';
-        brickSummary.style.cssText = 'font-size:11px; line-height:1.6; margin:0 0 12px; padding:0; background:#FFF4F4; border:1px solid #F2D0D0; border-radius:9px; color:var(--ios-text); overflow:hidden;';
+        brickSummary.style.cssText = 'font-size:11px; line-height:1.6; margin:0 0 12px; padding:0; background:#FBF6F6; border:1px solid #EBD9DB; border-radius:9px; color:var(--ios-text); overflow:hidden;';
         const brickTrigger = document.createElement('button');
         brickTrigger.type = 'button';
         brickTrigger.className = 'brick-disclosure-trigger';
@@ -3784,7 +3664,7 @@ Called by the Grave"></textarea>
         consList.appendChild(brickSummary);
 
         // Sustituye el antiguo bloque de moda individual por la recurrencia de TIER de las 10.000 manos.
-        const tierSummary = renderTierFrequency(tierCounts, iterations, tierTargetId, consList);
+        renderTierFrequency(tierCounts, iterations, tierTargetId, consList);
 
         // Probabilidad de obtener al menos una copia por categoría; no altera el cálculo original.
         // Hand Traps y Board Breakers permanecen agrupados como Interrupciones.
@@ -3796,7 +3676,7 @@ Called by the Grave"></textarea>
         };
         const probabilityCard = document.createElement('div');
         probabilityCard.className = 'probability-at-least-one';
-        probabilityCard.style.cssText = 'font-size:11px; line-height:1.5; margin:0 0 12px; padding:10px; background:var(--ios-card, #F2F2F7); border:1px solid var(--ios-border, rgba(120,120,128,.18)); border-radius:10px; color:var(--ios-text);';
+        probabilityCard.style.cssText = 'font-size:11px; line-height:1.5; margin:0 0 12px; padding:10px; background:var(--ios-card, #F2F6F7); border:1px solid var(--ios-border, rgba(120,120,128,.18)); border-radius:10px; color:var(--ios-text);';
         const probabilityHeading = document.createElement('div');
         probabilityHeading.style.cssText = 'font-weight:800; margin-bottom:9px;';
         probabilityHeading.textContent = 'PROBABILIDAD DE OBTENER AL MENOS 1 COPIA DE:';
@@ -3825,22 +3705,7 @@ Called by the Grave"></textarea>
             renderProLABBars(prolabProblems, iterations);
         }
 
-        return {
-            handSize,
-            iterations,
-            tierCounts: { ...tierCounts },
-            globalTier,
-            compositionTier,
-            consistencyPower: calculateConsistencyPower(tierCounts, iterations),
-            jointMode: { ...jointMode }
-        };
-    }
-
-    function prolabTemperatureColor(index, total) {
-        // Escala dinámica: morado (mayor recurrencia) -> rojo/naranja -> amarillo (menor recurrencia).
-        const t = total <= 1 ? 0 : index / (total - 1);
-        const hue = 270 + (415 - 270) * t;
-        return `hsl(${hue.toFixed(1)} 82% 54%)`;
+        return { consistencyPower: calculateConsistencyPower(tierCounts, iterations) };
     }
 
     function renderProLABBars(problems, iterations) {
@@ -3884,7 +3749,7 @@ Called by the Grave"></textarea>
             const fill = document.createElement('div');
             fill.className = 'prolab-fill';
             fill.style.width = `${barWidthPct}%`;
-            fill.style.backgroundColor = prolabTemperatureColor(index, ordered.length);
+            fill.style.backgroundColor = item.color;
             track.appendChild(fill);
             row.append(top, description, track);
             container.appendChild(row);
