@@ -1262,6 +1262,17 @@
             background:var(--category-accent); color:#fff; border-radius:0 0 3px 3px; overflow:hidden; white-space:nowrap;
             font-size:var(--label-size, 8px); font-weight:900; line-height:1.2; text-align:center; text-shadow:0 1px 2px rgba(0,0,0,.6);
         }
+
+        /* Inspector: imagen más grande ahora que el contenedor sube hasta la fila de la leyenda. */
+        @media (orientation:landscape) and (min-width:560px) {
+            .card-inspector .inspector-image { width:auto; height:auto; max-width:100%; max-height:46%; min-height:0; aspect-ratio:168/240; object-fit:contain; }
+        }
+        /* Paneles de configuración y decklist: fondo propio para separarlos del resto. */
+        :root { --panel-bg:#D3E6E9; --panel-border:#9CC3CA; }
+        body.dark-mode { --panel-bg:#0F2E38; --panel-border:#1E5B69; }
+        .deck-panel, #tier-config-panel { background:var(--panel-bg); border:1px solid var(--panel-border); }
+        body.dark-mode .deck-panel, body.dark-mode #tier-config-panel { background:var(--panel-bg); border-color:var(--panel-border); }
+        .deck-panel .deck-panel-heading { border-bottom-color:var(--panel-border); }
     </style>
 </head>
 <body>
@@ -2887,6 +2898,42 @@ Called by the Grave"></textarea>
         box.style.setProperty('--label-size', `${Math.max(6, Math.min(12, size * 0.14))}px`);
     }
     new ResizeObserver(() => requestAnimationFrame(fitDeckGrid)).observe(document.getElementById('deck-categories-view'));
+
+    // Horizontal: el inspector sube hasta la fila de la leyenda y deja libre su lado izquierdo.
+    function alignInspector() {
+        const insp = document.getElementById('card-inspector'), bar = document.querySelector('.deck-panel .decklist-toolbar');
+        if (!insp || !bar || !insp.offsetWidth) return;
+        insp.style.marginTop = ''; bar.style.paddingLeft = '';
+        if (!window.matchMedia('(orientation:landscape) and (min-width:560px)').matches) return;
+        const free = bar.offsetHeight;
+        bar.style.paddingLeft = (insp.offsetWidth + 8) + 'px';
+        if (bar.offsetHeight > free) { bar.style.paddingLeft = ''; return; }   // si la leyenda no cabe, no se toca
+        const gap = parseFloat(getComputedStyle(bar).marginBottom) + parseFloat(getComputedStyle(insp.parentElement).paddingTop);
+        insp.style.marginTop = -(free + gap) + 'px';
+    }
+    new ResizeObserver(() => requestAnimationFrame(alignInspector)).observe(document.querySelector('.deck-panel'));
+
+    // Vertical (celular): el texto de cada botón se reduce hasta caber completo sin cambiar el tamaño del botón.
+    const portraitQuery = window.matchMedia('(max-width:700px) and (orientation:portrait)');
+    function fitButtonText(b) {
+        const reset = () => { b.style.removeProperty('font-size'); b.style.removeProperty('white-space'); b.style.removeProperty('min-height'); delete b.dataset.lockH; };
+        if (!portraitQuery.matches) { if (b.dataset.lockH) reset(); return; }
+        if (!b.offsetWidth) return;
+        if (!b.dataset.lockH) { b.dataset.lockH = b.offsetHeight; b.style.minHeight = b.offsetHeight + 'px'; }
+        b.style.removeProperty('font-size'); b.style.whiteSpace = 'nowrap';
+        let size = parseFloat(getComputedStyle(b).fontSize);
+        while (b.scrollWidth > b.clientWidth + 1 && size > 5) { size -= 0.5; b.style.setProperty('font-size', size + 'px', 'important'); }
+    }
+    let fitQueued = false;
+    function fitAllButtons() {
+        if (fitQueued) return; fitQueued = true;
+        requestAnimationFrame(() => { fitQueued = false; document.querySelectorAll('button').forEach(fitButtonText); });
+    }
+    const buttonResizer = new ResizeObserver(entries => entries.forEach(e => fitButtonText(e.target)));
+    new MutationObserver(fitAllButtons).observe(document.body, { childList: true, subtree: true, characterData: true });
+    portraitQuery.addEventListener('change', () => { document.querySelectorAll('button').forEach(b => { b.style.removeProperty('font-size'); b.style.removeProperty('white-space'); b.style.removeProperty('min-height'); delete b.dataset.lockH; }); fitAllButtons(); });
+    window.addEventListener('load', fitAllButtons); window.addEventListener('resize', fitAllButtons);
+    document.querySelectorAll('button').forEach(b => buttonResizer.observe(b));
 
     function selectDeckCard(key) {
         selectedDeckGroupKey = key;
