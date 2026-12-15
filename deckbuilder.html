@@ -973,10 +973,8 @@
             overflow-x: hidden;
         }
 
-        /* En orientación vertical se oculta únicamente el bloque del efecto del inspector. */
-        @media (orientation: portrait) {
-            .card-inspector .inspector-effect-wrap { display: none !important; }
-        }
+        /* El texto del efecto del inspector no se muestra en ninguna orientación. */
+        .card-inspector .inspector-effect-wrap { display: none !important; }
 
         /* El padding crea un margen de seguridad para que el aura no sea recortada por el grid. */
         .deck-categories-view {
@@ -1265,14 +1263,14 @@
 
         /* Inspector: imagen más grande ahora que el contenedor sube hasta la fila de la leyenda. */
         @media (orientation:landscape) and (min-width:560px) {
-            .card-inspector .inspector-image { width:auto; height:auto; max-width:100%; max-height:46%; min-height:0; aspect-ratio:168/240; object-fit:contain; }
+            .card-inspector .inspector-image { max-height:none; aspect-ratio:168/240; object-fit:contain; }
         }
-        /* Paneles de configuración y decklist: fondo propio para separarlos del resto. */
+        /* Paneles de configuración y TUS DECKS: fondo propio para separarlos del resto. */
         :root { --panel-bg:#D3E6E9; --panel-border:#9CC3CA; }
         body.dark-mode { --panel-bg:#0F2E38; --panel-border:#1E5B69; }
-        .deck-panel, #tier-config-panel { background:var(--panel-bg); border:1px solid var(--panel-border); }
-        body.dark-mode .deck-panel, body.dark-mode #tier-config-panel { background:var(--panel-bg); border-color:var(--panel-border); }
-        .deck-panel .deck-panel-heading { border-bottom-color:var(--panel-border); }
+        #tier-config-panel, #cloud-explorer { background:var(--panel-bg); border:1px solid var(--panel-border); }
+        body.dark-mode #tier-config-panel, body.dark-mode #cloud-explorer { background:var(--panel-bg); border-color:var(--panel-border); }
+        #cloud-explorer .cloud-item { border-bottom-color:var(--panel-border); }
     </style>
 </head>
 <body>
@@ -2912,6 +2910,28 @@ Called by the Grave"></textarea>
         insp.style.marginTop = -(free + gap) + 'px';
     }
     new ResizeObserver(() => requestAnimationFrame(alignInspector)).observe(document.querySelector('.deck-panel'));
+
+    // Horizontal: la imagen del inspector toma todo el alto libre que dejan los demás elementos.
+    function sizeInspectorImage() {
+        const insp = document.getElementById('card-inspector'), img = insp && insp.querySelector('.inspector-image');
+        if (!img) return;
+        img.style.width = ''; img.style.height = '';
+        if (!window.matchMedia('(orientation:landscape) and (min-width:560px)').matches || !insp.clientHeight) return;
+        const st = getComputedStyle(insp), gap = parseFloat(st.rowGap) || 0;
+        const kids = [...insp.children].filter(c => c !== img && c.offsetHeight > 0);
+        const others = kids.reduce((sum, c) => sum + c.offsetHeight, 0) + gap * kids.length;
+        const availH = insp.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom) - others;
+        const availW = insp.clientWidth - 6;   // casi de borde a borde: solo 3 px de margen por lado
+        const h = Math.max(60, Math.min(availH, availW * 240 / 168));
+        img.style.height = Math.floor(h) + 'px'; img.style.width = Math.floor(h * 168 / 240) + 'px';
+    }
+    (() => {
+        const insp = document.getElementById('card-inspector');
+        const run = () => requestAnimationFrame(sizeInspectorImage);
+        new ResizeObserver(run).observe(insp);
+        new MutationObserver(run).observe(insp, { childList: true, subtree: true });
+        window.addEventListener('resize', run);
+    })();
 
     // Vertical (celular): el texto de cada botón se reduce hasta caber completo sin cambiar el tamaño del botón.
     const portraitQuery = window.matchMedia('(max-width:700px) and (orientation:portrait)');
