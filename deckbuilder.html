@@ -1334,6 +1334,9 @@
         .resilience-board-item > .resilience-floodgate { margin-left:auto; flex:0 0 auto; justify-content:flex-end; }
         .resilience-board-item > .resilience-board-info { margin-left:auto; flex:0 0 auto; display:block; }
         .resilience-board-item .resilience-state-btn { width:auto; min-width:67px; padding:6px 4px; font-size:8px; }
+        .resilience-compatibility label.resilience-special-trigger { color:#8B63C7; }
+        body.dark-mode .resilience-compatibility label.resilience-special-trigger { color:#B39BD6; }
+        .resilience-trigger-select { max-width:100%; font-size:8px; font-weight:800; padding:2px 3px; border-radius:6px; border:1px solid var(--btn-border); background:var(--ios-card); color:#8B63C7; }
     </style>
 </head>
 <body>
@@ -3974,7 +3977,7 @@ Called by the Grave"></textarea>
     let resilienceOpponentData = null;
     let resilienceOpponentName = '';
     let resilienceSavedDecks = [];
-    let resilienceConfig = { handtrapRules:{}, floodgates:[], breakerRules:{}, extenderExclusions:{} };
+    let resilienceConfig = { handtrapRules:{}, floodgates:[], breakerRules:{}, extenderExclusions:{}, extenderTriggers:{} };
     let resilienceActive = false;
 
     const resilienceNorm = value => String(value || '').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
@@ -4018,6 +4021,13 @@ Called by the Grave"></textarea>
                 if (!Object.keys(rules[owner]).length) delete rules[owner];
             }
         }
+        const allKeys = keysOf(own, categories), starterKeys = keysOf(own, ['Starters']), extenderKeys = keysOf(own, ['Extenders']);
+        const triggers = config.extenderTriggers || (config.extenderTriggers = {});
+        Object.keys(triggers).forEach(owner => {
+            if (!extenderKeys.has(owner)) { delete triggers[owner]; return; }
+            triggers[owner] = triggers[owner].filter(key => allKeys.has(key) && !starterKeys.has(key));
+            if (!triggers[owner].length) delete triggers[owner];
+        });
         const breakerRules = config.breakerRules || (config.breakerRules = {});
         Object.keys(breakerRules).forEach(key => { if (!breakers.has(key)) delete breakerRules[key]; });
         return JSON.stringify(config) !== before;
@@ -4127,9 +4137,9 @@ Called by the Grave"></textarea>
         if (!resilienceOpponentData) { renderResilienceEmpty('No se encontró la información del deck seleccionado.'); return; }
         if (!resilienceSameFormat()) { resilienceOpponentData = null; renderResilienceEmpty('Solo puedes enfrentar decks del mismo formato.'); return; }
         const store = resilienceReadStore();
-        resilienceConfig = store.configs?.[resilienceOppKey()] || { handtrapRules:{}, floodgates:[], breakerRules:{}, extenderExclusions:{} };
+        resilienceConfig = store.configs?.[resilienceOppKey()] || { handtrapRules:{}, floodgates:[], breakerRules:{}, extenderExclusions:{}, extenderTriggers:{} };
         resiliencePruneCurrent();
-        resilienceConfig.handtrapRules ||= {}; resilienceConfig.floodgates ||= []; resilienceConfig.breakerRules ||= {}; resilienceConfig.extenderExclusions ||= {};
+        resilienceConfig.extenderTriggers ||= {}; resilienceConfig.handtrapRules ||= {}; resilienceConfig.floodgates ||= []; resilienceConfig.breakerRules ||= {}; resilienceConfig.extenderExclusions ||= {};
         renderStoredResilienceResult();
         if (resilienceActive) renderResilienceConfigurator();
     }
@@ -4198,15 +4208,39 @@ Called by the Grave"></textarea>
         allStartExt.forEach(card=>{
             const cardBox=document.createElement('article'); cardBox.className='resilience-card-config'; cardBox.appendChild(resilienceCreateCardHead(card));
             const isExt=extenders.some(item=>resilienceNorm(item.name)===resilienceNorm(card.name));
-            if(isExt && starters.length) {
+            if(isExt) {
                 const compat=document.createElement('div'); compat.className='resilience-compatibility';
-                const caption=document.createElement('span'); caption.style.cssText='width:100%;font-size:8px;font-weight:950;color:var(--ios-secondary)'; caption.textContent='ACTIVADO POR'; compat.appendChild(caption);
-                starters.forEach(starter=>{
-                    const lab=document.createElement('label'); const cb=document.createElement('input'); cb.type='checkbox';
-                    const excluded=(resilienceConfig.extenderExclusions[resilienceNorm(card.name)]||[]).includes(resilienceNorm(starter.name)); cb.checked=!excluded;
-                    cb.addEventListener('change',()=>{let arr=resilienceConfig.extenderExclusions[resilienceNorm(card.name)]||[]; arr=cb.checked?arr.filter(v=>v!==resilienceNorm(starter.name)):[...arr,resilienceNorm(starter.name)]; resilienceConfig.extenderExclusions[resilienceNorm(card.name)]=arr; resilienceStore();});
-                    lab.append(cb,document.createTextNode(starter.name)); compat.appendChild(lab);
-                }); cardBox.appendChild(compat);
+                const extKey=resilienceNorm(card.name);
+                const fillCompat=()=>{
+                    compat.innerHTML='';
+                    const caption=document.createElement('span'); caption.style.cssText='width:100%;font-size:8px;font-weight:950;color:var(--ios-secondary)'; caption.textContent='ACTIVADO POR'; compat.appendChild(caption);
+                    starters.forEach(starter=>{
+                        const lab=document.createElement('label'); const cb=document.createElement('input'); cb.type='checkbox';
+                        const excluded=(resilienceConfig.extenderExclusions[resilienceNorm(card.name)]||[]).includes(resilienceNorm(starter.name)); cb.checked=!excluded;
+                        cb.addEventListener('change',()=>{let arr=resilienceConfig.extenderExclusions[resilienceNorm(card.name)]||[]; arr=cb.checked?arr.filter(v=>v!==resilienceNorm(starter.name)):[...arr,resilienceNorm(starter.name)]; resilienceConfig.extenderExclusions[resilienceNorm(card.name)]=arr; resilienceStore();});
+                        lab.append(cb,document.createTextNode(starter.name)); compat.appendChild(lab);
+                    });
+                    // Habilitadores especiales: cualquier carta del Main Deck que no sea Starter, independiente de los Starters.
+                    const starterKeys=new Set(starters.map(st=>resilienceNorm(st.name)));
+                    const pool=new Map();
+                    categories.forEach(cat=>resilienceCards(resilienceCurrentDeckData(),cat).forEach(c=>{const k=resilienceNorm(c.name); if(!starterKeys.has(k) && !pool.has(k)) pool.set(k,c.name);}));
+                    resilienceConfig.extenderTriggers[extKey]=(resilienceConfig.extenderTriggers[extKey]||[]).filter(k=>pool.has(k));
+                    const triggers=resilienceConfig.extenderTriggers[extKey];
+                    triggers.forEach(k=>{
+                        const lab=document.createElement('label'); lab.className='resilience-special-trigger'; const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=true;
+                        cb.addEventListener('change',()=>{ resilienceConfig.extenderTriggers[extKey]=triggers.filter(v=>v!==k); resilienceStore(); fillCompat(); });   // desmarcar la elimina y vuelve a la lista
+                        lab.append(cb,document.createTextNode(k===extKey ? pool.get(k)+' (otra copia)' : pool.get(k))); compat.appendChild(lab);
+                    });
+                    const options=[...pool].filter(([k])=>!triggers.includes(k)).sort((x,y)=>x[1].localeCompare(y[1],'es'));
+                    if(options.length) {
+                        const select=document.createElement('select'); select.className='resilience-trigger-select';
+                        const first=document.createElement('option'); first.value=''; first.textContent='+ Añadir carta...'; select.appendChild(first);
+                        options.forEach(([k,name])=>{const o=document.createElement('option'); o.value=k; o.textContent=k===extKey ? name+' (otra copia)' : name; select.appendChild(o);});
+                        select.addEventListener('change',()=>{ if(!select.value) return; resilienceConfig.extenderTriggers[extKey]=[...triggers,select.value]; resilienceStore(); fillCompat(); });
+                        compat.appendChild(select);
+                    }
+                };
+                fillCompat(); cardBox.appendChild(compat);
             }
             const matchups=document.createElement('div'); matchups.className='resilience-matchups';
             if(!handtraps.length) { const none=document.createElement('span'); none.textContent='El deck adversario no tiene Hand Traps.'; none.style.cssText='font-size:8px;color:var(--ios-secondary)'; matchups.appendChild(none); }
@@ -4265,7 +4299,7 @@ Called by the Grave"></textarea>
         let breakers=resilienceDedupeHopt(oppHand.filter((card,index)=>card.cat==='Board Breakers' && (index<5 || index===5)));
         // Unlock extenders at the start of the trial; this remains fixed even if the unlocking starter is countered.
         const naturalStarters=ownHand.filter(card=>card.cat==='Starters');
-        const unlockedExtenders=ownHand.filter(card=>card.cat==='Extenders' && naturalStarters.some(st=>!(resilienceConfig.extenderExclusions[resilienceNorm(card.name)]||[]).includes(resilienceNorm(st.name))));
+        const unlockedExtenders=ownHand.filter(card=>card.cat==='Extenders' && (naturalStarters.some(st=>!(resilienceConfig.extenderExclusions[resilienceNorm(card.name)]||[]).includes(resilienceNorm(st.name))) || (resilienceConfig.extenderTriggers?.[resilienceNorm(card.name)]||[]).some(key=>ownHand.some(h=>h!==card && resilienceNorm(h.name)===key))));
         let starters=resilienceDedupeHopt([...naturalStarters,...unlockedExtenders]);
         // Only one Normal Summon starter is retained; choose the one with lower configured exposure.
         const ns=starters.filter(card=>card.ns);
