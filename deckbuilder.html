@@ -1271,6 +1271,69 @@
         #tier-config-panel, #cloud-explorer { background:var(--panel-bg); border:1px solid var(--panel-border); }
         body.dark-mode #tier-config-panel, body.dark-mode #cloud-explorer { background:var(--panel-bg); border-color:var(--panel-border); }
         #cloud-explorer .cloud-item { border-bottom-color:var(--panel-border); }
+    
+        /* DECK RESILIENCE: extensión visual integrada al workspace y V.S. DECK. */
+        .resilience-results-card{margin-top:12px;padding:12px;border:1px solid var(--ios-gray);border-radius:12px;background:var(--ios-card);color:var(--ios-text)}
+        .resilience-results-heading,.resilience-workspace-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+        .resilience-results-heading strong,.resilience-workspace-top strong{font-size:13px;font-weight:950;letter-spacing:.5px}
+        .resilience-results-heading span{font-size:9px;font-weight:800;color:var(--ios-secondary)}
+        .resilience-opponent-row{display:flex;align-items:center;gap:8px;margin:10px 0}
+        .resilience-opponent-row label{font-size:9px;font-weight:900;color:var(--ios-secondary);white-space:nowrap}
+        .resilience-opponent-row select{flex:1;min-width:0;padding:8px;font-size:11px;font-weight:800;border:1px solid var(--ios-gray)}
+        .resilience-config-open,.resilience-run-button{border:0;border-radius:9px;padding:10px 12px;background:var(--ios-blue);color:#fff;font-size:10px;font-weight:950;letter-spacing:.35px;cursor:pointer}
+        body.dark-mode .resilience-config-open,body.dark-mode .resilience-run-button{color:#10202a}
+        .resilience-result-bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:11px}
+        .resilience-result{min-width:0;padding:9px 6px;border-radius:9px;background:rgba(142,142,147,.10);text-align:center}
+        .resilience-result b{display:block;font-size:10px;letter-spacing:.35px}
+        .resilience-result strong{display:block;margin-top:4px;font-size:17px;font-weight:950;font-variant-numeric:tabular-nums}
+        .resilience-result small{display:block;margin-top:2px;font-size:9px;color:var(--ios-secondary);font-weight:800}
+        .resilience-result.full b{color:var(--ios-green)}.resilience-result.semi b{color:#8B63C7}.resilience-result.dead b{color:var(--ios-red)}
+        .resilience-empty,.resilience-status{font-size:10px;line-height:1.45;color:var(--ios-secondary);text-align:center;padding:9px 4px}
+        .resilience-status{min-height:12px;padding-bottom:0}
+        body.dark-mode .resilience-results-card{background:var(--ios-card);border-color:var(--ios-gray)}
+        .deck-resilience-workspace{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:8px;padding-top:8px}
+        .deck-resilience-workspace[hidden]{display:none!important}
+        .resilience-workspace-top{flex:0 0 auto;padding-bottom:7px;border-bottom:1px solid var(--ios-gray)}
+        .resilience-workspace-top>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+        .resilience-workspace-top span{font-size:9px;color:var(--ios-secondary);font-weight:800;overflow-wrap:anywhere}
+        .resilience-workspace-top button{flex:0 0 auto;border:0;border-radius:8px;padding:8px;background:rgba(142,142,147,.16);color:var(--ios-text);font-size:9px;font-weight:900;cursor:pointer}
+        .resilience-workspace-help{flex:0 0 auto;color:var(--ios-secondary);font-size:9px;line-height:1.35}
+        .resilience-config-content{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:2px 2px 5px;scrollbar-width:thin}
+        .resilience-section-title{font-size:10px;font-weight:950;letter-spacing:.5px;color:var(--ios-secondary);padding:4px 2px;border-bottom:1px solid var(--ios-gray)}
+        .resilience-card-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+        .resilience-card-config{min-width:0;border:1px solid var(--ios-gray);border-radius:9px;padding:6px;background:var(--ios-card);display:flex;flex-direction:column;gap:5px}
+        .resilience-card-head{display:flex;align-items:center;gap:6px;min-width:0}
+        .resilience-card-head img{width:34px;height:49px;object-fit:contain;border-radius:3px;background:rgba(142,142,147,.12);flex:0 0 auto}
+        .resilience-card-head strong{font-size:9px;line-height:1.2;overflow-wrap:anywhere}
+        .resilience-matchups{display:flex;flex-direction:column;gap:4px}
+        .resilience-matchup{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;align-items:center;padding-top:4px;border-top:1px solid rgba(142,142,147,.16)}
+        .resilience-matchup span{font-size:8px;line-height:1.15;overflow-wrap:anywhere;color:var(--ios-secondary);font-weight:750}
+        .resilience-state-btn{min-width:67px;border:0;border-radius:6px;padding:6px 4px;font-size:8px;font-weight:950;cursor:pointer;background:rgba(142,142,147,.18);color:var(--ios-text)}
+        .resilience-state-btn.leve{background:#8B63C7;color:#fff}.resilience-state-btn.counter{background:var(--ios-red);color:#fff}
+        .resilience-floodgate{display:flex;align-items:center;gap:5px;font-size:8px;font-weight:900;color:var(--ios-secondary)}
+        .resilience-floodgate input,.resilience-compatibility input{accent-color:var(--ios-blue);margin:0;width:13px;height:13px}
+        .resilience-board-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+        .resilience-board-item{min-width:0;border:1px solid var(--ios-gray);border-radius:9px;padding:6px;display:flex;align-items:center;gap:6px;background:var(--ios-card)}
+        .resilience-board-item img{width:34px;height:49px;object-fit:contain;border-radius:3px;flex:0 0 auto}
+        .resilience-board-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
+        .resilience-board-info strong{font-size:8px;line-height:1.15;overflow-wrap:anywhere}
+        .resilience-compatibility{display:flex;flex-wrap:wrap;gap:5px 8px;padding-top:4px;border-top:1px solid rgba(142,142,147,.16)}
+        .resilience-compatibility label{display:flex;align-items:center;gap:3px;font-size:8px;color:var(--ios-secondary);font-weight:800}
+        .resilience-workspace-footer{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:7px;border-top:1px solid var(--ios-gray)}
+        .resilience-workspace-footer span{font-size:8px;color:var(--ios-secondary);font-weight:900}
+        .resilience-workspace-footer button{width:auto}
+        @media(max-width:700px){.resilience-card-grid,.resilience-board-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.resilience-card-config{padding:5px}.resilience-card-head img,.resilience-board-item img{width:30px;height:44px}}
+        @media(max-width:380px){.resilience-result-bars{gap:4px}.resilience-result{padding:7px 3px}.resilience-result strong{font-size:14px}.resilience-state-btn{min-width:59px;font-size:7px}.resilience-opponent-row{align-items:flex-start;flex-direction:column}.resilience-opponent-row select{width:100%}}
+
+
+        /* DECK RESILIENCE: encabezado, botón ancho completo, floodgate a la derecha y botones iguales. */
+        .resilience-workspace-top strong { font-size:9px; letter-spacing:1.2px; color:var(--ios-secondary); }
+        #resilience-matchup-label { font-size:clamp(14px,2.4vw,21px); font-weight:950; line-height:1.15; color:var(--ios-text); letter-spacing:.2px; }
+        .resilience-config-open { display:block; width:100%; box-sizing:border-box; }
+        .resilience-board-item > .resilience-card-head { flex:1 1 auto; }
+        .resilience-board-item > .resilience-floodgate { margin-left:auto; flex:0 0 auto; justify-content:flex-end; }
+        .resilience-board-item > .resilience-board-info { margin-left:auto; flex:0 0 auto; display:block; }
+        .resilience-board-item .resilience-state-btn { width:auto; min-width:67px; padding:6px 4px; font-size:8px; }
     </style>
 </head>
 <body>
@@ -1286,7 +1349,7 @@
         <div class="workspace-topbar">
           <div class="workspace-mode-actions">
             <button type="button" id="show-intake-btn" class="mode-button active" onclick="setWorkspaceMode('intake')">INGRESO</button>
-            <button type="button" id="show-deck-btn" class="mode-button" onclick="setWorkspaceMode('deck')">DECKLIST</button>
+            <button type="button" id="show-deck-btn" class="mode-button" onclick="closeResilienceConfigurator(); setWorkspaceMode('deck')">DECKLIST</button>
           </div>
           <div class="deck-management-actions">
             <button type="button" id="openDeckTopBtn" onclick="openDeckLibrary()">ABRIR DECK</button>
@@ -1353,6 +1416,12 @@ Called by the Grave"></textarea>
                     </section>
                 </div>
             </div>
+            <section id="deck-resilience-workspace" class="deck-resilience-workspace" hidden>
+                <div class="resilience-workspace-top"><div><strong>DECK RESILIENCE</strong><span id="resilience-matchup-label">CONFIGURACIÓN DE ENFRENTAMIENTO</span></div><button type="button" onclick="closeResilienceConfigurator()">VOLVER A DECKLIST</button></div>
+                <div class="resilience-workspace-help">Clasifica cómo las cartas del deck adversario afectan a cada Starter/Extender. Estas reglas son definidas manualmente por ti.</div>
+                <div id="resilience-config-content" class="resilience-config-content"><div class="resilience-empty">Selecciona primero un deck adversario en V.S. DECK.</div></div>
+                <div class="resilience-workspace-footer"><span>NINGUNO → LEVE → COUNTER</span><button type="button" class="resilience-run-button" onclick="runDeckResilience()">ENFRENTAR DECKS</button></div>
+            </section>
         </section>
         <section class="actions-panel" style="display:none" aria-hidden="true">
             <div class="actions-heading">GESTIÓN DEL DECK</div>
@@ -1442,6 +1511,18 @@ Called by the Grave"></textarea>
                     <div id="vs-deck-list" class="vs-deck-list">
                         <div class="vs-deck-empty">Ejecuta ANALIZAR DECK para comparar tus decks.</div>
                     </div>
+                    <section class="resilience-results-card" id="resilience-results-card">
+                        <div class="resilience-results-heading"><strong>DECK RESILIENCE</strong><span>MONTECARLO · 10.000 MANOS</span></div>
+                        <div class="resilience-opponent-row">
+                            <label for="resilience-opponent">DECK ADVERSARIO</label>
+                            <select id="resilience-opponent" onchange="changeResilienceOpponent(this.value)"><option value="">Selecciona un deck...</option><option value="__MIRROR__">MIRROR MATCH</option></select>
+                        </div>
+                        <button type="button" class="resilience-config-open" onclick="openResilienceConfigurator()">COMPORTAMIENTO DE DECKS</button>
+                        <div id="resilience-result-bars" class="resilience-result-bars">
+                            <div class="resilience-empty">Selecciona un deck y configura las interacciones para evaluar su resistencia.</div>
+                        </div>
+                        <div id="resilience-status" class="resilience-status" aria-live="polite"></div>
+                    </section>
                 </section>
             </section>
 
@@ -1505,6 +1586,7 @@ Called by the Grave"></textarea>
             clearTimeout(syncConfirm.timeout);
             btn.innerText = "CONECTANDO...";
             try {
+                await window.resiliencePruneOrphans?.();   // borra reglas de adversarios o cartas que ya no existen
                 const docRef = doc(db, "decks", deckNameInput);
                 const currentData = JSON.parse(localStorage.getItem('ygo_deck_save') || '{}');
                 if (currentData) {
@@ -1513,12 +1595,14 @@ Called by the Grave"></textarea>
                     currentData.customDeckFormats = window.customDeckFormats || [];
                     currentData.createdAt = currentData.createdAt || new Date().toISOString();
                     currentData.updatedAt = new Date().toISOString();
-                    await setDoc(docRef, currentData);
+                    window.resilienceNormalizeStore?.(currentData);
+                    await setDoc(docRef, JSON.parse(JSON.stringify(currentData)));   // JSON quita los valores undefined, que Firestore rechaza
                     window.invalidateSavedDeckScoresCache();
+                    window.refreshResilienceDeckOptions?.();
                     localStorage.setItem('ygo_deck_save', JSON.stringify(currentData));
                     alert(`¡Deck "${deckNameInput}" guardado!`);
                 }
-            } catch (error) { console.error(error); alert("Error de conexión con Firebase."); }
+            } catch (error) { console.error(error); alert("Error de conexión con Firebase." + (error && (error.code || error.message) ? "\n\nDetalle: " + (error.code || error.message) : "")); }
             syncConfirm.active = false; btn.innerText = "GUARDAR DECK"; btn.classList.remove('confirm-sync');
         }
     };
@@ -1643,6 +1727,22 @@ Called by the Grave"></textarea>
         }
     };
 
+    // Guarda reglas y resultados de DECK RESILIENCE en el deck ya existente en la nube.
+    window.saveResilienceToCloud = async (name, resilience) => {
+        try {
+            const ref = doc(db, 'decks', name);
+            if (!(await getDoc(ref)).exists()) return false;
+            await updateDoc(ref, { resilience: JSON.parse(JSON.stringify(window.resilienceNormalizeStore?.({ resilience }).resilience || resilience)), updatedAt: new Date().toISOString() });
+            return true;
+        } catch (error) { console.warn('No se pudo guardar DECK RESILIENCE en la nube:', error); return false; }
+    };
+
+    window.getSavedDeckFullData = async (name) => {
+        if (!name) return null;
+        const snap = await getDoc(doc(db, 'decks', name));
+        return snap.exists() ? { ...snap.data(), deckName: name } : null;
+    };
+
     window.loadFromCloud = async (name) => {
         try {
             const docRef = doc(db, "decks", name);
@@ -1732,7 +1832,19 @@ Called by the Grave"></textarea>
             delCloudConfirm.timeout = setTimeout(() => { delCloudConfirm.id = null; if (btn) { btn.textContent = "×"; btn.style.background = ""; btn.style.color = ""; } }, 2000);
         } else {
             clearTimeout(delCloudConfirm.timeout);
-            try { await deleteDoc(doc(db, "decks", name)); window.invalidateSavedDeckScoresCache(); window.closeCloudList(); window.toggleCloudList(); } catch (e) { alert("Error al eliminar."); }
+            try { await deleteDoc(doc(db, "decks", name));
+            try {   // las reglas que otros decks tenían contra este deck quedan huérfanas: se borran de la nube
+                const key = window.resilienceNorm ? window.resilienceNorm(name) : '';
+                if (key) for (const other of (await getDocs(collection(db, "decks"))).docs) {
+                    const r = other.data().resilience; if (!r) continue;
+                    const upd = {};
+                    if (r.configs && key in r.configs) upd[`resilience.configs.${key}`] = deleteField();
+                    if (r.results && key in r.results) upd[`resilience.results.${key}`] = deleteField();
+                    if (r.lastOpponent && window.resilienceNorm(r.lastOpponent) === key) upd['resilience.lastOpponent'] = deleteField();
+                    if (Object.keys(upd).length) await updateDoc(other.ref, upd);
+                }
+            } catch (cleanupError) { console.warn('No se pudieron limpiar las reglas huérfanas:', cleanupError); }
+            window.invalidateSavedDeckScoresCache(); window.closeCloudList(); window.toggleCloudList(); } catch (e) { alert("Error al eliminar."); }
             delCloudConfirm.id = null;
         }
     };
@@ -2900,8 +3012,9 @@ Called by the Grave"></textarea>
     // Horizontal: el inspector sube hasta la fila de la leyenda y deja libre su lado izquierdo.
     function alignInspector() {
         const insp = document.getElementById('card-inspector'), bar = document.querySelector('.deck-panel .decklist-toolbar');
-        if (!insp || !bar || !insp.offsetWidth) return;
+        if (!insp || !bar) return;
         insp.style.marginTop = ''; bar.style.paddingLeft = '';
+        if (!insp.offsetWidth) return;
         if (!window.matchMedia('(orientation:landscape) and (min-width:560px)').matches) return;
         const free = bar.offsetHeight;
         bar.style.paddingLeft = (insp.offsetWidth + 8) + 'px';
@@ -2909,7 +3022,8 @@ Called by the Grave"></textarea>
         const gap = parseFloat(getComputedStyle(bar).marginBottom) + parseFloat(getComputedStyle(insp.parentElement).paddingTop);
         insp.style.marginTop = -(free + gap) + 'px';
     }
-    new ResizeObserver(() => requestAnimationFrame(alignInspector)).observe(document.querySelector('.deck-panel'));
+    const alignObserver = new ResizeObserver(() => requestAnimationFrame(alignInspector));
+    alignObserver.observe(document.querySelector('.deck-panel')); alignObserver.observe(document.getElementById('card-inspector'));
 
     // Horizontal: la imagen del inspector toma todo el alto libre que dejan los demás elementos.
     function sizeInspectorImage() {
@@ -2947,7 +3061,7 @@ Called by the Grave"></textarea>
     let fitQueued = false;
     function fitAllButtons() {
         if (fitQueued) return; fitQueued = true;
-        requestAnimationFrame(() => { fitQueued = false; document.querySelectorAll('button').forEach(fitButtonText); });
+        requestAnimationFrame(() => { fitQueued = false; document.querySelectorAll('button').forEach(b => { buttonResizer.observe(b); fitButtonText(b); }); });
     }
     const buttonResizer = new ResizeObserver(entries => entries.forEach(e => fitButtonText(e.target)));
     new MutationObserver(fitAllButtons).observe(document.body, { childList: true, subtree: true, characterData: true });
@@ -3288,7 +3402,7 @@ Called by the Grave"></textarea>
         return array;
     }
 
-    function executeAnalysis() {
+    function executeAnalysisCore(opts = {}) {
         const fullDeck = [];
         categories.forEach(cat => {
             const catId = `cat-${cat.replace(/\s/g, '')}`;
@@ -3307,11 +3421,41 @@ Called by the Grave"></textarea>
         renderTierResult(globalCpTier, 'tier-text-6');
         persistConsistencyPower(t1Result.consistencyPower, t2Result.consistencyPower);
         refreshVsDeckComparison(true);
-        if (!window.matchMedia('(orientation:landscape) and (min-width:560px)').matches) {
+        if (!opts.restore && !window.matchMedia('(orientation:landscape) and (min-width:560px)').matches) {
             window.scrollTo({ top: document.getElementById('results').offsetTop - 20, behavior: 'smooth' });
         }
         showResultsTab('hand5');
+        return { cp5: t1Result.consistencyPower, cp6: t2Result.consistencyPower, cp: cpGlobal, tier: globalCpTier };
     }
+
+    // El análisis usa una semilla guardada con el deck: con la misma semilla se obtienen exactamente los mismos resultados.
+    function mulberry32(seed) {
+        let a = seed >>> 0;
+        return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    }
+    function executeAnalysis(opts = {}) {
+        const seed = Number.isInteger(opts.seed) ? opts.seed : Math.floor(Math.random() * 4294967296);
+        const originalRandom = Math.random; Math.random = mulberry32(seed);
+        let result;
+        try { result = executeAnalysisCore(opts); } finally { Math.random = originalRandom; }
+        if (result && !opts.restore) {
+            const data = JSON.parse(localStorage.getItem('ygo_deck_save') || '{}');
+            data.analysis = { seed, iterations: 10000, fingerprint: data.cpFingerprint, cp5: result.cp5, cp6: result.cp6, cp: result.cp, tier: result.tier, at: new Date().toISOString() };
+            localStorage.setItem('ygo_deck_save', JSON.stringify(data));
+        }
+        return result;
+    }
+    function restoreSavedAnalysis() {
+        try {
+            const data = JSON.parse(localStorage.getItem('ygo_deck_save') || '{}');
+            const saved = data.analysis;
+            if (!saved || !Number.isInteger(saved.seed) || saved.fingerprint !== getAnalysisFingerprintFromData(data)) return;
+            const total = Number.parseInt(document.getElementById('deck-total')?.innerText || '0', 10) || 0;
+            if (!String(data.deckFormat || '').trim() || total < 40 || total > 60) return;
+            executeAnalysis({ seed: saved.seed, restore: true });
+        } catch (error) { console.warn('No se pudo restaurar el análisis guardado:', error); }
+    }
+    window.addEventListener('load', () => setTimeout(restoreSavedAnalysis, 0));
 
     // Clasifica UNA mano ya procesada. Las reglas configuradas por el usuario
     // se aplican a los conteos finales después de convertir las cartas redundantes en Bricks.
@@ -3822,6 +3966,369 @@ Called by the Grave"></textarea>
             container.appendChild(row);
         });
     }
+
+
+    // ==================== DECK RESILIENCE ====================
+    const RESILIENCE_ITERATIONS = 10000;
+    const RESILIENCE_STORAGE_KEY = 'ygo_deck_resilience_configs_v1';
+    let resilienceOpponentData = null;
+    let resilienceOpponentName = '';
+    let resilienceSavedDecks = [];
+    let resilienceConfig = { handtrapRules:{}, floodgates:[], breakerRules:{}, extenderExclusions:{} };
+    let resilienceActive = false;
+
+    const resilienceNorm = value => String(value || '').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+    // Firestore no admite nombres de campo como __X__, así que el Mirror Match se guarda como 'mirror-match'.
+    const resilienceNormalizeStore = data => {
+        const store = data && data.resilience;
+        if (store) ['configs', 'results'].forEach(group => {
+            if (store[group] && store[group].__MIRROR__) { store[group]['mirror-match'] = store[group]['mirror-match'] || store[group].__MIRROR__; delete store[group].__MIRROR__; }
+        });
+        return data;
+    };
+    window.resilienceNormalizeStore = resilienceNormalizeStore;
+    const resilienceSaved = () => { try { return resilienceNormalizeStore(JSON.parse(localStorage.getItem('ygo_deck_save') || '{}') || {}); } catch (_) { return {}; } };
+    const resilienceReadStore = () => resilienceSaved().resilience || {};
+    const resilienceOppKey = () => resilienceOpponentName === '__MIRROR__' ? 'mirror-match' : resilienceNorm(resilienceOpponentName);
+    // Las reglas y resultados viven dentro del deck (ygo_deck_save), así viajan a la nube con GUARDAR DECK.
+    const resilienceStore = (result) => {
+        const data = resilienceSaved(); const store = data.resilience || {};
+        store.configs = store.configs || {}; store.results = store.results || {};
+        store.configs[resilienceOppKey()] = resilienceConfig; store.lastOpponent = resilienceOpponentName;
+        if (result) store.results[resilienceOppKey()] = result;
+        data.resilience = store; localStorage.setItem('ygo_deck_save', JSON.stringify(data));
+    };
+    const resilienceHash = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+    const resilienceFingerprint = (own, opp, cfg = resilienceConfig) => {
+        const snap = d => categories.map(c => resilienceCards(d, c).map(k => [resilienceNorm(k.name), k.qty, k.hopt, k.ns].join(':')).sort().join(',')).join('|');
+        return resilienceHash(snap(own) + '##' + snap(opp) + '##' + JSON.stringify(cfg));
+    };
+    // ---- Limpieza de datos huérfanos: se borra todo lo que ya no corresponde a una carta o deck existente. ----
+    const resilienceCleanConfig = (config, own, opp) => {
+        const keysOf = (data, cats) => new Set(cats.flatMap(cat => resilienceCards(data, cat)).map(card => resilienceNorm(card.name)));
+        const ownKeys = keysOf(own, ['Starters', 'Extenders']), traps = keysOf(opp, ['Hand Traps']), breakers = keysOf(opp, ['Board Breakers']);
+        const before = JSON.stringify(config);
+        config.floodgates = (config.floodgates || []).filter(key => traps.has(key));
+        for (const [group, valid] of [['handtrapRules', traps], ['extenderExclusions', ownKeys]]) {
+            const rules = config[group] || (config[group] = {});
+            for (const owner of Object.keys(rules)) {
+                if (!ownKeys.has(owner)) { delete rules[owner]; continue; }
+                if (Array.isArray(rules[owner])) rules[owner] = rules[owner].filter(key => valid.has(key));
+                else for (const key of Object.keys(rules[owner])) if (!valid.has(key)) delete rules[owner][key];
+                if (!Object.keys(rules[owner]).length) delete rules[owner];
+            }
+        }
+        const breakerRules = config.breakerRules || (config.breakerRules = {});
+        Object.keys(breakerRules).forEach(key => { if (!breakers.has(key)) delete breakerRules[key]; });
+        return JSON.stringify(config) !== before;
+    };
+    // Limpia las cartas huérfanas del enfrentamiento abierto (se llama al elegir el adversario).
+    const resiliencePruneCurrent = () => {
+        const own = resilienceCurrentDeckData();
+        const result = resilienceReadStore().results?.[resilienceOppKey()];
+        const matched = result && result.fp === resilienceFingerprint(own, resilienceOpponentData);
+        if (!resilienceCleanConfig(resilienceConfig, own, resilienceOpponentData)) return;
+        if (result && matched) result.fp = resilienceFingerprint(own, resilienceOpponentData);
+        resilienceStore(result);
+    };
+    // Limpia todo el deck: adversarios que ya no existen (o de otro formato) y cartas que ya no están en alguno de los dos decks.
+    async function resiliencePruneOrphans() {
+        const data = resilienceSaved(), store = data.resilience;
+        if (!store) return false;
+        const own = resilienceCurrentDeckData();
+        const format = resilienceNorm(document.getElementById('deck-format')?.value);
+        const ownName = resilienceNorm(document.getElementById('deck-name')?.value);
+        let scores = null;
+        try { if (format && typeof window.getSavedDeckScores === 'function') scores = await window.getSavedDeckScores(true); } catch (_) { scores = null; }   // sin conexión no se borra ningún adversario
+        const valid = new Map([['mirror-match', null]]);
+        (scores || []).filter(deck => deck.name && resilienceNorm(deck.name) !== ownName && resilienceNorm(deck.deckFormat) === format).forEach(deck => valid.set(resilienceNorm(deck.name), deck.name));
+        let changed = false;
+        for (const key of new Set([...Object.keys(store.configs || {}), ...Object.keys(store.results || {})])) {
+            if (scores && !valid.has(key)) { delete store.configs?.[key]; delete store.results?.[key]; changed = true; continue; }
+            const config = store.configs?.[key]; if (!config) continue;
+            let opp = key === 'mirror-match' ? own : null;
+            if (!opp && valid.get(key)) { try { opp = await window.getSavedDeckFullData(valid.get(key)); } catch (_) { opp = null; } }
+            if (!opp) continue;
+            const result = store.results?.[key];
+            const matched = result && result.fp === resilienceFingerprint(own, opp, config);
+            if (resilienceCleanConfig(config, own, opp)) { changed = true; if (result && matched) result.fp = resilienceFingerprint(own, opp, config); }
+        }
+        const last = store.lastOpponent === '__MIRROR__' ? 'mirror-match' : resilienceNorm(store.lastOpponent || '');
+        if (store.lastOpponent && scores && !valid.has(last)) { delete store.lastOpponent; changed = true; }
+        if (changed) {
+            localStorage.setItem('ygo_deck_save', JSON.stringify(data));
+            const current = store.configs?.[resilienceOppKey()];
+            if (resilienceOpponentName && current) resilienceConfig = current;
+            if (resilienceActive) renderResilienceConfigurator();
+        }
+        return changed;
+    }
+    window.resiliencePruneOrphans = resiliencePruneOrphans;
+    window.resilienceNorm = resilienceNorm;
+    const resilienceSameFormat = () => resilienceOpponentName === '__MIRROR__' || resilienceNorm(resilienceOpponentData?.deckFormat) === resilienceNorm(document.getElementById('deck-format')?.value);
+    const resilienceCurrentDeckData = () => {
+        const data = { deckName:document.getElementById('deck-name')?.value || 'DECK ACTUAL' };
+        categories.forEach(cat => {
+            const id = `cat-${cat.replace(/\s/g,'')}`;
+            data[cat] = Array.from(document.querySelectorAll(`#${id} .input-row`)).map(row => ({
+                name:row.querySelector('.i-name')?.value || '', qty:Number(row.querySelector('.i-qty')?.value) || 0,
+                hopt:!!row.querySelector('.hopt-checkbox')?.checked, normalSummon:!!row.querySelector('.normal-summon-checkbox')?.checked,
+                image:row.dataset.image || '', imageLarge:row.dataset.imageLarge || ''
+            })).filter(card => card.name.trim() && card.qty > 0);
+        });
+        return data;
+    };
+    const resilienceCards = (data, cat) => (Array.isArray(data?.[cat]) ? data[cat] : []).filter(card => card?.name && Number(card.qty) > 0).map(card => ({
+        name:String(card.name).trim(), qty:Math.max(0,Number(card.qty)||0), hopt:!!card.hopt, ns:!!card.normalSummon,
+        image:card.image || '', imageLarge:card.imageLarge || ''
+    }));
+    const resiliencePhysical = list => list.flatMap(card => Array.from({length:card.qty}, () => ({...card})));
+
+    let resilienceRestored = false;
+    async function initializeResilienceDeckOptions(force = true) {
+        const select = document.getElementById('resilience-opponent');
+        if (!select) return;
+        const keep = select.value;
+        select.innerHTML = '<option value="">Selecciona un deck...</option><option value="__MIRROR__">MIRROR MATCH</option>';
+        const format = resilienceNorm(document.getElementById('deck-format')?.value);
+        try {
+            const scores = format && typeof window.getSavedDeckScores === 'function' ? await window.getSavedDeckScores(force) : [];
+            // Solo se pueden enfrentar decks del mismo formato.
+            resilienceSavedDecks = (scores || []).filter(deck => deck.name && resilienceNorm(deck.name) !== resilienceNorm(document.getElementById('deck-name')?.value) && resilienceNorm(deck.deckFormat) === format);
+            resilienceSavedDecks.sort((a,b) => a.name.localeCompare(b.name,'es'));
+            resilienceSavedDecks.forEach(deck => {
+                const option = document.createElement('option'); option.value = deck.name;
+                option.textContent = deck.deckFormat ? `${deck.name} (${deck.deckFormat})` : deck.name;
+                select.appendChild(option);
+            });
+        } catch (error) { console.warn('No se pudo cargar la lista de decks para DECK RESILIENCE:', error); }
+        if (keep && Array.from(select.options).some(option => option.value === keep)) select.value = keep;
+        else if (keep) { select.value = ''; changeResilienceOpponent(''); }
+        if (!resilienceRestored) {
+            const last = resilienceReadStore().lastOpponent;
+            if (!last) resilienceRestored = true;
+            else if (Array.from(select.options).some(option => option.value === last)) { resilienceRestored = true; select.value = last; changeResilienceOpponent(last); }
+        }
+    }
+
+    window.refreshResilienceDeckOptions = initializeResilienceDeckOptions;
+
+    async function changeResilienceOpponent(name) {
+        resilienceOpponentName = name || '';
+        resilienceOpponentData = null;
+        const status = document.getElementById('resilience-status'); if (status) status.textContent = '';
+        if (!name) { renderResilienceEmpty('Selecciona un deck adversario para comenzar.'); return; }
+        if (name === '__MIRROR__') resilienceOpponentData = resilienceCurrentDeckData();
+        else {
+            if (typeof window.getSavedDeckFullData !== 'function') { renderResilienceEmpty('No se pudo acceder a los decks guardados.'); return; }
+            try { resilienceOpponentData = await window.getSavedDeckFullData(name); }
+            catch (error) { console.error(error); renderResilienceEmpty('No se pudo cargar el deck adversario.'); return; }
+        }
+        if (!resilienceOpponentData) { renderResilienceEmpty('No se encontró la información del deck seleccionado.'); return; }
+        if (!resilienceSameFormat()) { resilienceOpponentData = null; renderResilienceEmpty('Solo puedes enfrentar decks del mismo formato.'); return; }
+        const store = resilienceReadStore();
+        resilienceConfig = store.configs?.[resilienceOppKey()] || { handtrapRules:{}, floodgates:[], breakerRules:{}, extenderExclusions:{} };
+        resiliencePruneCurrent();
+        resilienceConfig.handtrapRules ||= {}; resilienceConfig.floodgates ||= []; resilienceConfig.breakerRules ||= {}; resilienceConfig.extenderExclusions ||= {};
+        renderStoredResilienceResult();
+        if (resilienceActive) renderResilienceConfigurator();
+    }
+
+    function renderResilienceEmpty(message) {
+        const target = document.getElementById('resilience-config-content'); if (target) target.innerHTML = `<div class="resilience-empty">${message}</div>`;
+        const bars = document.getElementById('resilience-result-bars'); if (bars) bars.innerHTML = `<div class="resilience-empty" style="grid-column:1/-1">${message}</div>`;
+    }
+    function renderResilienceCounts(counts, statusText) {
+        const bars = document.getElementById('resilience-result-bars'); if (!bars) return; bars.innerHTML = '';
+        [['FULL','FULL COMBO','full'],['SEMI','SEMI COMBO','semi'],['DEAD','DEAD HAND','dead']].forEach(([key,label,cls]) => {
+            const item = document.createElement('div'); item.className = `resilience-result ${cls}`;
+            const title = document.createElement('b'); title.textContent = label;
+            const pct = document.createElement('strong'); pct.textContent = `${(counts[key]/RESILIENCE_ITERATIONS*100).toFixed(2)}%`;
+            const count = document.createElement('small'); count.textContent = counts[key].toLocaleString('es-EC') + ' manos';
+            item.append(title, pct, count); bars.appendChild(item);
+        });
+        const status = document.getElementById('resilience-status'); if (status) status.textContent = statusText || '';
+    }
+    // Muestra el resultado guardado de este enfrentamiento si el deck, el adversario y las reglas no han cambiado.
+    function renderStoredResilienceResult() {
+        const saved = resilienceReadStore().results?.[resilienceOppKey()];
+        if (!saved || !saved.counts || !resilienceOpponentData) { renderResilienceResultPlaceholder(); return; }
+        if (saved.fp !== resilienceFingerprint(resilienceCurrentDeckData(), resilienceOpponentData)) {
+            const bars = document.getElementById('resilience-result-bars');
+            if (bars) bars.innerHTML = '<div class="resilience-empty" style="grid-column:1/-1">El deck, el adversario o las reglas cambiaron desde la última simulación. Pulsa ENFRENTAR DECKS para actualizar.</div>';
+            return;
+        }
+        const when = saved.at ? new Date(saved.at).toLocaleString('es-EC') : '';
+        renderResilienceCounts(saved.counts, `Resultado guardado${when ? ' · ' + when : ''} · ${(saved.iterations || RESILIENCE_ITERATIONS).toLocaleString('es-EC')} simulaciones`);
+    }
+    function renderResilienceResultPlaceholder() {
+        const bars = document.getElementById('resilience-result-bars');
+        if (bars) bars.innerHTML = '<div class="resilience-empty" style="grid-column:1/-1">Configuración lista para revisar. Pulsa COMPORTAMIENTO DE DECKS y luego ENFRENTAR DECKS.</div>';
+    }
+    function resilienceStateButton(state, onclick) {
+        const button = document.createElement('button'); button.type='button'; button.className=`resilience-state-btn ${String(state||'NINGUNO').toLowerCase()}`;
+        button.textContent = state || 'NINGUNO'; button.addEventListener('click', onclick); return button;
+    }
+    function resilienceCycleState(current) { return current === 'NINGUNO' ? 'LEVE' : current === 'LEVE' ? 'COUNTER' : 'NINGUNO'; }
+    function resilienceCardImage(card) { return card.imageLarge || card.image || CARD_BACK_IMAGE; }
+    function resilienceCreateCardHead(card) {
+        const head=document.createElement('div'); head.className='resilience-card-head';
+        const img=document.createElement('img'); img.src=resilienceCardImage(card); img.alt=card.name; img.style.cursor='zoom-in'; img.addEventListener('click',()=>openBestCardImage({image:card.image,imageLarge:card.imageLarge})); img.onerror=()=>{img.onerror=null;img.src=CARD_BACK_IMAGE;};
+        const name=document.createElement('strong'); name.textContent=`${card.name}${card.qty>1?' ×'+card.qty:''}`; head.append(img,name); return head;
+    }
+    function renderResilienceConfigurator() {
+        const target=document.getElementById('resilience-config-content'); if(!target || !resilienceOpponentData) return;
+        const own=resilienceCurrentDeckData();
+        const starters=resilienceCards(own,'Starters');
+        const extenders=resilienceCards(own,'Extenders');
+        const handtraps=resilienceCards(resilienceOpponentData,'Hand Traps');
+        const breakers=resilienceCards(resilienceOpponentData,'Board Breakers');
+        target.innerHTML='';
+        const label=document.getElementById('resilience-matchup-label'); if(label) label.textContent=`${own.deckName || 'DECK ACTUAL'} VS ${resilienceOpponentName==='__MIRROR__'?'MIRROR MATCH':resilienceOpponentName}`;
+        const allStartExt=[...starters,...extenders];
+        // Dedicated floodgate controls, one per opponent handtrap. Floodgates are global and mutually exclusive.
+        if(handtraps.length) {
+            const floodTitle=document.createElement('div'); floodTitle.className='resilience-section-title'; floodTitle.textContent='HAND TRAPS · EFECTOS FLOODGATE'; target.appendChild(floodTitle);
+            const floodGrid=document.createElement('div'); floodGrid.className='resilience-board-grid'; target.appendChild(floodGrid);
+            handtraps.forEach(ht=>{const item=document.createElement('div');item.className='resilience-board-item';item.appendChild(resilienceCreateCardHead({...ht,qty:1}));const lab=document.createElement('label');lab.className='resilience-floodgate';const cb=document.createElement('input');cb.type='checkbox';cb.checked=resilienceConfig.floodgates.includes(resilienceNorm(ht.name));cb.addEventListener('change',()=>{const k=resilienceNorm(ht.name);resilienceConfig.floodgates=cb.checked?[...new Set([...resilienceConfig.floodgates,k])]:resilienceConfig.floodgates.filter(v=>v!==k);resilienceStore();renderResilienceConfigurator();});lab.append(cb,document.createTextNode('FLOODGATE'));item.appendChild(lab);floodGrid.appendChild(item);});
+        }
+        if(!allStartExt.length) { const none=document.createElement('div'); none.className='resilience-empty'; none.textContent='El deck actual no tiene cartas clasificadas como Starters o Extenders.'; target.appendChild(none); } else {
+        const title=document.createElement('div'); title.className='resilience-section-title'; title.textContent='HAND TRAPS · CLASIFICACIÓN POR STARTER / EXTENDER'; target.appendChild(title);
+        const grid=document.createElement('div'); grid.className='resilience-card-grid'; target.appendChild(grid);
+        allStartExt.forEach(card=>{
+            const cardBox=document.createElement('article'); cardBox.className='resilience-card-config'; cardBox.appendChild(resilienceCreateCardHead(card));
+            const isExt=extenders.some(item=>resilienceNorm(item.name)===resilienceNorm(card.name));
+            if(isExt && starters.length) {
+                const compat=document.createElement('div'); compat.className='resilience-compatibility';
+                const caption=document.createElement('span'); caption.style.cssText='width:100%;font-size:8px;font-weight:950;color:var(--ios-secondary)'; caption.textContent='ACTIVADO POR'; compat.appendChild(caption);
+                starters.forEach(starter=>{
+                    const lab=document.createElement('label'); const cb=document.createElement('input'); cb.type='checkbox';
+                    const excluded=(resilienceConfig.extenderExclusions[resilienceNorm(card.name)]||[]).includes(resilienceNorm(starter.name)); cb.checked=!excluded;
+                    cb.addEventListener('change',()=>{let arr=resilienceConfig.extenderExclusions[resilienceNorm(card.name)]||[]; arr=cb.checked?arr.filter(v=>v!==resilienceNorm(starter.name)):[...arr,resilienceNorm(starter.name)]; resilienceConfig.extenderExclusions[resilienceNorm(card.name)]=arr; resilienceStore();});
+                    lab.append(cb,document.createTextNode(starter.name)); compat.appendChild(lab);
+                }); cardBox.appendChild(compat);
+            }
+            const matchups=document.createElement('div'); matchups.className='resilience-matchups';
+            if(!handtraps.length) { const none=document.createElement('span'); none.textContent='El deck adversario no tiene Hand Traps.'; none.style.cssText='font-size:8px;color:var(--ios-secondary)'; matchups.appendChild(none); }
+            handtraps.forEach(ht=>{
+                const row=document.createElement('div'); row.className='resilience-matchup'; const name=document.createElement('span'); name.textContent=ht.name;
+                const flood=resilienceConfig.floodgates.includes(resilienceNorm(ht.name));
+                if(flood) { const tag=document.createElement('b'); tag.textContent='FLOODGATE'; tag.style.cssText='font-size:8px;color:var(--ios-red)'; row.append(name,tag); }
+                else {
+                    const key=resilienceNorm(card.name); const htKey=resilienceNorm(ht.name);
+                    const state=resilienceConfig.handtrapRules[key]?.[htKey] || 'NINGUNO';
+                    row.append(name,resilienceStateButton(state,()=>{resilienceConfig.handtrapRules[key] ||= {}; resilienceConfig.handtrapRules[key][htKey]=resilienceCycleState(state); resilienceStore(); renderResilienceConfigurator();}));
+                }
+                matchups.appendChild(row);
+            });
+            cardBox.appendChild(matchups); grid.appendChild(cardBox);
+        });
+        }
+        const breakerTitle=document.createElement('div'); breakerTitle.className='resilience-section-title'; breakerTitle.textContent='BOARD BREAKERS · CLASIFICACIÓN INDEPENDIENTE'; target.appendChild(breakerTitle);
+        const breakerGrid=document.createElement('div'); breakerGrid.className='resilience-board-grid'; target.appendChild(breakerGrid);
+        if(!breakers.length) { const empty=document.createElement('div'); empty.className='resilience-empty'; empty.textContent='El deck adversario no tiene Board Breakers.'; breakerGrid.appendChild(empty); }
+        breakers.forEach(card=>{const item=document.createElement('div');item.className='resilience-board-item';item.appendChild(resilienceCreateCardHead({...card,qty:1}));const info=document.createElement('div');info.className='resilience-board-info';const state=resilienceConfig.breakerRules[resilienceNorm(card.name)]||'NINGUNO';info.append(resilienceStateButton(state,()=>{resilienceConfig.breakerRules[resilienceNorm(card.name)]=resilienceCycleState(state);resilienceStore();renderResilienceConfigurator();}));item.appendChild(info);breakerGrid.appendChild(item);});
+    }
+
+    async function openResilienceConfigurator() {
+        const select=document.getElementById('resilience-opponent');
+        if(!select?.value) { alert('Selecciona primero el deck adversario.'); return; }
+        if(!resilienceOpponentData) await changeResilienceOpponent(select.value);
+        if(!resilienceOpponentData) return;
+        if(!resilienceSameFormat()) { alert('Solo puedes enfrentar decks del mismo formato.'); return; }
+        resilienceActive=true; const visual=document.querySelector('#deck-view .deck-visual-layout'); if(visual) visual.style.display='none';
+        const panel=document.getElementById('deck-resilience-workspace'); panel.hidden=false;
+        setWorkspaceMode('deck'); renderResilienceConfigurator();
+    }
+    function closeResilienceConfigurator() {
+        resilienceActive=false; const panel=document.getElementById('deck-resilience-workspace'); if(panel) panel.hidden=true;
+        const visual=document.querySelector('#deck-view .deck-visual-layout'); if(visual) visual.style.display='';
+    }
+
+    function resilienceRandomHand(deck, count) {
+        const cards=resiliencePhysical(deck); for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];} return cards.slice(0,count);
+    }
+    function resilienceDedupeHopt(cards) {
+        const seen=new Set(); return cards.filter(card=>{if(!card.hopt)return true;const key=resilienceNorm(card.name);if(seen.has(key))return false;seen.add(key);return true;});
+    }
+    function resilienceHandtrapState(starter, handtrap, amplifier) {
+        const s=resilienceConfig.handtrapRules[resilienceNorm(starter.name)]?.[resilienceNorm(handtrap.name)] || 'NINGUNO';
+        return amplifier && s==='LEVE' ? 'COUNTER' : s;
+    }
+    function resilienceEvaluateTrial(ownDeck, opponentDeck) {
+        const ownHand=resilienceRandomHand(ownDeck,5);
+        const oppHand=resilienceRandomHand(opponentDeck,6);
+        const oppFirstFive=oppHand.slice(0,5);
+        const drawnFloodgate=oppFirstFive.some(card=>resilienceConfig.floodgates.includes(resilienceNorm(card.name)));
+        // The sixth card is ignored only when it is a handtrap; sixth-card board breakers remain active.
+        let handtraps=resilienceDedupeHopt(oppHand.filter((card,index)=>index<5 && card.cat==='Hand Traps' && !resilienceConfig.floodgates.includes(resilienceNorm(card.name))));
+        let breakers=resilienceDedupeHopt(oppHand.filter((card,index)=>card.cat==='Board Breakers' && (index<5 || index===5)));
+        // Unlock extenders at the start of the trial; this remains fixed even if the unlocking starter is countered.
+        const naturalStarters=ownHand.filter(card=>card.cat==='Starters');
+        const unlockedExtenders=ownHand.filter(card=>card.cat==='Extenders' && naturalStarters.some(st=>!(resilienceConfig.extenderExclusions[resilienceNorm(card.name)]||[]).includes(resilienceNorm(st.name))));
+        let starters=resilienceDedupeHopt([...naturalStarters,...unlockedExtenders]);
+        // Only one Normal Summon starter is retained; choose the one with lower configured exposure.
+        const ns=starters.filter(card=>card.ns);
+        if(ns.length>1){
+            const fullOpponentHandtraps=opponentDeck.filter(card=>card.cat==='Hand Traps' && !resilienceConfig.floodgates.includes(resilienceNorm(card.name)));
+            const exposure=card=>fullOpponentHandtraps.reduce((sum,ht)=>{const st=resilienceHandtrapState(card,ht,false);if(st==='COUNTER')sum.counter++;else if(st==='LEVE')sum.leve++;return sum;},{counter:0,leve:0});
+            const keep=[...ns].sort((a,b)=>{const ea=exposure(a),eb=exposure(b);return ea.counter-eb.counter || ea.leve-eb.leve;})[0]; let kept=false;
+            starters=starters.filter(card=>{if(!card.ns)return true;if(!kept && resilienceNorm(card.name)===resilienceNorm(keep.name)){kept=true;return true;}return false;});
+        }
+        if(!starters.length) return 'DEAD';
+        let interruptionRemains=false;
+        if(drawnFloodgate) interruptionRemains=true;
+        // Each handtrap is consumed at most once. A COUNTER removes one affected starter; processing continues.
+        handtraps.forEach(ht=>{
+            let chosen=-1, chosenState='NINGUNO';
+            for(let i=0;i<starters.length;i++){
+                const state=resilienceHandtrapState(starters[i],ht,drawnFloodgate);
+                if(state==='COUNTER'){chosen=i;chosenState=state;break;}
+                if(state==='LEVE' && chosen<0){chosen=i;chosenState=state;}
+            }
+            if(chosen>=0){if(chosenState==='COUNTER') starters.splice(chosen,1); else interruptionRemains=true;}
+        });
+        if(!starters.length) return 'DEAD';
+        let result=interruptionRemains?'SEMI':'FULL';
+        // If multiple Normal Summon board breakers are drawn, keep COUNTER over LEVE; ties use draw order.
+        const nsBreakers=breakers.filter(card=>card.ns);
+        if(nsBreakers.length>1){const priority=card=>(resilienceConfig.breakerRules[resilienceNorm(card.name)]||'NINGUNO')==='COUNTER'?2:(resilienceConfig.breakerRules[resilienceNorm(card.name)]||'NINGUNO')==='LEVE'?1:0;const keep=[...nsBreakers].sort((a,b)=>priority(b)-priority(a))[0];let kept=false;breakers=breakers.filter(card=>{if(!card.ns)return true;if(!kept && resilienceNorm(card.name)===resilienceNorm(keep.name)){kept=true;return true;}return false;});}
+        const counts={COUNTER:0,LEVE:0};
+        breakers.forEach(card=>{const state=resilienceConfig.breakerRules[resilienceNorm(card.name)]||'NINGUNO';if(state==='COUNTER'||state==='LEVE')counts[state]++;});
+        if(result==='DEAD') return 'DEAD';
+        if(result==='SEMI') return (counts.COUNTER+counts.LEVE)>0?'DEAD':'SEMI';
+        if(counts.COUNTER>=2 || (counts.COUNTER>=1 && counts.LEVE>=1) || counts.LEVE>=3) return 'DEAD';
+        if(counts.COUNTER===1 || counts.LEVE===2) return 'SEMI';
+        return 'FULL';
+    }
+
+    function runDeckResilience() {
+        if(!resilienceOpponentData) { alert('Selecciona un deck adversario antes de enfrentar los decks.'); return; }
+        if(!resilienceSameFormat()) { alert('Solo puedes enfrentar decks del mismo formato.'); return; }
+        const ownData=resilienceCurrentDeckData();
+        if(resilienceOpponentName==='__MIRROR__') resilienceOpponentData=ownData;
+        // Both Monte Carlo hands are drawn from each complete Main Deck, not only from interaction cards.
+        const ownDeck=categories.flatMap(cat=>resilienceCards(ownData,cat).map(c=>({...c,cat})));
+        const opponentDeck=categories.flatMap(cat=>resilienceCards(resilienceOpponentData,cat).map(c=>({...c,cat})));
+        if(!ownDeck.length){alert('El deck actual necesita al menos un Starter o Extender para ejecutar DECK RESILIENCE.');return;}
+        if(!opponentDeck.length){alert('El deck adversario no tiene Hand Traps ni Board Breakers configurados.');return;}
+        const counts={FULL:0,SEMI:0,DEAD:0};
+        for(let i=0;i<RESILIENCE_ITERATIONS;i++) counts[resilienceEvaluateTrial(ownDeck,opponentDeck)]++;
+        const label=`${ownData.deckName || 'DECK ACTUAL'} vs ${resilienceOpponentName==='__MIRROR__'?'MIRROR MATCH':resilienceOpponentName}`;
+        resilienceStore({ counts, iterations:RESILIENCE_ITERATIONS, fp:resilienceFingerprint(ownData,resilienceOpponentData), at:new Date().toISOString() });
+        renderResilienceCounts(counts, `${RESILIENCE_ITERATIONS.toLocaleString('es-EC')} simulaciones · ${label}`);
+        const deckName=(document.getElementById('deck-name')?.value || '').trim().toUpperCase();
+        if(deckName && typeof window.saveResilienceToCloud==='function') Promise.resolve(resiliencePruneOrphans()).then(()=>window.saveResilienceToCloud(deckName, resilienceReadStore())).then(saved=>{
+            const status=document.getElementById('resilience-status'); if(saved && status) status.textContent+=' · guardado en la nube';
+        });
+    }
+
+    // Keep the new selector synchronized with the existing saved-deck library.
+    window.addEventListener('load', () => {
+        initializeResilienceDeckOptions();
+        const formatInput = document.getElementById('deck-format');
+        ['change','blur'].forEach(ev => formatInput?.addEventListener(ev, () => initializeResilienceDeckOptions(false)));
+    });
 
 </script>
 </body>
