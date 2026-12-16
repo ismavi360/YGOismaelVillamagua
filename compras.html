@@ -156,6 +156,9 @@
                         <span id="pendingBadge" class="inline-flex items-center justify-center text-center bg-sky-500/10 text-sky-400 border border-sky-500/30 text-xs font-semibold px-2.5 py-0.5 rounded-full">
                             0 en camino
                         </span>
+                        <span id="warehouseBadge" class="inline-flex items-center justify-center text-center bg-violet-500/10 text-violet-400 border border-violet-500/30 text-xs font-semibold px-2.5 py-0.5 rounded-full">
+                            0 bodega
+                        </span>
                         <span id="refundedBadge" class="inline-flex items-center justify-center text-center bg-amber-500/10 text-amber-400 border border-amber-500/30 text-xs font-semibold px-2.5 py-0.5 rounded-full">
                             0 reembolsos
                         </span>
@@ -178,6 +181,7 @@
                         <select id="filterStatusSelect" class="w-full px-2.5 py-1.5 bg-slate-900/90 border border-slate-700 rounded-xl text-slate-200 text-xs focus:ring-2 focus:ring-sky-500 outline-none transition">
                             <option value="ALL">Estado: Todos</option>
                             <option value="PENDING">Estado: En camino</option>
+                            <option value="WAREHOUSE">Estado: En bodega</option>
                             <option value="RECEIVED">Estado: Recibidos</option>
                             <option value="REFUNDED">Estado: Reembolsados</option>
                         </select>
@@ -346,6 +350,7 @@
         const btnToggleSummary = document.getElementById("btnToggleSummary");
         const btnCloseSummary = document.getElementById("btnCloseSummary");
         const pendingBadge = document.getElementById("pendingBadge");
+        const warehouseBadge = document.getElementById("warehouseBadge");
         const refundedBadge = document.getElementById("refundedBadge");
         const storeModal = document.getElementById("storeModal");
         const customStoreInput = document.getElementById("customStoreInput");
@@ -559,6 +564,7 @@
                     tracking: tracking,
                     price: price,
                     purchaseDate: todayStr,
+                    status: "TRANSITO",
                     isReceived: false,
                     isRefunded: false,
                     receivedTimestamp: null,
@@ -626,6 +632,7 @@
             let activeItems = [];
             const now = new Date();
             let pendingCount = 0;
+            let warehouseCount = 0;
             let refundedCount = 0;
 
             rawItems.forEach((item) => {
@@ -647,8 +654,11 @@
 
                 // Determinar si debe mostrarse según la opción de configuración
                 if (!item.isAutoDeleted || showHiddenItems) {
-                    if (!item.isReceived) {
+                    const st = getItemStatus(item);
+                    if (st === "TRANSITO") {
                         pendingCount++;
+                    } else if (st === "BODEGA") {
+                        warehouseCount++;
                     }
 
                     if (item.isRefunded) {
@@ -666,6 +676,7 @@
 
             // Actualizar los Badges de los Contadores
             pendingBadge.textContent = `${pendingCount} en camino`;
+            warehouseBadge.textContent = `${warehouseCount} bodega`;
             refundedBadge.textContent = `${refundedCount} ${refundedCount === 1 ? 'reembolso' : 'reembolsos'}`;
 
             // Renderizar resumen mensual pasando la lista completa (incluyendo ocultos)
@@ -678,7 +689,8 @@
 
             activeItems = activeItems.filter(item => {
                 // Filtro por Estado
-                if (statusFilter === "PENDING" && item.isReceived) return false;
+                if (statusFilter === "PENDING" && getItemStatus(item) !== "TRANSITO") return false;
+                if (statusFilter === "WAREHOUSE" && getItemStatus(item) !== "BODEGA") return false;
                 if (statusFilter === "RECEIVED" && !item.isReceived) return false;
                 if (statusFilter === "REFUNDED" && !item.isRefunded) return false;
 
@@ -760,6 +772,63 @@
             renderTable(activeItems);
         }
 
+        // --- Estados de envío: TRANSITO -> BODEGA -> RECIBIDO -> TRANSITO ---
+        const STATUS_ORDER = ["TRANSITO", "BODEGA", "RECIBIDO"];
+        const STATUS_UI = {
+            TRANSITO: {
+                label: "TRÁNSITO",
+                classes: "bg-slate-800 text-slate-300 border-slate-500/40 hover:bg-slate-700"
+            },
+            BODEGA: {
+                label: "BODEGA",
+                classes: "bg-violet-500 text-white border-violet-400/50 shadow-md"
+            },
+            RECIBIDO: {
+                label: "RECIBIDO",
+                classes: "bg-sky-500 text-white border-sky-500/30 shadow-md"
+            }
+        };
+
+        // Deriva el estado real (compatible con artículos antiguos sin campo 'status')
+        function getItemStatus(item) {
+            if (item.isReceived) return "RECIBIDO";
+            if (item.status === "BODEGA") return "BODEGA";
+            return "TRANSITO";
+        }
+
+        // --- Copiar al portapapeles (con respaldo para navegadores/contextos no seguros) ---
+        async function copyToClipboard(text) {
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                    return true;
+                }
+            } catch (err) {
+                // continúa con el método alternativo
+            }
+            try {
+                const ta = document.createElement("textarea");
+                ta.value = text;
+                ta.setAttribute("readonly", "");
+                ta.style.position = "fixed";
+                ta.style.top = "-1000px";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.select();
+                ta.setSelectionRange(0, ta.value.length);
+                const ok = document.execCommand("copy");
+                document.body.removeChild(ta);
+                return ok;
+            } catch (err) {
+                console.error("No se pudo copiar:", err);
+                return false;
+            }
+        }
+
+        function copyButtonHTML(id, field) {
+            return `<button type="button" class="btn-copy shrink-0 w-5 h-5 flex items-center justify-center rounded text-[11px] leading-none text-slate-400 hover:text-sky-300 hover:bg-slate-700/70 transition" data-id="${id}" data-copy-field="${field}" title="Copiar">⬅️</button>`;
+        }
+
         function renderTable(items) {
             itemsTableBody.innerHTML = "";
 
@@ -794,15 +863,23 @@
                     ? "font-semibold text-xs leading-snug editable cursor-pointer alert-pulse-red font-bold break-words" 
                     : "font-semibold text-slate-100 text-xs leading-snug editable cursor-pointer break-words";
 
+                const statusUI = STATUS_UI[getItemStatus(item)];
+
                 const formattedPrice = item.price > 0 ? `$${item.price.toFixed(2)}` : "-";
 
                 tr.innerHTML = `
                     <td class="py-2.5 px-1 align-middle overflow-hidden">
-                        <div class="${nameTextClasses}" data-id="${item.id}" data-field="name">${escapeHTML(item.name)}</div>
+                        <div class="flex items-start gap-1">
+                            <div class="${nameTextClasses} flex-1 min-w-0" data-id="${item.id}" data-field="name">${escapeHTML(item.name)}</div>
+                            ${copyButtonHTML(item.id, "name")}
+                        </div>
                         <div class="text-[10px] text-sky-400 font-medium mt-0.5 editable cursor-pointer truncate" data-id="${item.id}" data-field="store">${escapeHTML(item.store)}</div>
                     </td>
                     <td class="py-2.5 px-1 align-middle overflow-hidden">
-                        <div class="text-slate-200 text-[10px] font-mono editable cursor-pointer truncate" data-id="${item.id}" data-field="tracking">${escapeHTML(item.tracking)}</div>
+                        <div class="flex items-center gap-1">
+                            <div class="text-slate-200 text-[10px] font-mono editable cursor-pointer truncate flex-1 min-w-0" data-id="${item.id}" data-field="tracking">${escapeHTML(item.tracking)}</div>
+                            ${(item.tracking && item.tracking !== "N/A") ? copyButtonHTML(item.id, "tracking") : ""}
+                        </div>
                         <div class="text-[10px] text-slate-400 mt-0.5 editable cursor-pointer truncate" data-id="${item.id}" data-field="purchaseDate">${escapeHTML(item.purchaseDate)}</div>
                     </td>
                     <td class="py-2.5 px-1 text-right font-medium text-emerald-400 text-[11px] font-mono editable cursor-pointer align-middle" data-id="${item.id}" data-field="price">
@@ -813,7 +890,7 @@
                     </td>
                     <td class="py-2.5 px-0.5 text-center align-middle">
                         <div class="flex flex-col gap-1 items-center w-full max-w-[85px] mx-auto">
-                            <button class="btn-received w-full text-[10px] font-semibold py-1 px-1 rounded transition border border-sky-500/30 truncate ${item.isReceived ? 'bg-sky-500 text-white shadow-md' : 'bg-slate-800 text-sky-400 hover:bg-slate-700'}" data-id="${item.id}">RECIBIDO</button>
+                            <button class="btn-received w-full text-[10px] font-semibold py-1 px-1 rounded transition border truncate ${statusUI.classes}" data-id="${item.id}">${statusUI.label}</button>
                             <button class="btn-refunded w-full text-[10px] font-semibold py-1 px-1 rounded transition border border-amber-500/30 truncate ${item.isRefunded ? 'bg-amber-500 text-white shadow-md' : 'bg-slate-800 text-amber-400 hover:bg-slate-700'}" data-id="${item.id}">REEMBOLSO</button>
                             <button class="btn-delete w-full text-[10px] font-medium py-1 px-1 rounded bg-rose-950/70 text-rose-300 hover:bg-rose-900 border border-rose-800/40 transition truncate" data-id="${item.id}">ELIMINAR</button>
                         </div>
@@ -905,16 +982,42 @@
         }
 
         function attachEvents(items) {
-            // Toggle Recibido
+            // Copiar nombre / tracking al portapapeles
+            document.querySelectorAll(".btn-copy").forEach(btn => {
+                btn.onclick = async (e) => {
+                    e.stopPropagation();
+                    const id = btn.getAttribute("data-id");
+                    const field = btn.getAttribute("data-copy-field");
+                    const item = items.find(i => i.id === id);
+                    if (!item) return;
+
+                    const ok = await copyToClipboard(String(item[field] ?? ""));
+                    const original = "⬅️";
+                    btn.textContent = ok ? "✓" : "✗";
+                    btn.classList.add(ok ? "text-emerald-400" : "text-rose-400");
+                    setTimeout(() => {
+                        // El botón puede haberse redibujado; solo restauramos si sigue en el DOM
+                        btn.textContent = original;
+                        btn.classList.remove("text-emerald-400", "text-rose-400");
+                    }, 30000);
+                };
+            });
+
+            // Ciclo de estado: TRÁNSITO -> BODEGA -> RECIBIDO -> TRÁNSITO
+            // Solo RECIBIDO equivale a isReceived = true (lo que usa el resto del código)
             document.querySelectorAll(".btn-received").forEach(btn => {
                 btn.onclick = () => {
                     const id = btn.getAttribute("data-id");
                     const item = items.find(i => i.id === id);
-                    const newReceivedState = !item.isReceived;
+                    const current = getItemStatus(item);
+                    const next = STATUS_ORDER[(STATUS_ORDER.indexOf(current) + 1) % STATUS_ORDER.length];
+                    const isReceivedNow = next === "RECIBIDO";
 
                     updateDoc(doc(db, "compras_articulos", id), {
-                        isReceived: newReceivedState,
-                        receivedTimestamp: newReceivedState ? new Date().toISOString() : null
+                        status: next,
+                        isReceived: isReceivedNow,
+                        receivedTimestamp: isReceivedNow ? new Date().toISOString() : null,
+                        isAutoDeleted: false
                     });
                 };
             });
