@@ -235,7 +235,7 @@
         .intake-card { background: var(--ios-card); border-radius: 16px; padding: 16px; margin: 0 0 15px; box-shadow: var(--shadow); }
         .intake-title { font-size: 17px; font-weight: 800; margin-bottom: 10px; }
         .intake-help { color: var(--ios-secondary); font-size: 12px; line-height: 1.4; margin: 0 0 12px; }
-        #manual-card-list { width: 100%; min-height: 86px; box-sizing: border-box; resize: vertical; font: inherit; background: #F2F6F7; border: 0; border-radius: 10px; padding: 12px; user-select: text; }
+        #manual-card-list { width: 100%; box-sizing: border-box; resize: none; font: inherit; background: #F2F6F7; border: 0; border-radius: 10px; padding: 12px; overflow:hidden; user-select: text; }
         .intake-actions { display: flex; gap: 8px; margin-top: 9px; }
         .intake-actions button { flex: 1; border: 0; border-radius: 10px; padding: 11px 8px; font-size: 12px; font-weight: 800; cursor: pointer; }
         .intake-primary { background: var(--ios-blue); color: white; }
@@ -427,7 +427,6 @@
         .deck-panel .input-row { margin-bottom:7px; }
         .deck-panel .card-properties { padding-top:2px; }
         .intake-card { min-width:0; }
-        #manual-card-list { resize:none; }
         .results-area { min-width:0; }
         .result-card { padding:12px; }
         .tier-card { padding:14px; }
@@ -573,7 +572,6 @@
             .intake-card { padding:12px; border-radius:12px; }
             .intake-title { font-size:17px; margin-bottom:6px; }
             .intake-help { font-size:12px; line-height:1.35; }
-            #manual-card-list { height:110px; min-height:70px; padding:10px; font-size:13px; }
             .intake-actions { gap:7px; margin-top:7px; }
             .intake-actions button { padding:9px 8px; font-size:10px; }
             #intake-queue { min-height:0; grid-template-columns:repeat(auto-fit,minmax(205px,1fr)); gap:3px 7px; }
@@ -653,7 +651,6 @@
 
             .inspector-image { width:min(100%,135px); }
             .intake-card { padding:7px; }
-            #manual-card-list { height:65px; min-height:48px; }
             .results-area { padding:7px; }
             .result-card, .tier-card { padding:7px; }
             .hand-bar-container { height:29px; }
@@ -693,7 +690,6 @@
         .simulator-future-draw>span:first-child { font-size:7px; font-weight:900; color:var(--ios-secondary); text-align:center; }
         .simulator-empty { color:var(--ios-secondary); font-size:14px; }
         .intake-card { display:flex; flex-direction:column; gap:5px; min-height:0; overflow:hidden; }
-        #manual-card-list { flex:0 0 220px; min-height:180px; resize:vertical; }
         #intake-queue { min-height:0; flex:1 1 auto; overflow:auto; align-content:start; padding-right:3px; }
         .queue-card { min-width:0; }
         /* Ajuste exclusivo del simulador: más área para las cartas y controles separados. */
@@ -798,8 +794,7 @@
             .hand-simulator { flex-basis:90px; }
             .deck-legend { font-size:8px; gap:5px 10px; }
             .intake-card { flex:1 1 auto; }
-            #manual-card-list { flex-basis:220px; min-height:180px; }
-            #intake-queue { min-height:0; flex:1 1 auto; overflow:auto; }
+                #intake-queue { min-height:0; flex:1 1 auto; overflow:auto; }
         }
         @media (orientation:landscape) and (min-width:560px) and (max-height:650px) {
             .deck-visual-layout { grid-template-columns:minmax(105px,.23fr) minmax(0,1fr); gap:5px; }
@@ -821,16 +816,14 @@
             .hand-simulator { flex-basis:76px; }
             .deck-panel-heading { padding-bottom:4px; }
             .decklist-toolbar { margin-bottom:4px; }
-            #manual-card-list { flex-basis:150px; min-height:120px; }
-        }
+            }
         @media (max-width:700px) and (orientation:portrait) {
             .deck-visual-layout { grid-template-columns:100px minmax(0,1fr); }
             .deck-categories-view { grid-template-columns:repeat(10,minmax(0,1fr)); grid-template-rows:repeat(6,minmax(0,1fr)); overflow:hidden; }
             .hand-simulator { flex-basis:105px; }
             .simulator-future-draw { flex-basis:18%; }
             .deck-legend { font-size:8px; }
-            #manual-card-list { flex-basis:140px; min-height:100px; }
-            #intake-queue { max-height:42vh; }
+                #intake-queue { max-height:42vh; }
         }
 
         /* Ajuste solicitado: simulador de mano, leyenda y acciones superiores. */
@@ -1030,25 +1023,15 @@
 
 
         /* ACTUALIZACIONES: ingreso compacto, barras y contenedores con scroll interno. */
+        /* Altura automática: mínimo 5 filas, crece hacia abajo según el contenido, sin scrollbar interno. */
         #manual-card-list {
             box-sizing:border-box;
-            flex:0 0 36px !important;
-            height:36px !important;
-            min-height:36px !important;
-            max-height:36px;
+            flex:0 0 auto !important;
             overflow:hidden;
             resize:none !important;
             padding:9px 12px;
             line-height:18px;
-            transition:height .18s ease, flex-basis .18s ease, min-height .18s ease;
-        }
-        #manual-card-list:hover,
-        #manual-card-list:focus {
-            flex-basis:clamp(120px, 22vh, 190px) !important;
-            height:clamp(120px, 22vh, 190px) !important;
-            min-height:clamp(120px, 22vh, 190px) !important;
-            max-height:38vh;
-            overflow-y:auto;
+            transition:none;
         }
         .prolab-track, .vs-deck-track { height:9px !important; }
         #cloud-explorer {
@@ -1396,7 +1379,7 @@
                     <button class="intake-secondary" onclick="document.getElementById('ydk-file').click()">IMPORTAR .YDK</button>
                 </div>
                 <p class="intake-help">Escribe nombres de cartas (uno por línea). En el texto manual puedes indicar cantidades como <b>Dark Magician of Chaos x1</b>.</p>
-                <textarea id="manual-card-list" placeholder="Ejemplo:
+                <textarea id="manual-card-list" rows="5" placeholder="Ejemplo:
 Ash Blossom & Joyous Spring x3
 Effect Veiler x2
 Called by the Grave"></textarea>
@@ -2699,6 +2682,22 @@ Called by the Grave"></textarea>
         renderIntakeQueue();
     }
 
+    // Altura automática del textarea: nunca baja de 5 filas y crece hacia abajo con el contenido, sin scrollbar.
+    function autoGrowManualInput() {
+        const el = document.getElementById('manual-card-list');
+        if (!el) return;
+        const style = getComputedStyle(el);
+        const lineHeight = parseFloat(style.lineHeight) || 18;
+        const vPad = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+        const border = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+        const minHeight = lineHeight * 5 + vPad + border;
+        el.style.height = 'auto';
+        el.style.height = Math.max(minHeight, el.scrollHeight) + 'px';
+    }
+    document.getElementById('manual-card-list')?.addEventListener('input', autoGrowManualInput);
+    window.addEventListener('load', autoGrowManualInput);
+    window.addEventListener('resize', autoGrowManualInput);
+
     function addManualCards() {
         setWorkspaceMode('intake');
         const text = document.getElementById('manual-card-list').value;
@@ -2713,6 +2712,7 @@ Called by the Grave"></textarea>
             if (name) { addToIntakeQueue({ name, qty, image: '', id: '' }); added++; }
         });
         document.getElementById('manual-card-list').value = '';
+    autoGrowManualInput();
         setIntakeStatus(`${added} línea(s) agregada(s). Clasifica cada carta con un botón.`);
     }
 
