@@ -836,7 +836,8 @@
         .deck-panel .decklist-toolbar { align-items:center; justify-content:flex-end; }
         /* Con DECK RESILIENCE activo, el título ocupa el espacio que antes quedaba vacío junto a la leyenda. */
         .deck-panel .decklist-toolbar.resilience-title-visible { justify-content:space-between; }
-        .resilience-inline-title { font-size:13px; font-weight:900; letter-spacing:.3px; color:var(--ios-text); }
+        /* Discreto a propósito: lo que debe llamar la atención es el enfrentamiento, no esta etiqueta. */
+        .resilience-inline-title { flex:0 0 auto; white-space:nowrap; font-size:10px; font-weight:700; letter-spacing:1px; color:var(--ios-secondary); }
         .deck-panel .decklist-toolbar .deck-legend {
             width:100%; margin:0; padding:0; flex:1 1 auto; justify-content:flex-end; text-align:right;
             gap:5px 10px; font-size:8px;
@@ -1294,6 +1295,10 @@
         /* DECK RESILIENCE: encabezado, botón ancho completo, floodgate a la derecha y botones iguales. */
         .resilience-workspace-top strong { font-size:9px; letter-spacing:1.2px; color:var(--ios-secondary); }
         #resilience-matchup-label { font-size:clamp(14px,2.4vw,21px); font-weight:950; line-height:1.15; color:var(--ios-text); letter-spacing:.2px; }
+        /* El nombre de cada deck destaca; el VS se diferencia con el color de marca.
+           (más específico que ".resilience-workspace-top span", que si no les ganaría el tamaño y el color) */
+        .resilience-workspace-top .resilience-matchup-name { font-size:inherit; font-weight:inherit; color:var(--ios-text); }
+        .resilience-workspace-top .resilience-matchup-vs { font-size:inherit; font-weight:inherit; color:var(--ios-blue); padding:0 2px; }
         .resilience-config-open { display:block; width:100%; box-sizing:border-box; }
         .resilience-board-item > .resilience-card-head { flex:1 1 auto; }
         .resilience-board-item > .resilience-floodgate { margin-left:auto; flex:0 0 auto; justify-content:flex-end; }
@@ -4196,7 +4201,14 @@ Called by the Grave"></textarea>
         const handtraps=resilienceCards(resilienceOpponentData,'Hand Traps');
         const breakers=resilienceCards(resilienceOpponentData,'Board Breakers');
         target.innerHTML='';
-        const label=document.getElementById('resilience-matchup-label'); if(label) label.textContent=`${own.deckName || 'DECK ACTUAL'} VS ${resilienceOpponentName==='__MIRROR__'?'MIRROR MATCH':resilienceOpponentName}`;
+        const label=document.getElementById('resilience-matchup-label');
+        if(label) {
+            label.innerHTML='';
+            const ownName=document.createElement('span'); ownName.className='resilience-matchup-name'; ownName.textContent=own.deckName || 'DECK ACTUAL';
+            const vs=document.createElement('span'); vs.className='resilience-matchup-vs'; vs.textContent='VS';
+            const oppName=document.createElement('span'); oppName.className='resilience-matchup-name'; oppName.textContent=resilienceOpponentName==='__MIRROR__'?'MIRROR MATCH':resilienceOpponentName;
+            label.append(ownName, document.createTextNode(' '), vs, document.createTextNode(' '), oppName);
+        }
         const allStartExt=[...starters,...extenders];
         // Dedicated floodgate controls, one per opponent handtrap. Floodgates are global and mutually exclusive.
         if(handtraps.length) {
