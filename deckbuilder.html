@@ -481,9 +481,6 @@
 
 
 
-        .inspector-effect-wrap { width:100%; min-width:0; display:flex; flex-direction:column; gap:4px; }
-        .inspector-effect-title { width:100%; color:var(--ios-secondary); font-size:9px; font-weight:950; letter-spacing:.4px; }
-        .inspector-effect { width:100%; max-height:118px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; padding:7px; box-sizing:border-box; border-radius:7px; background:rgba(142,142,147,.12); color:var(--ios-text); font-size:9px; line-height:1.4; user-select:text; scrollbar-width:thin; }
         .inspector-copy-actions { width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; flex:0 0 auto; }
         .inspector-copy-actions button { min-width:0; min-height:30px; border:0; border-radius:7px; padding:6px 3px; color:#fff; font-size:8px; line-height:1.15; font-weight:950; cursor:pointer; }
         .inspector-add-copy { background:#00606C; }
@@ -672,7 +669,6 @@
         .legend-starter { background:#00A991; } .legend-extender { background:#38BDF8; } .legend-handtrap { background:#5B66D6; } .legend-boardbreaker { background:#C0529E; } .legend-brick { background:#D4485F; }
         .card-inspector { overflow-y:auto; overflow-x:hidden; justify-content:flex-start; align-items:center; }
         .inspector-image { width:min(100%,150px); max-height:30%; object-fit:contain; flex:0 0 auto; }
-        .inspector-effect { max-height:clamp(72px, 15vh, 118px); }
         .inspector-category-select,.inspector-properties select { width:100%; min-width:0; font-size:10px; padding:6px; border:1px solid var(--ios-gray); border-radius:7px; background:var(--ios-card); color:var(--ios-text); }
         .inspector-field-label { width:100%; font-size:9px; font-weight:900; color:var(--ios-secondary); }
         .inspector-properties { gap:5px; }
@@ -781,7 +777,6 @@
             .simulator-future-draw>span:first-child { font-size:7px; }
         }
         body.dark-mode .hand-simulator { background:var(--ios-card); }
-        body.dark-mode .inspector-effect { background:rgba(145,160,180,.14); }
         body.dark-mode .inspector-add-copy { background:#00606C; }
         body.dark-mode .inspector-remove-copy, body.dark-mode .inspector-delete-card { background:#9A3B43; }
 
@@ -803,7 +798,6 @@
 
 
 
-            .inspector-effect { max-height:68px; padding:5px; font-size:7px; }
             .inspector-copy-actions { gap:3px; }
             .inspector-copy-actions button { min-height:25px; padding:4px 2px; font-size:7px; }
             .inspector-name { font-size:10px; }
@@ -840,6 +834,9 @@
             .deck-management-actions #openDeckTopBtn { padding:7px 9px; font-size:9px; }
         }
         .deck-panel .decklist-toolbar { align-items:center; justify-content:flex-end; }
+        /* Con DECK RESILIENCE activo, el título ocupa el espacio que antes quedaba vacío junto a la leyenda. */
+        .deck-panel .decklist-toolbar.resilience-title-visible { justify-content:space-between; }
+        .resilience-inline-title { font-size:13px; font-weight:900; letter-spacing:.3px; color:var(--ios-text); }
         .deck-panel .decklist-toolbar .deck-legend {
             width:100%; margin:0; padding:0; flex:1 1 auto; justify-content:flex-end; text-align:right;
             gap:5px 10px; font-size:8px;
@@ -945,29 +942,6 @@
         .inspector-properties {
             flex: 0 0 auto;
         }
-        .inspector-effect-wrap {
-            flex: 1 1 auto;
-            min-height: 0;
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            overflow: hidden;
-        }
-        .inspector-effect-title {
-            flex: 0 0 auto;
-        }
-        .inspector-effect {
-            flex: 1 1 auto;
-            min-height: 0;
-            max-height: none !important;
-            overflow-y: auto;
-            overflow-x: hidden;
-        }
-
-        /* El texto del efecto del inspector no se muestra en ninguna orientación. */
-        .card-inspector .inspector-effect-wrap { display: none !important; }
-
         /* El padding crea un margen de seguridad para que el aura no sea recortada por el grid. */
         .deck-categories-view {
             box-sizing: border-box;
@@ -1399,7 +1373,7 @@ Called by the Grave"></textarea>
         </section>
         <section class="deck-panel" id="deck-view">
             <div class="deck-panel-heading"><strong id="decklist-title">INSERTE NOMBRE DECK</strong><span class="deck-panel-hint" id="deck-size-display">Main Deck: 0 Cartas</span></div>
-            <div class="decklist-toolbar"><div class="deck-legend"><span><i class="legend-starter"></i>Starter: <b id="legend-count-starters">0</b></span><span><i class="legend-extender"></i>Extender: <b id="legend-count-extenders">0</b></span><span><i class="legend-handtrap"></i>Hand Trap: <b id="legend-count-handtraps">0</b></span><span><i class="legend-boardbreaker"></i>Board Breaker: <b id="legend-count-boardbreakers">0</b></span><span><i class="legend-brick"></i>Brick: <b id="legend-count-bricks">0</b></span></div></div>
+            <div class="decklist-toolbar"><strong id="resilience-inline-title" class="resilience-inline-title" hidden>DECK RESILIENCE</strong><div class="deck-legend"><span><i class="legend-starter"></i>Starter: <b id="legend-count-starters">0</b></span><span><i class="legend-extender"></i>Extender: <b id="legend-count-extenders">0</b></span><span><i class="legend-handtrap"></i>Hand Trap: <b id="legend-count-handtraps">0</b></span><span><i class="legend-boardbreaker"></i>Board Breaker: <b id="legend-count-boardbreakers">0</b></span><span><i class="legend-brick"></i>Brick: <b id="legend-count-bricks">0</b></span></div></div>
             <div class="deck-visual-layout">
                 <aside class="card-inspector" id="card-inspector"><div class="inspector-placeholder">Haz clic en una carta para ver su imagen y propiedades.</div></aside>
                 <div class="deck-center-column">
@@ -1411,7 +1385,7 @@ Called by the Grave"></textarea>
                 </div>
             </div>
             <section id="deck-resilience-workspace" class="deck-resilience-workspace" hidden>
-                <div class="resilience-workspace-top"><div><strong>DECK RESILIENCE</strong><span id="resilience-matchup-label">CONFIGURACIÓN DE ENFRENTAMIENTO</span></div></div>
+                <div class="resilience-workspace-top"><span id="resilience-matchup-label">CONFIGURACIÓN DE ENFRENTAMIENTO</span></div>
                 <div class="resilience-workspace-help">Clasifica cómo las cartas del deck adversario afectan a cada Starter/Extender. Estas reglas son definidas manualmente por ti.</div>
                 <div id="resilience-config-content" class="resilience-config-content"><div class="resilience-empty">Selecciona primero un deck adversario en V.S. DECK.</div></div>
                 <div class="resilience-workspace-footer"><span>NINGUNO → LEVE → COUNTER</span><button type="button" class="resilience-run-button" onclick="runDeckResilience()">ENFRENTAR DECKS</button></div>
@@ -2063,7 +2037,7 @@ Called by the Grave"></textarea>
             const singleCat = cat.endsWith('s') ? cat.slice(0, -1) : cat;
             cardDiv.innerHTML = `<div class="category-header"><span class="category-title">${cat}</span><button class="add-btn" onclick="addRow('${catId}', '', '', false, 'Nombre ${singleCat}')">+</button></div><div class="rows-container"></div><div class="category-footer">Total ${cat}: <span id="total-val-${catId}">0</span></div>`;
             mainContainer.appendChild(cardDiv);
-            if (savedData[cat] && savedData[cat].length > 0) { savedData[cat].forEach(card => addRow(catId, card.name, card.qty, card.hopt, `Nombre ${singleCat}`, card.image || '', card.cardId || '', card.normalSummon || false, card.searcher || false, card.searchTarget || '', card.imageLarge || '', card.cardData || null, card.hidden || false)); }
+            if (savedData[cat] && savedData[cat].length > 0) { savedData[cat].forEach(card => addRow(catId, card.name, card.qty, card.hopt, `Nombre ${singleCat}`, card.image || '', card.cardId || '', card.normalSummon || false, card.searcher || false, card.searchTarget || '', card.imageLarge || '', !!(card.resolved || card.cardData), card.hidden || false)); }
             else { addRow(catId, '', '', false, `Nombre ${singleCat}`); }
         });
 
@@ -2240,7 +2214,7 @@ Called by the Grave"></textarea>
         });
     }
 
-    function addRow(catId, name = '', qty = '', hopt = false, placeholder = 'Nombre', image = '', cardId = '', normalSummon = false, searcher = false, searchTarget = '', imageLarge = '', cardData = null, hidden = false) {
+    function addRow(catId, name = '', qty = '', hopt = false, placeholder = 'Nombre', image = '', cardId = '', normalSummon = false, searcher = false, searchTarget = '', imageLarge = '', resolved = false, hidden = false) {
         const target = document.querySelector(`#${catId} .rows-container`);
         const row = document.createElement('div');
         row.className = 'input-row';
@@ -2248,8 +2222,8 @@ Called by the Grave"></textarea>
         row.dataset.image = image || '';
         row.dataset.imageLarge = imageLarge || '';
         row.dataset.cardId = cardId || '';
-        row._cardData = cardData && typeof cardData === 'object' ? cardData : null;
-        if (row._cardData) row.dataset.resolvedName = String(name || '');
+        row.dataset.resolved = resolved ? '1' : '';
+        if (resolved) row.dataset.resolvedName = String(name || '');
         const thumb = document.createElement('img');
         thumb.className = 'card-thumb';
         thumb.alt = name || 'Carta';
@@ -2264,14 +2238,14 @@ Called by the Grave"></textarea>
         nameInput.oninput = () => {
             thumb.alt = nameInput.value || 'Carta';
             if (row.dataset.resolvedName && normalizeCardName(row.dataset.resolvedName) !== normalizeCardName(nameInput.value)) {
-                row._cardData = null;
+                row.dataset.resolved = '';
                 row.dataset.image = ''; row.dataset.imageLarge = ''; row.dataset.cardId = '';
                 delete row.dataset.resolvedName;
                 thumb.src = CARD_BACK_IMAGE;
             }
             refreshSearcherTargetOptions(); saveAll(); renderDecklistView();
         };
-        nameInput.onblur = () => { if (nameInput.value.trim() && !row._cardData) resolveRowImage(row); };
+        nameInput.onblur = () => { if (nameInput.value.trim() && row.dataset.resolved !== '1') resolveRowImage(row); };
         const qtyInput = document.createElement('input');
         qtyInput.type = 'text'; qtyInput.inputMode = 'numeric'; qtyInput.pattern = '[0-3]*'; qtyInput.placeholder = '0'; qtyInput.className = 'i-qty'; qtyInput.maxLength = 1; qtyInput.value = qty;
         qtyInput.oninput = () => { qtyInput.value = qtyInput.value.replace(/[^0-9]/g, '').slice(0, 1); if (Number(qtyInput.value) > 3) qtyInput.value = '3'; saveAll(); renderDecklistView(); };
@@ -2570,7 +2544,7 @@ Called by the Grave"></textarea>
                     image: row.dataset.image || '',
                     imageLarge: row.dataset.imageLarge || '',
                     cardId: row.dataset.cardId || '',
-                    cardData: row._cardData || null,
+                    resolved: row.dataset.resolved === '1',
                     hidden: row.dataset.hidden === '1'
                 };
             }).filter(card => card.name !== '' || card.qty !== 0);
@@ -2585,17 +2559,9 @@ Called by the Grave"></textarea>
     const CARD_BACK_IMAGE = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="168" height="240" viewBox="0 0 168 240"><rect width="168" height="240" rx="8" fill="#252525"/><rect x="7" y="7" width="154" height="226" rx="5" fill="#00606C" stroke="#00DFC3" stroke-width="4"/><circle cx="84" cy="120" r="48" fill="#28364D" stroke="#00DFC3" stroke-width="5"/><text x="84" y="127" font-size="19" text-anchor="middle" fill="#FFFFFF" font-family="Arial" font-weight="bold">YGO</text></svg>');
 
     const cardLookupCache = new Map();
-    function extractCardData(card) {
-        return {
-            type: card.type || '', frameType: card.frameType || '', race: card.race || '',
-            attribute: card.attribute || '', level: card.level ?? null, rank: card.rank ?? null,
-            linkval: card.linkval ?? null, scale: card.scale ?? null,
-            atk: card.atk ?? null, def: card.def ?? null,
-            desc: card.desc || '', pend_desc: card.pend_desc || '', monster_desc: card.monster_desc || '',
-            linkmarkers: Array.isArray(card.linkmarkers) ? card.linkmarkers : []
-        };
-    }
-
+    // Del resultado de la API solo se guardan nombre, imagen e id: lo único que el inspector y el
+    // decklist muestran. El resto (tipo, nivel, ATK/DEF, atributo, texto de efecto, etc.) no se usa
+    // en ninguna parte, así que no se guarda ni se sube a Firebase.
     async function fetchCardById(id) {
         const cacheKey = `id:${id}`;
         if (cardLookupCache.has(cacheKey)) return cardLookupCache.get(cacheKey);
@@ -2606,7 +2572,7 @@ Called by the Grave"></textarea>
             const card = data.data && data.data[0];
             if (!card) throw new Error(`ID ${id} no encontrado`);
             const images = card.card_images?.[0] || {};
-            return { id: String(card.id), name: card.name, image: images.image_url_small || images.image_url || '', imageLarge: images.image_url || images.image_url_small || '', cardData: extractCardData(card) };
+            return { id: String(card.id), name: card.name, image: images.image_url_small || images.image_url || '', imageLarge: images.image_url || images.image_url_small || '' };
         })();
         cardLookupCache.set(cacheKey, promise);
         try { return await promise; } catch (error) { cardLookupCache.delete(cacheKey); throw error; }
@@ -2624,7 +2590,7 @@ Called by the Grave"></textarea>
             const match = list.find(card => normalized(card.name) === normalized(name)) || list[0];
             if (!match) throw new Error('No se encontró la carta');
             const images = match.card_images?.[0] || {};
-            return { id: String(match.id), name: match.name, image: images.image_url_small || images.image_url || '', imageLarge: images.image_url || images.image_url_small || '', cardData: extractCardData(match) };
+            return { id: String(match.id), name: match.name, image: images.image_url_small || images.image_url || '', imageLarge: images.image_url || images.image_url_small || '' };
         })();
         cardLookupCache.set(cacheKey, promise);
         try { return await promise; } catch (error) { cardLookupCache.delete(cacheKey); throw error; }
@@ -2632,7 +2598,7 @@ Called by the Grave"></textarea>
 
     async function resolveRowImage(row) {
         const name = row.querySelector('.i-name')?.value?.trim();
-        if (!name || row._cardData || row.dataset.imageLoading) return;
+        if (!name || row.dataset.resolved === '1' || row.dataset.imageLoading) return;
         row.dataset.imageLoading = '1';
         try {
             const card = row.dataset.cardId ? await fetchCardById(row.dataset.cardId) : await fetchCardByName(name);
@@ -2640,7 +2606,7 @@ Called by the Grave"></textarea>
             row.dataset.image = row.dataset.image || card.image || '';
             row.dataset.imageLarge = row.dataset.imageLarge || card.imageLarge || card.image || '';
             row.dataset.cardId = row.dataset.cardId || card.id || '';
-            row._cardData = card.cardData || null;
+            row.dataset.resolved = '1';
             row.dataset.resolvedName = name;
             const img = row.querySelector('.card-thumb');
             if (img && row.dataset.image) { img.src = row.dataset.image; img.onclick = () => openBestCardImage({ id: row.dataset.cardId, image: row.dataset.image, imageLarge: row.dataset.imageLarge, row }); }
@@ -2674,7 +2640,7 @@ Called by the Grave"></textarea>
                 if (cardInfo.row) {
                     cardInfo.row.dataset.image = thumbnail;
                     cardInfo.row.dataset.imageLarge = fullImage;
-                    cardInfo.row._cardData = resolved.cardData || cardInfo.row._cardData || null;
+                    cardInfo.row.dataset.resolved = '1';
                     saveAll();
                 }
                 if (cardInfo.queueCard) {
@@ -2850,7 +2816,7 @@ Called by the Grave"></textarea>
         // Reutiliza una fila vacía inicial si existe; así no deja filas vacías extra.
         const emptyRow = Array.from(target.querySelectorAll('.input-row')).find(row => !row.querySelector('.i-name').value.trim() && !(Number(row.querySelector('.i-qty').value) > 0));
         if (emptyRow) emptyRow.remove();
-        addRow(catId, card.name, card.qty, false, 'Nombre', card.image || '', card.id || '', false, false, '', card.imageLarge || '', card.cardData || null);
+        addRow(catId, card.name, card.qty, false, 'Nombre', card.image || '', card.id || '', false, false, '', card.imageLarge || '', true);
         intakeQueue.splice(index, 1);
         renderIntakeQueue();
         saveAll();
@@ -2952,14 +2918,14 @@ Called by the Grave"></textarea>
                 const target = row.querySelector('.search-target-select')?.value || '';
                 const signature = `${hopt}|${ns}|${searcher}|${target}`;
                 const key = `${cat}|${normalizeCardName(name)}|${signature}`;
-                if (!groups.has(key)) groups.set(key, { key, cat, name, qty:0, rows:[], image:row.dataset.image || '', imageLarge:row.dataset.imageLarge || '', cardId:row.dataset.cardId || '', cardData:row._cardData || null, hopt, ns, searcher, target, hidden:false });
+                if (!groups.has(key)) groups.set(key, { key, cat, name, qty:0, rows:[], image:row.dataset.image || '', imageLarge:row.dataset.imageLarge || '', cardId:row.dataset.cardId || '', resolved:row.dataset.resolved === '1', hopt, ns, searcher, target, hidden:false });
                 const group = groups.get(key);
                 group.qty += qty; group.rows.push(row);
                 if (row.dataset.hidden === '1') group.hidden = true;   // una carta oculta se mantiene en su lugar, pero marcada como HIDDEN
                 if (!group.image && row.dataset.image) group.image = row.dataset.image;
                 if (!group.imageLarge && row.dataset.imageLarge) group.imageLarge = row.dataset.imageLarge;
                 if (!group.cardId && row.dataset.cardId) group.cardId = row.dataset.cardId;
-                if (!group.cardData && row._cardData) group.cardData = row._cardData;
+                if (!group.resolved && row.dataset.resolved === '1') group.resolved = true;
             });
         });
         return Array.from(groups.values());
@@ -3142,22 +3108,6 @@ Called by the Grave"></textarea>
         const name = document.createElement('div'); name.className = 'inspector-name'; name.textContent = group.name;
         const count = document.createElement('div'); count.className = 'inspector-count'; count.textContent = `${group.qty} copia(s) · ${group.cat}`;
 
-        const data = group.cardData || null;
-
-        const effectWrap = document.createElement('div'); effectWrap.className = 'inspector-effect-wrap';
-        const effectTitle = document.createElement('div'); effectTitle.className = 'inspector-effect-title'; effectTitle.textContent = 'EFECTO / DESCRIPCIÓN';
-        const effect = document.createElement('div'); effect.className = 'inspector-effect';
-        if (data) {
-            const sections = [];
-            if (data.pend_desc) sections.push(`EFECTO DE PÉNDULO\n${data.pend_desc}`);
-            if (data.monster_desc) sections.push(`EFECTO DE MONSTRUO\n${data.monster_desc}`);
-            if (!sections.length && data.desc) sections.push(data.desc);
-            effect.textContent = sections.join('\n\n') || 'Esta carta no tiene un efecto textual registrado.';
-        } else {
-            effect.textContent = 'Los datos oficiales se cargarán cuando la base de datos encuentre esta carta.';
-        }
-        effectWrap.append(effectTitle, effect);
-
         const actions = document.createElement('div'); actions.className = 'inspector-copy-actions';
         const addButton = document.createElement('button'); addButton.type = 'button'; addButton.className = 'inspector-add-copy'; addButton.textContent = 'AGREGAR +1';
         const removeButton = document.createElement('button'); removeButton.type = 'button'; removeButton.className = 'inspector-remove-copy'; removeButton.textContent = 'ELIMINAR -1';
@@ -3182,7 +3132,7 @@ Called by the Grave"></textarea>
                 qtyInput.value = String((Number(qtyInput.value) || 0) + 1);
             } else {
                 const catId = `cat-${group.cat.replace(/\s/g,'')}`;
-                addRow(catId, group.name, 1, group.hopt, 'Nombre', group.image, group.cardId, group.ns, group.searcher, group.target, group.imageLarge, group.cardData, group.hidden);
+                addRow(catId, group.name, 1, group.hopt, 'Nombre', group.image, group.cardId, group.ns, group.searcher, group.target, group.imageLarge, group.resolved, group.hidden);
             }
             selectedDeckGroupKey = group.key;
             saveAll(); updateTotal(); renderDecklistView();
@@ -3231,10 +3181,10 @@ Called by the Grave"></textarea>
                 const imageSmall = row.dataset.image || '';
                 const imageLarge = row.dataset.imageLarge || '';
                 const cardId = row.dataset.cardId || '';
-                const cardData = row._cardData || null;
+                const resolved = row.dataset.resolved === '1';
                 const oldHidden = row.dataset.hidden === '1';
                 row.remove();
-                addRow(`cat-${targetCat.replace(/\s/g,'')}`, oldName, oldQty, oldHopt, 'Nombre', imageSmall, cardId, oldNs, oldSearcher, oldTarget, imageLarge, cardData, oldHidden);
+                addRow(`cat-${targetCat.replace(/\s/g,'')}`, oldName, oldQty, oldHopt, 'Nombre', imageSmall, cardId, oldNs, oldSearcher, oldTarget, imageLarge, resolved, oldHidden);
             });
             const moved = getRowsForCardName(group.name).find(item => item.cat === targetCat)?.row;
             if (moved) {
@@ -3294,9 +3244,9 @@ Called by the Grave"></textarea>
             props.appendChild(select);
         }
 
-        panel.append(image, name, count, effectWrap, actions, props);
-        // Para decks guardados antes de incorporar los datos de carta, recuperarlos al abrir el inspector.
-        if (!group.cardData) {
+        panel.append(image, name, count, actions, props);
+        // Si a la carta aún le falta la imagen (deck cargado sin conexión, por ejemplo), se intenta recuperar al abrir el inspector.
+        if (!group.image) {
             const sourceRow = group.rows.find(row => row.isConnected);
             if (sourceRow) resolveRowImage(sourceRow);
         }
@@ -4324,11 +4274,15 @@ Called by the Grave"></textarea>
         if(!resilienceSameFormat()) { alert('Solo puedes enfrentar decks del mismo formato.'); return; }
         resilienceActive=true; const visual=document.querySelector('#deck-view .deck-visual-layout'); if(visual) visual.style.display='none';
         const panel=document.getElementById('deck-resilience-workspace'); panel.hidden=false;
+        const inlineTitle=document.getElementById('resilience-inline-title');
+        if(inlineTitle) { inlineTitle.hidden=false; inlineTitle.closest('.decklist-toolbar')?.classList.add('resilience-title-visible'); }
         setWorkspaceMode('deck'); renderResilienceConfigurator();
     }
     function closeResilienceConfigurator() {
         resilienceActive=false; const panel=document.getElementById('deck-resilience-workspace'); if(panel) panel.hidden=true;
         const visual=document.querySelector('#deck-view .deck-visual-layout'); if(visual) visual.style.display='';
+        const inlineTitle=document.getElementById('resilience-inline-title');
+        if(inlineTitle) { inlineTitle.hidden=true; inlineTitle.closest('.decklist-toolbar')?.classList.remove('resilience-title-visible'); }
     }
 
     function resilienceRandomHand(deck, count) {
