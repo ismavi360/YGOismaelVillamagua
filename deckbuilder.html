@@ -2670,9 +2670,28 @@ Called by the Grave"></textarea>
 
     function addToIntakeQueue(card) {
         const existing = intakeQueue.find(item => item.id && card.id && item.id === card.id);
-        if (existing) { existing.qty += card.qty || 1; renderIntakeQueue(); return; }
-        intakeQueue.push({ ...card, key: ++intakeSequence, qty: Math.max(1, Number(card.qty) || 1) });
+        if (existing) { existing.qty += card.qty || 1; renderIntakeQueue(); return existing; }
+        const item = { ...card, key: ++intakeSequence, qty: Math.max(1, Number(card.qty) || 1) };
+        intakeQueue.push(item);
         renderIntakeQueue();
+        return item;
+    }
+
+    // Busca la imagen de una carta recién escrita a mano mientras todavía está en la cola,
+    // para que se vea igual que una importada por .ydk (que ya llega con su imagen resuelta).
+    async function resolveQueueItemImage(item) {
+        try {
+            const card = await fetchCardByName(item.name);
+            const stillQueued = intakeQueue.find(q => q.key === item.key);
+            if (!stillQueued) return; // ya se clasificó o se quitó de la cola
+            stillQueued.image = card.image || stillQueued.image;
+            stillQueued.imageLarge = card.imageLarge || card.image || stillQueued.imageLarge;
+            stillQueued.id = stillQueued.id || card.id || '';
+            stillQueued.name = stillQueued.name === item.name ? card.name : stillQueued.name;
+            renderIntakeQueue();
+        } catch (error) {
+            // Sin resultado en la base de datos: se deja el marcador gris y se clasifica igual a mano.
+        }
     }
 
     // Altura automática del textarea: nunca baja de 5 filas y crece hacia abajo con el contenido, sin scrollbar.
@@ -2702,7 +2721,7 @@ Called by the Grave"></textarea>
             const match = line.match(/^(.*?)\s*(?:x|\*)\s*(\d+)$/i);
             const name = (match ? match[1] : line).trim();
             const qty = match ? Math.max(1, Math.min(3, Number(match[2]))) : 1;
-            if (name) { addToIntakeQueue({ name, qty, image: '', id: '' }); added++; }
+            if (name) { const item = addToIntakeQueue({ name, qty, image: '', id: '' }); resolveQueueItemImage(item); added++; }
         });
         document.getElementById('manual-card-list').value = '';
     autoGrowManualInput();
@@ -2821,7 +2840,9 @@ Called by the Grave"></textarea>
         // Reutiliza una fila vacía inicial si existe; así no deja filas vacías extra.
         const emptyRow = Array.from(target.querySelectorAll('.input-row')).find(row => !row.querySelector('.i-name').value.trim() && !(Number(row.querySelector('.i-qty').value) > 0));
         if (emptyRow) emptyRow.remove();
-        addRow(catId, card.name, card.qty, false, 'Nombre', card.image || '', card.id || '', false, false, '', card.imageLarge || '', true);
+        // "resolved" debe ser true solo si la API ya devolvió imagen e id para esta carta (import de .ydk);
+        // una carta escrita a mano llega sin ninguno de los dos, y debe quedar pendiente de buscarse.
+        addRow(catId, card.name, card.qty, false, 'Nombre', card.image || '', card.id || '', false, false, '', card.imageLarge || '', !!(card.id && card.image));
         intakeQueue.splice(index, 1);
         renderIntakeQueue();
         saveAll();
