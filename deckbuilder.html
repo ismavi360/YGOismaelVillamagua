@@ -235,7 +235,7 @@
         .intake-card { background: var(--ios-card); border-radius: 16px; padding: 16px; margin: 0 0 15px; box-shadow: var(--shadow); }
         .intake-title { font-size: 17px; font-weight: 800; margin-bottom: 10px; }
         .intake-help { color: var(--ios-secondary); font-size: 12px; line-height: 1.4; margin: 0 0 12px; }
-        #manual-card-list { width: 100%; box-sizing: border-box; resize: none; font: inherit; background: #F2F6F7; border: 0; border-radius: 10px; padding: 12px; overflow:hidden; user-select: text; }
+        #manual-card-list { width: 100%; box-sizing: border-box; resize: none; font: inherit; background: #F2F6F7; border: 0; border-radius: 10px; padding: 12px; overflow-x:hidden; overflow-y:auto; user-select: text; min-height:0; }
         .intake-actions { display: flex; gap: 8px; margin-top: 9px; }
         .intake-actions button { flex: 1; border: 0; border-radius: 10px; padding: 11px 8px; font-size: 12px; font-weight: 800; cursor: pointer; }
         .intake-primary { background: var(--ios-blue); color: white; }
@@ -997,11 +997,15 @@
 
 
         /* ACTUALIZACIONES: ingreso compacto, barras y contenedores con scroll interno. */
-        /* Altura automática: mínimo 5 filas, crece hacia abajo según el contenido, sin scrollbar interno. */
+        /* Altura automática: crece hasta el espacio disponible del panel; después usa scroll propio. */
+        .intake-card { overflow-y:auto; }
         #manual-card-list {
             box-sizing:border-box;
-            flex:0 0 auto !important;
-            overflow:hidden;
+            flex:0 1 auto !important;
+            min-height:108px;
+            max-height:none;
+            overflow-x:hidden;
+            overflow-y:auto;
             resize:none !important;
             padding:9px 12px;
             line-height:18px;
@@ -1723,7 +1727,7 @@ Called by the Grave"></textarea>
             const docRef = doc(db, "decks", name);
             const docSnap = await getDoc(docRef);
             if (docSnap.exists()) {
-                const cloudDeckData = docSnap.data();
+                const cloudDeckData = normalizeSavedHiddenCopies(docSnap.data());
                 // No heredar intervalos del deck abierto anteriormente.
                 if (!Array.isArray(cloudDeckData.tierRules) || cloudDeckData.tierRules.length === 0) {
                     cloudDeckData.tierRules = createDefaultTierRules();
@@ -2011,7 +2015,7 @@ Called by the Grave"></textarea>
             typeof item === 'string' ? { name: item, createdAt: '' } : item
         ) : [];
         const mainContainer = document.getElementById('categories-main');
-        const savedData = JSON.parse(localStorage.getItem('ygo_deck_save')) || {};
+        const savedData = normalizeSavedHiddenCopies(JSON.parse(localStorage.getItem('ygo_deck_save')) || {});
         document.getElementById('deck-name').value = savedData.deckName || "";
         document.getElementById('deck-format').value = savedData.deckFormat || "";
         renderFormatManager();
@@ -2202,6 +2206,32 @@ Called by the Grave"></textarea>
         return String(value || '').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
     }
 
+    // Una carta se oculta/restaura como unidad: todas sus copias comparten un único estado.
+    function normalizeSavedHiddenCopies(data) {
+        const states = new Map();
+        categories.forEach(cat => (data?.[cat] || []).forEach(card => {
+            const key = normalizeCardName(card?.name || '');
+            if (key && card && card.hidden) states.set(key, true);
+        }));
+        categories.forEach(cat => (data?.[cat] || []).forEach(card => {
+            const key = normalizeCardName(card?.name || '');
+            if (key && card) card.hidden = states.get(key) === true;
+        }));
+        return data;
+    }
+
+    function normalizeHiddenCopiesInDom() {
+        const states = new Map();
+        getDeckRows().forEach(({row}) => {
+            const key = normalizeCardName(row.querySelector('.i-name')?.value || '');
+            if (key && row.dataset.hidden === '1') states.set(key, true);
+        });
+        getDeckRows().forEach(({row}) => {
+            const key = normalizeCardName(row.querySelector('.i-name')?.value || '');
+            if (key) row.dataset.hidden = states.get(key) ? '1' : '';
+        });
+    }
+
     function getDeckRows() {
         return categories.flatMap(cat => {
             const catId = `cat-${cat.replace(/\s/g, '')}`;
@@ -2235,6 +2265,8 @@ Called by the Grave"></textarea>
     }
 
     function addRow(catId, name = '', qty = '', hopt = false, placeholder = 'Nombre', image = '', cardId = '', normalSummon = false, searcher = false, searchTarget = '', imageLarge = '', resolved = false, hidden = false) {
+        const existingCopies = name ? getRowsForCardName(name) : [];
+        if (existingCopies.length) hidden = existingCopies.some(({row}) => row.dataset.hidden === '1');
         const target = document.querySelector(`#${catId} .rows-container`);
         const row = document.createElement('div');
         row.className = 'input-row';
@@ -2540,6 +2572,7 @@ Called by the Grave"></textarea>
     }
 
     function saveAll() {
+        normalizeHiddenCopiesInDom();
         const previousData = JSON.parse(localStorage.getItem('ygo_deck_save')) || {};
         const dataToSave = {
             ...previousData,
@@ -2709,17 +2742,30 @@ Called by the Grave"></textarea>
         }
     }
 
-    // Altura automática del textarea: nunca baja de 5 filas y crece hacia abajo con el contenido, sin scrollbar.
+    // El textarea crece dentro del espacio real del panel; al agotarlo, desplaza su propio contenido.
     function autoGrowManualInput() {
         const el = document.getElementById('manual-card-list');
         if (!el) return;
         const style = getComputedStyle(el);
         const lineHeight = parseFloat(style.lineHeight) || 18;
-        const vPad = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-        const border = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+        const vPad = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
+        const border = (parseFloat(style.borderTopWidth) || 0) + (parseFloat(style.borderBottomWidth) || 0);
         const minHeight = lineHeight * 5 + vPad + border;
+        const intake = el.closest('.intake-card');
+        const intakeRect = intake?.getBoundingClientRect();
+        const fieldRect = el.getBoundingClientRect();
+        const loadButton = el.nextElementSibling;
+        const buttonHeight = loadButton?.getBoundingClientRect().height || 42;
+        const reservedBelow = buttonHeight + 28;
+        const panelSpace = intakeRect ? intakeRect.bottom - fieldRect.top - reservedBelow : window.innerHeight - fieldRect.top - reservedBelow;
+        const viewportSpace = window.innerHeight - fieldRect.top - reservedBelow;
+        const maxHeight = Math.max(minHeight, Math.min(panelSpace, viewportSpace));
         el.style.height = 'auto';
-        el.style.height = Math.max(minHeight, el.scrollHeight) + 'px';
+        const desiredHeight = Math.max(minHeight, el.scrollHeight);
+        const finalHeight = Math.min(desiredHeight, maxHeight);
+        el.style.maxHeight = maxHeight + 'px';
+        el.style.height = finalHeight + 'px';
+        el.style.overflowY = desiredHeight > maxHeight + 1 ? 'auto' : 'hidden';
     }
     document.getElementById('manual-card-list')?.addEventListener('input', autoGrowManualInput);
     window.addEventListener('load', autoGrowManualInput);
@@ -3131,7 +3177,8 @@ Called by the Grave"></textarea>
     function toggleCardHidden(name) {
         const rows = getRowsForCardName(name);
         if (!rows.length) return;
-        const nowHidden = !rows.some(({row}) => row.dataset.hidden === '1');
+        const allHidden = rows.every(({row}) => row.dataset.hidden === '1');
+        const nowHidden = !allHidden;
         rows.forEach(({row}) => { row.dataset.hidden = nowHidden ? '1' : ''; });
         saveAll(); updateTotal(); renderDecklistView();
     }
@@ -4051,7 +4098,8 @@ Called by the Grave"></textarea>
     };
     // ---- Limpieza de datos huérfanos: se borra todo lo que ya no corresponde a una carta o deck existente. ----
     const resilienceCleanConfig = (config, own, opp) => {
-        const keysOf = (data, cats) => new Set(cats.flatMap(cat => resilienceCards(data, cat)).map(card => resilienceNorm(card.name)));
+        // Para validar configuraciones se consideran también las cartas HIDDEN: ocultarlas no las elimina del deck.
+        const keysOf = (data, cats) => new Set(cats.flatMap(cat => resilienceCards(data, cat, true)).map(card => resilienceNorm(card.name)));
         const ownKeys = keysOf(own, ['Starters', 'Extenders']), traps = keysOf(opp, ['Hand Traps']), breakers = keysOf(opp, ['Board Breakers']);
         const before = JSON.stringify(config);
         config.floodgates = (config.floodgates || []).filter(key => traps.has(key));
@@ -4123,16 +4171,16 @@ Called by the Grave"></textarea>
         const data = { deckName:document.getElementById('deck-name')?.value || 'DECK ACTUAL' };
         categories.forEach(cat => {
             const id = `cat-${cat.replace(/\s/g,'')}`;
-            data[cat] = Array.from(document.querySelectorAll(`#${id} .input-row`)).filter(row => row.dataset.hidden !== '1').map(row => ({
+            data[cat] = Array.from(document.querySelectorAll(`#${id} .input-row`)).map(row => ({
                 name:row.querySelector('.i-name')?.value || '', qty:Number(row.querySelector('.i-qty')?.value) || 0,
                 hopt:!!row.querySelector('.hopt-checkbox')?.checked, normalSummon:!!row.querySelector('.normal-summon-checkbox')?.checked,
-                image:row.dataset.image || '', imageLarge:row.dataset.imageLarge || ''
+                image:row.dataset.image || '', imageLarge:row.dataset.imageLarge || '', hidden:row.dataset.hidden === '1'
             })).filter(card => card.name.trim() && card.qty > 0);
         });
         return data;
     };
-    const resilienceCards = (data, cat) => (Array.isArray(data?.[cat]) ? data[cat] : []).filter(card => card?.name && Number(card.qty) > 0 && !card.hidden).map(card => ({
-        name:String(card.name).trim(), qty:Math.max(0,Number(card.qty)||0), hopt:!!card.hopt, ns:!!card.normalSummon,
+    const resilienceCards = (data, cat, includeHidden = false) => (Array.isArray(data?.[cat]) ? data[cat] : []).filter(card => card?.name && Number(card.qty) > 0 && (includeHidden || !card.hidden)).map(card => ({
+        name:String(card.name).trim(), qty:Math.max(0,Number(card.qty)||0), hopt:!!card.hopt, ns:!!card.normalSummon, hidden:!!card.hidden,
         image:card.image || '', imageLarge:card.imageLarge || ''
     }));
     const resiliencePhysical = list => list.flatMap(card => Array.from({length:card.qty}, () => ({...card})));
@@ -4271,21 +4319,22 @@ Called by the Grave"></textarea>
                         lab.append(cb,document.createTextNode(starter.name)); compat.appendChild(lab);
                     });
                     // Habilitadores especiales: cualquier carta del Main Deck que no sea Starter, independiente de los Starters.
-                    const starterKeys=new Set(starters.map(st=>resilienceNorm(st.name)));
+                    const starterKeys=new Set(resilienceCards(resilienceCurrentDeckData(),'Starters',true).map(st=>resilienceNorm(st.name)));
                     const pool=new Map();
-                    categories.forEach(cat=>resilienceCards(resilienceCurrentDeckData(),cat).forEach(c=>{const k=resilienceNorm(c.name); if(!starterKeys.has(k) && !pool.has(k)) pool.set(k,c.name);}));
-                    resilienceConfig.extenderTriggers[extKey]=(resilienceConfig.extenderTriggers[extKey]||[]).filter(k=>pool.has(k));
-                    const triggers=resilienceConfig.extenderTriggers[extKey];
+                    categories.forEach(cat=>resilienceCards(resilienceCurrentDeckData(),cat,true).forEach(c=>{const k=resilienceNorm(c.name); if(!starterKeys.has(k) && !pool.has(k)) pool.set(k,{name:c.name,hidden:c.hidden});}));
+                    // No podar activadores HIDDEN: SHOW debe recuperar estas selecciones.
+                    const triggers=resilienceConfig.extenderTriggers[extKey] || (resilienceConfig.extenderTriggers[extKey]=[]);
                     triggers.forEach(k=>{
                         const lab=document.createElement('label'); lab.className='resilience-special-trigger'; const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=true;
                         cb.addEventListener('change',()=>{ resilienceConfig.extenderTriggers[extKey]=triggers.filter(v=>v!==k); resilienceStore(); fillCompat(); });   // desmarcar la elimina y vuelve a la lista
-                        lab.append(cb,document.createTextNode(k===extKey ? pool.get(k)+' (otra copia)' : pool.get(k))); compat.appendChild(lab);
+                        const triggerInfo=pool.get(k);
+                        lab.append(cb,document.createTextNode((triggerInfo?.name || k) + (k===extKey ? ' (otra copia)' : ''))); compat.appendChild(lab);
                     });
-                    const options=[...pool].filter(([k])=>!triggers.includes(k)).sort((x,y)=>x[1].localeCompare(y[1],'es'));
+                    const options=[...pool].filter(([k,info])=>!info.hidden && !triggers.includes(k)).sort((x,y)=>x[1].name.localeCompare(y[1].name,'es'));
                     if(options.length) {
                         const select=document.createElement('select'); select.className='resilience-trigger-select';
                         const first=document.createElement('option'); first.value=''; first.textContent='+ Añadir carta...'; select.appendChild(first);
-                        options.forEach(([k,name])=>{const o=document.createElement('option'); o.value=k; o.textContent=k===extKey ? name+' (otra copia)' : name; select.appendChild(o);});
+                        options.forEach(([k,info])=>{const o=document.createElement('option'); o.value=k; o.textContent=k===extKey ? info.name+' (otra copia)' : info.name; select.appendChild(o);});
                         select.addEventListener('change',()=>{ if(!select.value) return; resilienceConfig.extenderTriggers[extKey]=[...triggers,select.value]; resilienceStore(); fillCompat(); });
                         compat.appendChild(select);
                     }
