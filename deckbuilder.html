@@ -1565,6 +1565,8 @@ Called by the Grave"></textarea>
                 if (currentData) {
                     currentData.deckName = deckNameInput;
                     currentData.deckFormat = deckFormatInput;
+                    // Cada documento de Firebase conserva sus propios intervalos TIER.
+                    currentData.tierRules = JSON.parse(JSON.stringify(customTierRules));
                     currentData.customDeckFormats = window.customDeckFormats || [];
                     currentData.createdAt = currentData.createdAt || new Date().toISOString();
                     currentData.updatedAt = new Date().toISOString();
@@ -1720,7 +1722,15 @@ Called by the Grave"></textarea>
         try {
             const docRef = doc(db, "decks", name);
             const docSnap = await getDoc(docRef);
-            if (docSnap.exists()) { localStorage.setItem('ygo_deck_save', JSON.stringify(docSnap.data())); location.reload(); }
+            if (docSnap.exists()) {
+                const cloudDeckData = docSnap.data();
+                // No heredar intervalos del deck abierto anteriormente.
+                if (!Array.isArray(cloudDeckData.tierRules) || cloudDeckData.tierRules.length === 0) {
+                    cloudDeckData.tierRules = createDefaultTierRules();
+                }
+                localStorage.setItem('ygo_deck_save', JSON.stringify(cloudDeckData));
+                location.reload();
+            }
         } catch (e) { alert("Error al cargar."); }
     };
 
@@ -2023,12 +2033,15 @@ Called by the Grave"></textarea>
         const previousDefaultTierRules = [
             { name: "S", rules: { "Starters": [2, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [2, "<=", "<=", 6], "Bricks": [0, "==", "==", 0] } },
             { name: "A", rules: { "Starters": [2, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [2, "<=", "<=", 6], "Bricks": [1, "==", "==", 1] } },
-            { name: "B", rules: { "Starters": [2, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [1, "==", "==", 1], "Bricks": [0, "==", "==", 0] } },
-            { name: "C", rules: { "Starters": [2, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [1, "==", "==", 1], "Bricks": [1, "==", "==", 1] } },
-            { name: "D", rules: { "Starters": [1, "<=", "<=", 6], "Starters + Extenders": [1, "<=", "<=", 6], "Hand Traps + Board Breakers": [0, "<=", "<=", 6], "Bricks": [0, "<=", "<=", 6] } }
+            { name: "B", rules: { "Starters": [2, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [1, "<=", "<=", 6], "Bricks": [0, "<=", "<=", 1] } },
+            { name: "C", rules: { "Starters": [1, "<=", "<=", 6], "Starters + Extenders": [1, "<=", "<=", 6], "Hand Traps + Board Breakers": [2, "<=", "<=", 6], "Bricks": [0, "<=", "<=", 1] } },
+            { name: "D", rules: { "Starters": [1, "<=", "<=", 6], "Starters + Extenders": [1, "<=", "<=", 6], "Hand Traps + Board Breakers": [0, "<=", "<=", 6], "Bricks": [0, "<=", "<=", 3] } }
         ];
         const savedRulesArePreviousDefaults = Array.isArray(savedData.tierRules) && JSON.stringify(savedData.tierRules) === JSON.stringify(previousDefaultTierRules);
-        customTierRules = (!savedData.tierRules || savedRulesArePreviousDefaults) ? createDefaultTierRules() : savedData.tierRules;
+        const savedTierRulesAreUsable = Array.isArray(savedData.tierRules) && savedData.tierRules.length > 0;
+        customTierRules = (!savedTierRulesAreUsable || savedRulesArePreviousDefaults)
+            ? createDefaultTierRules()
+            : JSON.parse(JSON.stringify(savedData.tierRules));
         if (savedRulesArePreviousDefaults) {
             savedData.tierRules = customTierRules;
             localStorage.setItem('ygo_deck_save', JSON.stringify(savedData));
@@ -2078,15 +2091,17 @@ Called by the Grave"></textarea>
     function createDefaultTierRules() {
         return [
             { name: "S", rules: { "Starters": [2, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [2, "<=", "<=", 6], "Bricks": [0, "==", "==", 0] } },
-            { name: "A", rules: { "Starters": [2, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [2, "<=", "<=", 6], "Bricks": [0, "<=", "<=", 1] } },
-            { name: "B", rules: { "Starters": [1, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [1, "<=", "<=", 6], "Bricks": [0, "<=", "<=", 1] } },
-            { name: "C", rules: { "Starters": [1, "<=", "<=", 6], "Starters + Extenders": [1, "<=", "<=", 6], "Hand Traps + Board Breakers": [0, "<=", "<=", 6], "Bricks": [0, "<=", "<=", 2] } },
+            { name: "A", rules: { "Starters": [2, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [2, "<=", "<=", 6], "Bricks": [1, "==", "==", 1] } },
+            { name: "B", rules: { "Starters": [2, "<=", "<=", 6], "Starters + Extenders": [2, "<=", "<=", 6], "Hand Traps + Board Breakers": [1, "<=", "<=", 6], "Bricks": [0, "<=", "<=", 1] } },
+            { name: "C", rules: { "Starters": [1, "<=", "<=", 6], "Starters + Extenders": [1, "<=", "<=", 6], "Hand Traps + Board Breakers": [2, "<=", "<=", 6], "Bricks": [0, "<=", "<=", 1] } },
             { name: "D", rules: { "Starters": [1, "<=", "<=", 6], "Starters + Extenders": [1, "<=", "<=", 6], "Hand Traps + Board Breakers": [0, "<=", "<=", 6], "Bricks": [0, "<=", "<=", 3] } }
         ];
     }
 
     function setDefaults() {
-        customTierRules = createDefaultTierRules();
+        // Restablece exactamente los intervalos definidos en el código como TIER DEFAULT.
+        // Se clonan para evitar referencias compartidas con otras estructuras.
+        customTierRules = JSON.parse(JSON.stringify(createDefaultTierRules()));
         renderTierRules();
         saveAll();
     }
@@ -2530,7 +2545,7 @@ Called by the Grave"></textarea>
             ...previousData,
             deckName: document.getElementById('deck-name').value,
             deckFormat: document.getElementById('deck-format').value,
-            tierRules: customTierRules,
+            tierRules: JSON.parse(JSON.stringify(customTierRules)),
             darkMode: document.getElementById('dark-mode-toggle')?.checked || false
         };
         categories.forEach(cat => {
