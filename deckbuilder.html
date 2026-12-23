@@ -954,6 +954,14 @@
 
         /* Corrección integral de botones en pantallas verticales estrechas. */
         @media (max-width:700px) and (orientation:portrait) {
+            /* GOING FIRST: iguala el ancho y la posición de GOING SECOND. */
+            #capture-container {
+                padding:0;
+                background:transparent;
+                border-radius:0;
+                max-width:none;
+                margin:0;
+            }
             .workspace-grid, .primary-workspace, .workspace-topbar, .left-top-panel,
             .deck-panel, .deck-management-actions, .workspace-mode-actions,
             .intake-card, .intake-actions, .queue-card, .queue-main,
@@ -1311,23 +1319,6 @@
         .resilience-compatibility label.resilience-special-trigger { color:#8B63C7; }
         body.dark-mode .resilience-compatibility label.resilience-special-trigger { color:#B39BD6; }
         .resilience-trigger-select { max-width:100%; font-size:8px; font-weight:800; padding:2px 3px; border-radius:6px; border:1px solid var(--btn-border); background:var(--ios-card); color:#8B63C7; }
-    
-        /* Igualar el ancho del contenido de GOING FIRST al de GOING SECOND en vertical. */
-        @media (max-width:700px) and (orientation:portrait) {
-            #tab-hand5 #capture-container {
-                width:100%;
-                max-width:none;
-                margin:0;
-                box-sizing:border-box;
-            }
-            #tab-hand5 #capture-container > .tier-card,
-            #tab-hand5 #capture-container > .result-card {
-                width:100%;
-                max-width:none;
-                box-sizing:border-box;
-            }
-        }
-
     </style>
 </head>
 <body>
