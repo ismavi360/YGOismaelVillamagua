@@ -954,14 +954,6 @@
 
         /* Corrección integral de botones en pantallas verticales estrechas. */
         @media (max-width:700px) and (orientation:portrait) {
-            /* GOING FIRST: iguala el ancho y la posición de GOING SECOND. */
-            #capture-container {
-                padding:0;
-                background:transparent;
-                border-radius:0;
-                max-width:none;
-                margin:0;
-            }
             .workspace-grid, .primary-workspace, .workspace-topbar, .left-top-panel,
             .deck-panel, .deck-management-actions, .workspace-mode-actions,
             .intake-card, .intake-actions, .queue-card, .queue-main,
@@ -1461,8 +1453,7 @@ Called by the Grave"></textarea>
             </div>
 
             <section id="tab-hand5" class="results-tab-panel active">
-                <div id="capture-container">
-                    <div id="tier-result" class="tier-card">
+                <div id="tier-result" class="tier-card">
                         <div class="tier-label" id="tier-comment">LEGENDARY DECK</div>
                         <div id="tier-text" class="tier-value">TIER ZERO</div>
                     </div>
@@ -1471,7 +1462,6 @@ Called by the Grave"></textarea>
                         <div id="bar-t1" class="hand-bar-container"></div>
                         <div id="cons-t1" class="consistency-list"></div>
                     </div>
-                </div>
             </section>
 
             <section id="tab-hand6" class="results-tab-panel">
