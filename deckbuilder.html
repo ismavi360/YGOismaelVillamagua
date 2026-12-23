@@ -1382,7 +1382,7 @@ Called by the Grave"></textarea>
         </section>
         <section class="deck-panel" id="deck-view">
             <div class="deck-panel-heading"><strong id="decklist-title">INSERTE NOMBRE DECK</strong><span class="deck-panel-hint" id="deck-size-display">Main Deck: 0 Cartas</span></div>
-            <div class="decklist-toolbar"><strong id="resilience-inline-title" class="resilience-inline-title" hidden>DECK RESILIENCE</strong><div class="deck-legend"><span><i class="legend-starter"></i>Starter: <b id="legend-count-starters">0</b></span><span><i class="legend-extender"></i>Extender: <b id="legend-count-extenders">0</b></span><span><i class="legend-handtrap"></i>Hand Trap: <b id="legend-count-handtraps">0</b></span><span><i class="legend-boardbreaker"></i>Board Breaker: <b id="legend-count-boardbreakers">0</b></span><span><i class="legend-brick"></i>Brick: <b id="legend-count-bricks">0</b></span></div></div>
+            <div class="decklist-toolbar"><strong id="resilience-inline-title" class="resilience-inline-title" hidden>DECK RESILIENCE</strong><div class="deck-legend"><span><i class="legend-starter"></i>STARTERS: <b id="legend-count-starters">0</b></span><span><i class="legend-extender"></i>EXTENDERS: <b id="legend-count-extenders">0</b></span><span><i class="legend-handtrap"></i>HAND TRAPS: <b id="legend-count-handtraps">0</b></span><span><i class="legend-boardbreaker"></i>BOARD BREAKERS: <b id="legend-count-boardbreakers">0</b></span><span><i class="legend-brick"></i>BRICKS: <b id="legend-count-bricks">0</b></span></div></div>
             <div class="deck-visual-layout">
                 <aside class="card-inspector" id="card-inspector"><div class="inspector-placeholder">Haz clic en una carta para ver su imagen y propiedades.</div></aside>
                 <div class="deck-center-column">
@@ -1395,9 +1395,9 @@ Called by the Grave"></textarea>
             </div>
             <section id="deck-resilience-workspace" class="deck-resilience-workspace" hidden>
                 <div class="resilience-workspace-top"><span id="resilience-matchup-label">CONFIGURACIÓN DE ENFRENTAMIENTO</span></div>
-                <div class="resilience-workspace-help">Clasifica cómo las cartas del deck adversario afectan a cada Starter/Extender. Estas reglas son definidas manualmente por ti.</div>
+                <div class="resilience-workspace-help">FUNCIONAMIENTO: Clasifica cómo las cartas "Hand Traps" y "Board Breakers" del deck adversario interactuan con cada "Starter" y "Extender" de tu deck. Esta clasificación es definida según tu experiencia.</div>
                 <div id="resilience-config-content" class="resilience-config-content"><div class="resilience-empty">Selecciona primero un deck adversario en V.S. DECK.</div></div>
-                <div class="resilience-workspace-footer"><span>NINGUNO → LEVE → COUNTER</span><button type="button" class="resilience-run-button" onclick="runDeckResilience()">ENFRENTAR DECKS</button></div>
+                <div class="resilience-workspace-footer"><span>NIVELES DE IMPACTO: NINGUNO → LEVE → COUNTER</span><button type="button" class="resilience-run-button" onclick="runDeckResilience()">ENFRENTAR DECKS</button></div>
             </section>
         </section>
         <section class="actions-panel" style="display:none" aria-hidden="true">
@@ -3195,9 +3195,9 @@ Called by the Grave"></textarea>
         const count = document.createElement('div'); count.className = 'inspector-count'; count.textContent = `${group.qty} copia(s) · ${group.cat}`;
 
         const actions = document.createElement('div'); actions.className = 'inspector-copy-actions';
-        const addButton = document.createElement('button'); addButton.type = 'button'; addButton.className = 'inspector-add-copy'; addButton.textContent = 'AGREGAR +1';
-        const removeButton = document.createElement('button'); removeButton.type = 'button'; removeButton.className = 'inspector-remove-copy'; removeButton.textContent = 'ELIMINAR -1';
-        const deleteCardButton = document.createElement('button'); deleteCardButton.type = 'button'; deleteCardButton.className = 'inspector-delete-card'; deleteCardButton.textContent = 'ELIMINAR CARTA';
+        const addButton = document.createElement('button'); addButton.type = 'button'; addButton.className = 'inspector-add-copy'; addButton.textContent = '+1';
+        const removeButton = document.createElement('button'); removeButton.type = 'button'; removeButton.className = 'inspector-remove-copy'; removeButton.textContent = '-1';
+        const deleteCardButton = document.createElement('button'); deleteCardButton.type = 'button'; deleteCardButton.className = 'inspector-delete-card'; deleteCardButton.textContent = 'DELETE';
 
         const sameNameRows = getRowsForCardName(group.name);
         const totalCopiesOfName = sameNameRows.reduce((sum, item) => sum + (Number(item.row.querySelector('.i-qty')?.value) || 0), 0);
@@ -3301,7 +3301,7 @@ Called by the Grave"></textarea>
             label.append(input, span); props.appendChild(label); return input;
         };
         if (group.cat !== 'Bricks') {
-            addToggle('HOPT', group.hopt, 'hopt-checkbox', 'hopt');
+            addToggle('HOPT (Hard Once Per Turn)', group.hopt, 'hopt-checkbox', 'hopt');
             addToggle('NORMAL SUMMON', group.ns, 'normal-summon-checkbox', 'ns');
             const searcherToggle = addToggle('SEARCHER', group.searcher, 'searcher-checkbox', 'searcher');
             const select = document.createElement('select'); select.className = 'search-target-select';
@@ -3378,7 +3378,7 @@ Called by the Grave"></textarea>
         const newHandButton = document.createElement('button');
         newHandButton.type = 'button';
         newHandButton.className = 'simulator-new-hand';
-        newHandButton.textContent = 'NUEVA MANO';
+        newHandButton.textContent = 'NEW HAND';
         newHandButton.onclick = newSimulatorHand;
         future.appendChild(newHandButton);
         container.append(mainHand, future);
@@ -4294,12 +4294,12 @@ Called by the Grave"></textarea>
         const allStartExt=[...starters,...extenders];
         // Dedicated floodgate controls, one per opponent handtrap. Floodgates are global and mutually exclusive.
         if(handtraps.length) {
-            const floodTitle=document.createElement('div'); floodTitle.className='resilience-section-title'; floodTitle.textContent='HAND TRAPS · EFECTOS FLOODGATE'; target.appendChild(floodTitle);
+            const floodTitle=document.createElement('div'); floodTitle.className='resilience-section-title'; floodTitle.textContent='CARTAS FLOODGATE EN DECK ADVERSARIO'; target.appendChild(floodTitle);
             const floodGrid=document.createElement('div'); floodGrid.className='resilience-board-grid'; target.appendChild(floodGrid);
             handtraps.forEach(ht=>{const item=document.createElement('div');item.className='resilience-board-item';item.appendChild(resilienceCreateCardHead({...ht,qty:1}));const lab=document.createElement('label');lab.className='resilience-floodgate';const cb=document.createElement('input');cb.type='checkbox';cb.checked=resilienceConfig.floodgates.includes(resilienceNorm(ht.name));cb.addEventListener('change',()=>{const k=resilienceNorm(ht.name);resilienceConfig.floodgates=cb.checked?[...new Set([...resilienceConfig.floodgates,k])]:resilienceConfig.floodgates.filter(v=>v!==k);resilienceStore();renderResilienceConfigurator();});lab.append(cb,document.createTextNode('FLOODGATE'));item.appendChild(lab);floodGrid.appendChild(item);});
         }
         if(!allStartExt.length) { const none=document.createElement('div'); none.className='resilience-empty'; none.textContent='El deck actual no tiene cartas clasificadas como Starters o Extenders.'; target.appendChild(none); } else {
-        const title=document.createElement('div'); title.className='resilience-section-title'; title.textContent='HAND TRAPS · CLASIFICACIÓN POR STARTER / EXTENDER'; target.appendChild(title);
+        const title=document.createElement('div'); title.className='resilience-section-title'; title.textContent='TUS "STARTERS / EXTENDERS" VS "HAND TRAPS" DEL ADVERSARIO'; target.appendChild(title);
         const grid=document.createElement('div'); grid.className='resilience-card-grid'; target.appendChild(grid);
         allStartExt.forEach(card=>{
             const cardBox=document.createElement('article'); cardBox.className='resilience-card-config'; cardBox.appendChild(resilienceCreateCardHead(card));
@@ -4355,7 +4355,7 @@ Called by the Grave"></textarea>
             cardBox.appendChild(matchups); grid.appendChild(cardBox);
         });
         }
-        const breakerTitle=document.createElement('div'); breakerTitle.className='resilience-section-title'; breakerTitle.textContent='BOARD BREAKERS · CLASIFICACIÓN INDEPENDIENTE'; target.appendChild(breakerTitle);
+        const breakerTitle=document.createElement('div'); breakerTitle.className='resilience-section-title'; breakerTitle.textContent='TU "CAMPO FINAL" VS "BOARD BREAKERS" DEL ADVERSARIO'; target.appendChild(breakerTitle);
         const breakerGrid=document.createElement('div'); breakerGrid.className='resilience-board-grid'; target.appendChild(breakerGrid);
         if(!breakers.length) { const empty=document.createElement('div'); empty.className='resilience-empty'; empty.textContent='El deck adversario no tiene Board Breakers.'; breakerGrid.appendChild(empty); }
         breakers.forEach(card=>{const item=document.createElement('div');item.className='resilience-board-item';item.appendChild(resilienceCreateCardHead({...card,qty:1}));const info=document.createElement('div');info.className='resilience-board-info';const state=resilienceConfig.breakerRules[resilienceNorm(card.name)]||'NINGUNO';info.append(resilienceStateButton(state,()=>{resilienceConfig.breakerRules[resilienceNorm(card.name)]=resilienceCycleState(state);resilienceStore();renderResilienceConfigurator();}));item.appendChild(info);breakerGrid.appendChild(item);});
