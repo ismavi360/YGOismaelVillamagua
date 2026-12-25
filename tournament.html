@@ -270,6 +270,32 @@
         html.claro [style*="background: #111"] { background: #e9ecf1 !important; border-color: #d0d4da !important; }
         html.claro #estado-torneo-invitado[style*="46, 204, 113"] { color: #1e7e34 !important; border-color: #1e7e34 !important; }
         html.claro #btn-siguiente:not(.confirming) { background: #ffc107 !important; }
+
+        /* Espectáculo de emparejamientos: solo en horizontal */
+        #vista-selector, #espectaculo { display: none; }
+        #llaves.oculto { display: none !important; }
+        @media (orientation: landscape) { #vista-selector.activo, #espectaculo.activo { display: flex; } }
+        #vista-selector { justify-content: center; gap: 10px; margin-top: 30px; }
+        #vista-selector + #llaves { margin-top: 10px; }
+        #vista-selector button { width: auto; padding: 8px 20px; font-size: 0.8em; background: #444; color: white; }
+        #vista-selector button.elegido { background: var(--primary); }
+        #espectaculo { flex-direction: column; box-sizing: border-box; height: calc(100vh - 16px); height: calc(100dvh - 16px); margin-top: 10px; padding: 2vh 1vw; overflow: hidden; border-radius: 16px; border: 2px solid var(--primary); background: radial-gradient(ellipse at center, rgba(0,123,255,0.25), transparent 70%), var(--card); }
+        .es-fase { text-align: center; font-weight: 900; letter-spacing: 4px; font-size: min(2.2vw, 5vh); }
+        .es-escena { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 1vw; }
+        .es-duelista { display: flex; flex-direction: column; min-height: 0; min-width: 0; animation: es-izq 4s both; }
+        .es-duelista.der { animation-name: es-der; }
+        .es-foto { flex: 1; min-height: 0; position: relative; }
+        .es-foto img { position: absolute; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+        .es-nombre { text-align: center; font-weight: 900; text-transform: uppercase; font-size: min(3vw, 7vh); line-height: 1.2; padding: 1vh 0; border-bottom: 4px solid var(--primary); }
+        .es-centro { align-self: center; text-align: center; font-weight: 900; min-width: 20vw; }
+        .es-mesa { font-size: min(5vw, 11vh); white-space: nowrap; line-height: 1.3; }
+        .es-fase, .es-mesa { background: linear-gradient(180deg, #f1dc9b, #c9a227 55%, #a07c1c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        html.claro .es-fase, html.claro .es-mesa { background-image: linear-gradient(180deg, #a8841f, #7d5f10); }
+        .es-vs { font-size: min(7vw, 15vh); color: var(--primary); font-style: italic; }
+        .es-bye { align-self: center; text-align: center; font-weight: 900; font-size: min(8vw, 18vh); color: var(--success); animation: es-der 4s both; }
+        .es-bye.lose { color: var(--danger); text-shadow: 0 0 25px rgba(220,53,69,0.6); }
+        @keyframes es-izq { 0% { transform: translateX(-60vw); animation-timing-function: ease-out; } 25%, 75% { transform: none; animation-timing-function: ease-in; } 100% { transform: translateX(-60vw); } }
+        @keyframes es-der { 0% { transform: translateX(60vw); animation-timing-function: ease-out; } 25%, 75% { transform: none; animation-timing-function: ease-in; } 100% { transform: translateX(60vw); } }
     </style>
     <script>
         try { if (localStorage.getItem('ygo_tema') === 'claro') document.documentElement.classList.add('claro'); } catch (e) {}
@@ -365,7 +391,12 @@
             </div>
         </div>
 
+        <div id="vista-selector">
+            <button id="btn-ver-llaves" onclick="elegirVista('llaves')">Llaves</button>
+            <button id="btn-ver-show" onclick="elegirVista('show')">Espectáculo</button>
+        </div>
         <div id="llaves"></div>
+        <div id="espectaculo"></div>
 
         <div id="standings-view" style="display:none;">
             <h2 style="margin-top:40px; border-left: 4px solid var(--success); padding-left:10px; text-transform: uppercase;">Standings Oficiales</h2>
@@ -1104,7 +1135,85 @@
         return completo.length <= 11 ? completo : `${p[0].slice(0, letras)}. ${apellido}`;
     }
 
+    // ---- Espectáculo de emparejamientos ----
+    let vista = 'llaves';
+    try { vista = localStorage.getItem('ygo_vista') || 'llaves'; } catch (e) {}
+    window.SILUETA_AVATAR = null;
+    let showFirma = "", showTimer, showTurno = 0, showMesa = 0;
+    const avatares = {};
+    queueMicrotask(() => window.SILUETA_AVATAR = SILUETA);
+    const SILUETA = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 1152" fill="#6b7280"><circle cx="432" cy="270" r="170"/><path d="M140 1152V760c0-180 130-280 292-280s292 100 292 280v392z"/></svg>');
+
+    window.elegirVista = function(v) {
+        // En suizas no hay llaves: volver a pulsar oculta el espectáculo
+        vista = (v === 'show' && vista === 'show' && !torneo.faseTop) ? 'llaves' : v;
+        try { localStorage.setItem('ygo_vista', vista); } catch (e) {}
+        renderLlaves();
+        document.getElementById(vista === 'show' ? 'espectaculo' : 'llaves').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    // GitHub distingue mayúsculas y tildes: se prueban las formas habituales del nombre
+    function buscarAvatar(nombre) {
+        if (avatares[nombre]) return avatares[nombre];
+        const titulo = nombre.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (t, a, b) => a + b.toUpperCase());
+        const formas = [titulo, nombre, nombre.toLowerCase()];
+        const sinTildes = x => x.normalize('NFD').replace(/(?!\u0303)[\u0300-\u036f]/g, '').normalize('NFC');
+        const rutas = [...new Set([...formas, ...formas.map(sinTildes), ...formas.map(x => x.normalize('NFD'))])]
+            .map(x => `avatares/${encodeURIComponent(x)}.png`);
+        return avatares[nombre] = new Promise(resolve => {
+            const probar = i => {
+                if (i >= rutas.length) { delete avatares[nombre]; return resolve('avatares/unknow.png'); }
+                const img = new Image();
+                img.onload = () => resolve(rutas[i]);
+                img.onerror = () => probar(i + 1);
+                img.src = rutas[i];
+            };
+            probar(0);
+        });
+    }
+
+    function renderEspectaculo() {
+        const hay = !!(torneo.activa && !torneo.finalizado && torneo.pareos?.length);
+        const ver = vista === 'show' && hay;
+        document.getElementById('vista-selector').classList.toggle('activo', hay);
+        document.getElementById('btn-ver-llaves').style.display = torneo.faseTop ? '' : 'none';
+        document.getElementById('btn-ver-llaves').classList.toggle('elegido', !ver);
+        document.getElementById('btn-ver-show').classList.toggle('elegido', ver);
+        document.getElementById('llaves').classList.toggle('oculto', ver);
+        document.getElementById('espectaculo').classList.toggle('activo', ver);
+
+        // Solo se reinicia si cambian las mesas, no al marcar ganadores
+        const firma = ver ? JSON.stringify([torneo.ronda, torneo.faseTop, torneo.pareos.map(p => [p.j1Id, p.j2Id]), jugadores.length > 0]) : "";
+        if (firma === showFirma) return;
+        showFirma = firma; showMesa = 0;
+        clearTimeout(showTimer); showTurno++;
+        document.getElementById('espectaculo').innerHTML = "";
+        if (ver && jugadores.length) presentarMesa(showTurno);
+    }
+
+    async function presentarMesa(turno) {
+        const total = torneo.pareos.length, i = showMesa % total, p = torneo.pareos[i];
+        const duelistas = [p.j1Id, p.j2Id].map(id => porId(id));
+        const fotos = await Promise.all(duelistas.map(j => j ? buscarAvatar(j.nombre) : null));
+        if (turno !== showTurno) return;
+
+        const caja = document.getElementById('espectaculo');
+        const lado = (j, foto, clase) => j
+            ? `<div class="es-duelista ${clase}"><div class="es-foto"><img src="${foto}" alt="" onerror="this.onerror=null; this.src=SILUETA_AVATAR"></div><div class="es-nombre"></div></div>`
+            : `<div class="es-bye ${p.byeLose ? 'lose' : ''}">BYE<br>${p.byeLose ? 'LOSE' : 'WIN'}</div>`;
+        const fase = torneo.faseTop ? (total === 1 ? "GRAN FINAL" : nombreFase(total)) : `RONDA ${torneo.ronda} DE ${torneo.totalRondas}`;
+        caja.innerHTML = `<div class="es-fase">${fase}</div><div class="es-escena">${lado(duelistas[0], fotos[0], 'izq')}
+            <div class="es-centro"><div class="es-mesa">MESA ${i + 1}</div><div class="es-vs">VS</div></div>
+            ${lado(duelistas[1], fotos[1], 'der')}</div>`;
+        const nombres = caja.querySelectorAll('.es-nombre');
+        duelistas.filter(Boolean).forEach((j, k) => nombres[k].textContent = j.nombre);
+
+        showMesa = i + 1;
+        showTimer = setTimeout(() => presentarMesa(turno), 4000); // 1s entra, 2s quieto, 1s sale
+    }
+
     function renderLlaves() {
+        renderEspectaculo();
         const caja = document.getElementById('llaves');
         const ini = torneo.inicioTop;
         const primera = torneo.activa && torneo.faseTop ? (ini === torneo.ronda ? torneo.pareos : torneo.historicoPareos[ini]) : null;
