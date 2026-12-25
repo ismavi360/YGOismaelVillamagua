@@ -292,10 +292,43 @@
         .es-fase, .es-mesa { background: linear-gradient(180deg, #f1dc9b, #c9a227 55%, #a07c1c); -webkit-background-clip: text; background-clip: text; color: transparent; }
         html.claro .es-fase, html.claro .es-mesa { background-image: linear-gradient(180deg, #a8841f, #7d5f10); }
         .es-vs { font-size: min(7vw, 15vh); color: var(--primary); font-style: italic; }
+        .es-vs img { display: block; margin: 0 auto; max-width: 22vw; max-height: 32vh; object-fit: contain; }
         .es-bye { align-self: center; text-align: center; font-weight: 900; font-size: min(8vw, 18vh); color: var(--success); animation: es-der 4s both; }
         .es-bye.lose { color: var(--danger); text-shadow: 0 0 25px rgba(220,53,69,0.6); }
         @keyframes es-izq { 0% { transform: translateX(-60vw); animation-timing-function: ease-out; } 25%, 75% { transform: none; animation-timing-function: ease-in; } 100% { transform: translateX(-60vw); } }
         @keyframes es-der { 0% { transform: translateX(60vw); animation-timing-function: ease-out; } 25%, 75% { transform: none; animation-timing-function: ease-in; } 100% { transform: translateX(60vw); } }
+        .icono { height: 1.2em; width: 1.2em; object-fit: cover; border-radius: 50%; vertical-align: middle; margin-right: 0.35em; }
+
+        .es-fase { align-self: center; max-width: 100%; box-sizing: border-box; padding: 0.6vh 4vw; margin-bottom: 1vh; font-size: min(4.5vw, 10vh); line-height: 1.25; white-space: nowrap; border-radius: 50px; border: 3px solid #c9a227; box-shadow: 0 0 25px rgba(201,162,39,0.55), inset 0 0 18px rgba(255,255,255,0.15); }
+        .es-fase, html.claro .es-fase { background: linear-gradient(110deg, #13235c 30%, #3f6fd1 50%, #13235c 70%) 0 0 / 250% 100%; -webkit-background-clip: border-box; background-clip: border-box; color: #fff; animation: es-brillo 3s linear infinite; }
+        @keyframes es-brillo { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+        .es-duelista img { transition: filter 0.3s; }
+        .es-duelista.gana img { filter: drop-shadow(0 0 6px #2bff6a) drop-shadow(0 0 18px #2bff6a) drop-shadow(0 0 30px rgba(43,255,106,0.7)); }
+        .es-duelista.gana .es-nombre { border-color: var(--success); }
+        .es-duelista.pierde img { filter: grayscale(1) brightness(0.65); }
+        .es-duelista.pierde .es-nombre { opacity: 0.55; border-color: #777; }
+
+        /* Inicio de ronda: entra con impacto, carga 3s y se abre */
+        .es-intro { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-weight: 900; animation: es-salida 0.4s 2.6s ease-in forwards; }
+        .es-intro-inicio { font-size: min(5vw, 11vh); letter-spacing: 1.5vw; animation: es-baja 0.5s ease-out both; }
+        .es-intro-titulo { font-size: min(8.5vw, 19vh); line-height: 1.1; padding: 2vh 0 5vh; background: linear-gradient(180deg, #e8d089, #c9a227 50%, #8a6914); -webkit-background-clip: text; background-clip: text; color: transparent; animation: es-impacto 0.7s 0.15s cubic-bezier(.2,1.6,.4,1) both, es-destello 1.2s 0.8s ease-in-out 2; }
+        html.claro .es-intro-titulo { background-image: linear-gradient(180deg, #b8912a, #6f540c); }
+        .es-barra { width: 65%; height: 3vh; border: 2px solid #c9a227; border-radius: 30px; overflow: hidden; }
+        .es-barra i { display: block; height: 100%; background: linear-gradient(90deg, #8a6914, #c9a227, #fbeeba); box-shadow: 0 0 15px #c9a227; animation: es-carga 3s linear both; }
+        @keyframes es-impacto { from { transform: scale(3.5); opacity: 0; } to { transform: none; opacity: 1; } }
+        @keyframes es-destello { 50% { filter: drop-shadow(0 0 22px rgba(201,162,39,0.9)); } }
+        @keyframes es-baja { from { transform: translateY(-20vh); opacity: 0; } }
+        @keyframes es-carga { from { width: 0; } to { width: 100%; } }
+        @keyframes es-salida { to { transform: scaleX(1.8); opacity: 0; letter-spacing: 2vw; } }
+        .es-fija .es-duelista { animation: es-entra-izq 1s ease-out both; }
+        .es-fija .es-duelista.der, .es-fija .es-bye { animation: es-entra-der 1s ease-out both; }
+        @keyframes es-entra-izq { from { transform: translateX(-60vw); } }
+        @keyframes es-entra-der { from { transform: translateX(60vw); } }
+        .es-duelista.gana img { filter: drop-shadow(0 0 6px #e0b23c) drop-shadow(0 0 18px #c9951f) drop-shadow(0 0 32px rgba(201,149,31,0.85)); }
+        .es-duelista.gana .es-nombre { border-color: #c9a227; }
+        .ll-copa img { height: 17vh; max-width: 90%; object-fit: contain; vertical-align: bottom; }
+        /* Imagen de fondo sobre el fondo actual */
+        #llaves, #espectaculo, html.claro #llaves, html.claro #espectaculo { background-image: url("avatares/otros/wallpaperYGO.png"), radial-gradient(ellipse at center, rgba(0,123,255,0.2), transparent 70%); background-size: cover, auto; background-position: center; background-repeat: no-repeat; background-color: var(--card); }
     </style>
     <script>
         try { if (localStorage.getItem('ygo_tema') === 'claro') document.documentElement.classList.add('claro'); } catch (e) {}
@@ -1141,6 +1174,9 @@
     window.SILUETA_AVATAR = null;
     let showFirma = "", showTimer, showTurno = 0, showMesa = 0;
     const avatares = {};
+    const iconos = {};
+    const ICONOS = 'avatares/avataresICON';
+    let showRonda = "", introHasta = 0;
     queueMicrotask(() => window.SILUETA_AVATAR = SILUETA);
     const SILUETA = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 1152" fill="#6b7280"><circle cx="432" cy="270" r="170"/><path d="M140 1152V760c0-180 130-280 292-280s292 100 292 280v392z"/></svg>');
 
@@ -1153,22 +1189,55 @@
     };
 
     // GitHub distingue mayúsculas y tildes: se prueban las formas habituales del nombre
-    function buscarAvatar(nombre) {
-        if (avatares[nombre]) return avatares[nombre];
+    function buscarAvatar(nombre, carpeta = 'avatares') {
+        const clave = carpeta + '/' + nombre;
+        if (avatares[clave]) return avatares[clave];
         const titulo = nombre.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (t, a, b) => a + b.toUpperCase());
         const formas = [titulo, nombre, nombre.toLowerCase()];
         const sinTildes = x => x.normalize('NFD').replace(/(?!\u0303)[\u0300-\u036f]/g, '').normalize('NFC');
         const rutas = [...new Set([...formas, ...formas.map(sinTildes), ...formas.map(x => x.normalize('NFD'))])]
-            .map(x => `avatares/${encodeURIComponent(x)}.png`);
-        return avatares[nombre] = new Promise(resolve => {
+            .map(x => `${carpeta}/${encodeURIComponent(x)}.png`);
+        let guardadas = {};
+        try { guardadas = JSON.parse(localStorage.getItem('ygo_rutas')) || {}; } catch (e) {}
+        if (guardadas[clave]) rutas.unshift(guardadas[clave]);
+        return avatares[clave] = new Promise(resolve => {
             const probar = i => {
-                if (i >= rutas.length) { delete avatares[nombre]; return resolve('avatares/unknow.png'); }
+                if (i >= rutas.length) return resolve(`${carpeta}/unknow.png`);
                 const img = new Image();
-                img.onload = () => resolve(rutas[i]);
+                img.onload = () => {
+                    iconos[clave] = rutas[i]; guardadas = {};
+                    try { guardadas = JSON.parse(localStorage.getItem('ygo_rutas')) || {}; guardadas[clave] = rutas[i]; localStorage.setItem('ygo_rutas', JSON.stringify(guardadas)); } catch (e) {}
+                    resolve(rutas[i]);
+                };
                 img.onerror = () => probar(i + 1);
                 img.src = rutas[i];
             };
             probar(0);
+        });
+    }
+
+    function icono(j) {
+        const clave = ICONOS + '/' + j.nombre;
+        const n = j.nombre.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+        if (!iconos[clave]) buscarAvatar(j.nombre, ICONOS).then(url => {
+            iconos[clave] = url;
+            document.querySelectorAll('img.icono').forEach(i => { if (i.dataset.n === j.nombre) i.src = url; });
+        });
+        return `<img class="icono" data-n="${n}" src="${iconos[clave] || ICONOS + '/unknow.png'}" alt="">`;
+    }
+
+    // Aura verde al ganador y escala de grises al perdedor
+    function pintarResultado() {
+        const caja = document.getElementById('espectaculo');
+        const p = torneo.pareos?.[Number(caja.dataset.mesa)];
+        if (!p) return;
+        const dobleDrop = porId(p.j1Id)?.retirado && porId(p.j2Id)?.retirado;
+        caja.querySelectorAll('.es-duelista').forEach(el => {
+            const id = el.dataset.id;
+            const gana = p.ganador === id && !dobleDrop;
+            const pierde = dobleDrop || p.byeLose || (!!p.ganador && p.ganador !== id);
+            el.classList.toggle('gana', !!gana);
+            el.classList.toggle('pierde', !gana && !!pierde);
         });
     }
 
@@ -1182,34 +1251,50 @@
         document.getElementById('llaves').classList.toggle('oculto', ver);
         document.getElementById('espectaculo').classList.toggle('activo', ver);
 
-        // Solo se reinicia si cambian las mesas, no al marcar ganadores
-        const firma = ver ? JSON.stringify([torneo.ronda, torneo.faseTop, torneo.pareos.map(p => [p.j1Id, p.j2Id]), jugadores.length > 0]) : "";
-        if (firma === showFirma) return;
+        // La intro sale al abrir y en cada ronda nueva; marcar ganadores no reinicia nada
+        const ronda = ver ? `${torneo.faseTop}-${torneo.ronda}` : "";
+        const firma = ver ? JSON.stringify([ronda, torneo.pareos.map(p => [p.j1Id, p.j2Id]), jugadores.length > 0]) : "";
+        if (firma === showFirma) return pintarResultado();
         showFirma = firma; showMesa = 0;
         clearTimeout(showTimer); showTurno++;
-        document.getElementById('espectaculo').innerHTML = "";
-        if (ver && jugadores.length) presentarMesa(showTurno);
+        const caja = document.getElementById('espectaculo');
+        if (ronda !== showRonda) {
+            showRonda = ronda;
+            caja.innerHTML = "";
+            delete caja.dataset.mesa;
+            introHasta = ver ? Date.now() + 3000 : 0;
+            if (ver) {
+                const titulo = torneo.faseTop ? (torneo.pareos.length === 1 ? "GRAN FINAL" : nombreFase(torneo.pareos.length)) : `RONDA ${torneo.ronda} DE ${torneo.totalRondas}`;
+                caja.innerHTML = `<div class="es-intro"><div class="es-intro-inicio">INICIO</div><div class="es-intro-titulo">${titulo}</div><div class="es-barra"><i></i></div></div>`;
+            }
+        }
+        const turno = showTurno;
+        if (ver) torneo.pareos.slice(0, 16).flatMap(p => [p.j1Id, p.j2Id]).forEach(id => { const j = porId(id); if (j) buscarAvatar(j.nombre); });
+        if (ver && jugadores.length) showTimer = setTimeout(() => presentarMesa(turno), Math.max(0, introHasta - Date.now()));
     }
 
     async function presentarMesa(turno) {
-        const total = torneo.pareos.length, i = showMesa % total, p = torneo.pareos[i];
+        const total = Math.min(16, torneo.pareos.length), i = showMesa % total, p = torneo.pareos[i];
         const duelistas = [p.j1Id, p.j2Id].map(id => porId(id));
         const fotos = await Promise.all(duelistas.map(j => j ? buscarAvatar(j.nombre) : null));
         if (turno !== showTurno) return;
 
         const caja = document.getElementById('espectaculo');
+        const esFinal = torneo.faseTop && torneo.pareos.length === 1;
         const lado = (j, foto, clase) => j
-            ? `<div class="es-duelista ${clase}"><div class="es-foto"><img src="${foto}" alt="" onerror="this.onerror=null; this.src=SILUETA_AVATAR"></div><div class="es-nombre"></div></div>`
+            ? `<div class="es-duelista ${clase}" data-id="${j.id}"><div class="es-foto"><img src="${foto}" alt="" onerror="this.onerror=null; this.src=SILUETA_AVATAR"></div><div class="es-nombre"></div></div>`
             : `<div class="es-bye ${p.byeLose ? 'lose' : ''}">BYE<br>${p.byeLose ? 'LOSE' : 'WIN'}</div>`;
-        const fase = torneo.faseTop ? (total === 1 ? "GRAN FINAL" : nombreFase(total)) : `RONDA ${torneo.ronda} DE ${torneo.totalRondas}`;
-        caja.innerHTML = `<div class="es-fase">${fase}</div><div class="es-escena">${lado(duelistas[0], fotos[0], 'izq')}
-            <div class="es-centro"><div class="es-mesa">MESA ${i + 1}</div><div class="es-vs">VS</div></div>
+        const fase = torneo.faseTop ? (torneo.pareos.length === 1 ? "GRAN FINAL" : nombreFase(torneo.pareos.length)) : `RONDA ${torneo.ronda} DE ${torneo.totalRondas}`;
+        caja.innerHTML = `<div class="es-fase">${fase}</div><div class="es-escena ${esFinal ? 'es-fija' : ''}">${lado(duelistas[0], fotos[0], 'izq')}
+            <div class="es-centro"><div class="es-mesa">MESA ${i + 1}</div><div class="es-vs"><img src="avatares/otros/versuslogo.png" alt="VS" onerror="this.onerror=()=>this.replaceWith('VS'); this.src='Avatares/otros/versuslogo.png'"></div></div>
             ${lado(duelistas[1], fotos[1], 'der')}</div>`;
         const nombres = caja.querySelectorAll('.es-nombre');
         duelistas.filter(Boolean).forEach((j, k) => nombres[k].textContent = j.nombre);
+        caja.dataset.mesa = i;
+        pintarResultado();
 
         showMesa = i + 1;
-        showTimer = setTimeout(() => presentarMesa(turno), 4000); // 1s entra, 2s quieto, 1s sale
+        if (!esFinal) showTimer = setTimeout(() => presentarMesa(turno), 4000); // 1s entra, 2s quieto, 1s sale
     }
 
     function renderLlaves() {
@@ -1259,7 +1344,7 @@
             const j = porId(id);
             const clase = m.gana ? (m.gana === id ? 'gana' : 'pierde') : '';
             const semilla = j && !directa ? primera.flatMap((p, i) => p.j1Id === id ? [i + 1] : p.j2Id === id ? [total * 2 - i] : [])[0] : "";
-            return `<div class="ll-j ${clase}"><small>${semilla || ""}</small><span class="ll-nombre">${j ? etiqueta(j) : id === "BYE" ? "BYE" : "&nbsp;"}</span>${m.gana && m.gana === id ? '<b>✔</b>' : ''}</div>`;
+            return `<div class="ll-j ${clase}"><small>${semilla || ""}</small><span class="ll-nombre">${j ? icono(j) + etiqueta(j) : id === "BYE" ? "BYE" : "&nbsp;"}</span>${m.gana && m.gana === id ? '<b>✔</b>' : ''}</div>`;
         };
         const slot = (m, extra = "") => `<div class="ll-slot ${m.gana ? 'lista' : ''}"><div class="ll-match">${fila(m, m.a)}${fila(m, m.b)}</div>${extra}</div>`;
         const lados = niveles.slice(desde, -1);
@@ -1274,7 +1359,7 @@
         };
         const final = niveles[niveles.length - 1][0];
         const campeon = torneo.finalizado ? porId(final.gana) || clasificacion()[0] : null;
-        const extra = `<div class="ll-copa">🏆</div><div class="ll-campeon">${campeon ? `<div class="campeon-gold"><small>CAMPEÓN</small><span class="ll-nombre">${campeon.nombre}</span></div>` : ''}</div>`;
+        const extra = `<div class="ll-copa"><img src="avatares/otros/trophy.png" alt="🏆" onerror="this.replaceWith('🏆')"></div><div class="ll-campeon">${campeon ? `<div class="campeon-gold"><small>CAMPEÓN</small><span class="ll-nombre">${icono(campeon)}${campeon.nombre}</span></div>` : ''}</div>`;
 
         caja.innerHTML = `<div class="ll-titulo">${torneo.nombre ? "" : "LLAVES DEL TOP CUT"}</div><div class="ll-cuerpo">
             ${lados.map(n => columna(n, 'izq')).join('')}
@@ -1354,7 +1439,7 @@
             
             return `<tr class="${esUsuarioActivoYNoInvitado ? 'fila-activa' : ''}" style="${isChamp ? 'background: rgba(40, 167, 69, 0.25);' : isSecond ? 'background: rgba(255, 193, 7, 0.15);' : ''}">
                 <td>${isChamp ? '🏆' : i+1}</td>
-                <td style="text-align:left; font-weight:bold; ${isChamp ? 'color: var(--success);' : isSecond ? 'color: var(--warning);' : ''}">${j.nombre} ${j.retirado ? '<span style="color:var(--danger); font-size:0.8em;">(DROP)</span>' : ''}</td>
+                <td style="text-align:left; font-weight:bold; ${isChamp ? 'color: var(--success);' : isSecond ? 'color: var(--warning);' : ''}">${i < 32 ? icono(j) : ''}${j.nombre} ${j.retirado ? '<span style="color:var(--danger); font-size:0.8em;">(DROP)</span>' : ''}</td>
                 <td class="col-pts">${j.puntos}</td>
                 <td>${(parseInt(j.tieBreaker.substring(3,7))/10).toFixed(1)}%</td>
                 <td>${(parseInt(j.tieBreaker.substring(7,11))/10).toFixed(1)}%</td>
